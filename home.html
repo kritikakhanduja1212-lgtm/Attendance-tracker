@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Attendance Tracker - Home">
+    <title>Attendance Tracker - Home</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="advanced-styles.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .home-container {
+            text-align: center;
+            padding: 2rem;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .home-header {
+            margin-bottom: 3rem;
+            color: white;
+        }
+
+        .home-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin: 0 0 1rem 0;
+            letter-spacing: -0.02em;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .home-subtitle {
+            font-size: 1.3rem;
+            font-weight: 500;
+            margin: 0;
+            opacity: 0.95;
+        }
+
+        .home-description {
+            font-size: 1.1rem;
+            margin-top: 1rem;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        .login-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .login-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+        }
+
+        .login-icon {
+            font-size: 4rem;
+        }
+
+        .login-card-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+        }
+
+        .login-card-description {
+            font-size: 0.95rem;
+            color: #64748b;
+            text-align: center;
+            margin: 0;
+        }
+
+        .login-btn {
+            margin-top: 1rem;
+            padding: 0.8rem 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .login-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .features-section {
+            margin-top: 4rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .features-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            text-align: left;
+        }
+
+        .feature-item {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .feature-text {
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .footer {
+            margin-top: 3rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .home-title {
+                font-size: 2.5rem;
+            }
+
+            .home-subtitle {
+                font-size: 1.1rem;
+            }
+
+            .login-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="background-container">
+        <div class="floating-shape shape-1"></div>
+        <div class="floating-shape shape-2"></div>
+        <div class="floating-shape shape-3"></div>
+    </div>
+
+    <div class="home-container">
+        <div class="home-header">
+            <h1 class="home-title">📚 Attendance Tracker</h1>
+            <p class="home-subtitle">Modern Student Management System</p>
+            <p class="home-description">
+                Streamline attendance tracking with role-based access for students, teachers, and administrators
+            </p>
+        </div>
+
+        <div class="login-options">
+            <!-- Student Login -->
+            <a href="login-student.html" class="login-card">
+                <div class="login-icon">👨‍🎓</div>
+                <h2 class="login-card-title">Student</h2>
+                <p class="login-card-description">View attendance and scan QR codes</p>
+                <button class="login-btn">Login</button>
+            </a>
+
+            <!-- Teacher Login -->
+            <a href="login-teacher.html" class="login-card">
+                <div class="login-icon">👨‍🏫</div>
+                <h2 class="login-card-title">Teacher</h2>
+                <p class="login-card-description">Mark attendance and manage classes</p>
+                <button class="login-btn">Login</button>
+            </a>
+
+            <!-- Admin Login -->
+            <a href="login-admin.html" class="login-card">
+                <div class="login-icon">👨‍💼</div>
+                <h2 class="login-card-title">Admin</h2>
+                <p class="login-card-description">Manage system and view reports</p>
+                <button class="login-btn">Login</button>
+            </a>
+        </div>
+
+        <!-- Features Section -->
+        <div class="features-section">
+            <h2 class="features-title">✨ Key Features</h2>
+            <div class="features-grid">
+                <div class="feature-item">
+                    <div class="feature-icon">🔐</div>
+                    <div class="feature-text">
+                        <strong>Secure Authentication</strong>
+                        <p>Role-based access with encrypted passwords</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">📱</div>
+                    <div class="feature-text">
+                        <strong>QR Code Scanning</strong>
+                        <p>Quick attendance marking via QR codes</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">📊</div>
+                    <div class="feature-text">
+                        <strong>Analytics & Reports</strong>
+                        <p>Detailed attendance reports and insights</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🎯</div>
+                    <div class="feature-text">
+                        <strong>Real-time Tracking</strong>
+                        <p>Live attendance updates and notifications</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">👥</div>
+                    <div class="feature-text">
+                        <strong>Multi-role System</strong>
+                        <p>Separate dashboards for each user type</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">📱</div>
+                    <div class="feature-text">
+                        <strong>Responsive Design</strong>
+                        <p>Works on desktop, tablet, and mobile</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Don't have an account? <a href="register.html" style="color: white; text-decoration: underline; font-weight: 600;">Register here</a></p>
+            <p style="margin-top: 1rem; opacity: 0.7;">© 2024 Attendance Tracker. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

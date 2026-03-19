@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Parent Dashboard - Attendance Tracker">
+    <title>Parent Dashboard - Attendance Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="advanced-styles.css">
+    <style>
+        /* Dashboard Styles */
+        .dashboard-container {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 1.5rem 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-name {
+            font-family: 'Inter', sans-serif;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .dashboard-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 1rem;
+        }
+
+        .card-content {
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            color: #667eea;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .children-list {
+            list-style: none;
+        }
+
+        .children-list li {
+            padding: 1rem;
+            background: #f8f9ff;
+            border-radius: 8px;
+            margin-bottom: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .children-list li:hover {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding-left: calc(1rem - 4px);
+        }
+
+        .child-name {
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.3rem;
+        }
+
+        .child-class {
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .dashboard-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div>
+                <h1 class="dashboard-title">👨‍👩‍👧‍👦 Parent Dashboard</h1>
+            </div>
+            <div class="user-info">
+                <span class="user-name" id="parentName">Parent</span>
+                <button class="logout-btn" id="logoutBtn">Logout</button>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="dashboard-content">
+            <!-- Children Overview -->
+            <div class="card">
+                <h2 class="card-title">👶 Your Children</h2>
+                <div class="card-content">
+                    <ul class="children-list" id="childrenList">
+                        <li>
+                            <div class="child-name">Loading...</div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Attendance Summary -->
+            <div class="card">
+                <h2 class="card-title">📊 Attendance Summary</h2>
+                <div class="card-content">
+                    <div class="stat-item">
+                        <span class="stat-label">Total Classes</span>
+                        <span class="stat-value" id="totalClasses">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Present</span>
+                        <span class="stat-value" id="presentCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Absent</span>
+                        <span class="stat-value" id="absentCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Attendance %</span>
+                        <span class="stat-value" id="attendancePercent">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Notifications -->
+            <div class="card">
+                <h2 class="card-title">🔔 Recent Notifications</h2>
+                <div class="card-content" id="notificationsList">
+                    <p style="color: #94a3b8;">No notifications yet</p>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="card">
+                <h2 class="card-title">📈 Quick Stats</h2>
+                <div class="card-content">
+                    <div class="stat-item">
+                        <span class="stat-label">This Month</span>
+                        <span class="stat-value" id="thisMonthAttendance">0%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Last Month</span>
+                        <span class="stat-value" id="lastMonthAttendance">0%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Trend</span>
+                        <span class="stat-value" id="attendanceTrend">→</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth/utils/PasswordHasher.js"></script>
+    <script src="auth/storage/UserStorage.js"></script>
+    <script src="auth/storage/SessionManager.js"></script>
+    <script src="auth/AuthManager.js"></script>
+    <script src="auth/AccessController.js"></script>
+    <script src="auth/NavigationGuard.js"></script>
+    <script>
+        // Initialize
+        const authManager = new AuthManager();
+        const sessionManager = new SessionManager();
+
+        // Check authentication
+        window.addEventListener('load', () => {
+            const user = sessionManager.getSession();
+            if (!user) {
+                // Redirect to login if not authenticated
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Update parent name
+            document.getElementById('parentName').textContent = user.username || 'Parent';
+
+            // Load children data
+            loadChildrenData();
+            loadAttendanceData();
+            loadNotifications();
+        });
+
+        function loadChildrenData() {
+            // Mock data - replace with API call
+            const children = [
+                { id: 1, name: 'Child 1', class: 'Class 10-A' },
+                { id: 2, name: 'Child 2', class: 'Class 8-B' }
+            ];
+
+            const childrenList = document.getElementById('childrenList');
+            childrenList.innerHTML = children.map(child => `
+                <li onclick="selectChild(${child.id})">
+                    <div class="child-name">${child.name}</div>
+                    <div class="child-class">${child.class}</div>
+                </li>
+            `).join('');
+        }
+
+        function loadAttendanceData() {
+            // Mock data - replace with API call
+            document.getElementById('totalClasses').textContent = '45';
+            document.getElementById('presentCount').textContent = '42';
+            document.getElementById('absentCount').textContent = '3';
+            document.getElementById('attendancePercent').textContent = '93%';
+            document.getElementById('thisMonthAttendance').textContent = '95%';
+            document.getElementById('lastMonthAttendance').textContent = '90%';
+            document.getElementById('attendanceTrend').textContent = '↑ +5%';
+        }
+
+        function loadNotifications() {
+            // Mock data - replace with API call
+            const notifications = [
+                'Child marked present today',
+                'Monthly attendance report ready',
+                'Upcoming parent-teacher meeting'
+            ];
+
+            const notificationsList = document.getElementById('notificationsList');
+            notificationsList.innerHTML = notifications.map(notif => `
+                <div style="padding: 0.8rem 0; border-bottom: 1px solid #e2e8f0;">
+                    <p style="color: #475569;">${notif}</p>
+                </div>
+            `).join('');
+        }
+
+        function selectChild(childId) {
+            alert(`Selected child ${childId}`);
+            // Load child-specific data
+        }
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            authManager.logout();
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html>

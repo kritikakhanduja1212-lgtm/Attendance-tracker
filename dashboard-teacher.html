@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Teacher Dashboard - Attendance Tracker">
+    <title>Teacher Dashboard - Attendance Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="advanced-styles.css">
+    <style>
+        /* Dashboard Styles */
+        .dashboard-container {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 1.5rem 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-name {
+            font-family: 'Inter', sans-serif;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            font-family: 'Inter', sans-serif;
+            padding: 0.6rem 1.2rem;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .dashboard-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 1rem;
+        }
+
+        .card-content {
+            font-family: 'Inter', sans-serif;
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .action-btn {
+            font-family: 'Inter', sans-serif;
+            padding: 0.8rem 1.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .dashboard-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">👨‍🏫 Teacher Dashboard</h1>
+            <div class="user-info">
+                <span class="user-name" id="userName">Loading...</span>
+                <button class="logout-btn" id="logoutBtn">Logout</button>
+            </div>
+        </div>
+
+        <div class="dashboard-content">
+            <!-- Students List Card -->
+            <div class="dashboard-card">
+                <h2 class="card-title">👥 My Students</h2>
+                <div class="card-content">
+                    <p>View and manage students in your class</p>
+                    <button class="action-btn" id="viewStudentsBtn">View Students</button>
+                </div>
+            </div>
+
+            <!-- Mark Attendance Card -->
+            <div class="dashboard-card">
+                <h2 class="card-title">✓ Mark Attendance</h2>
+                <div class="card-content">
+                    <p>Mark attendance for your class</p>
+                    <button class="action-btn" id="markAttendanceBtn">Mark Attendance</button>
+                </div>
+            </div>
+
+            <!-- Generate QR Code Card -->
+            <div class="dashboard-card">
+                <h2 class="card-title">📱 Generate QR Code</h2>
+                <div class="card-content">
+                    <p>Generate QR code for student attendance</p>
+                    <button class="action-btn" id="generateQrBtn">Generate QR</button>
+                </div>
+            </div>
+
+            <!-- Attendance Records Card -->
+            <div class="dashboard-card">
+                <h2 class="card-title">📊 Attendance Records</h2>
+                <div class="card-content">
+                    <p>View student attendance history</p>
+                    <button class="action-btn" id="viewRecordsBtn">View Records</button>
+                </div>
+            </div>
+
+            <!-- Filter & Export Card -->
+            <div class="dashboard-card">
+                <h2 class="card-title">📥 Export Report</h2>
+                <div class="card-content">
+                    <p>Filter and export attendance reports</p>
+                    <button class="action-btn" id="exportReportBtn">Export Report</button>
+                </div>
+            </div>
+
+            <!-- Profile Card -->
+            <div class="dashboard-card">
+                <h2 class="card-title">👤 My Profile</h2>
+                <div class="card-content">
+                    <p>View and manage your profile</p>
+                    <button class="action-btn" id="viewProfileBtn">View Profile</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load authentication modules -->
+    <script src="auth/utils/uuid.js"></script>
+    <script src="auth/utils/PasswordHasher.js"></script>
+    <script src="auth/storage/UserStorage.js"></script>
+    <script src="auth/storage/SessionManager.js"></script>
+    <script src="auth/AccessController.js"></script>
+    <script src="auth/AuthManager.js"></script>
+
+    <script>
+        // Teacher Dashboard JavaScript
+        const userNameEl = document.getElementById('userName');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        // Check if user is authenticated and fetch profile from API
+        async function checkAuth() {
+            // Get token from localStorage
+            const token = localStorage.getItem('authToken');
+            
+            if (!token) {
+                // Redirect to login if not authenticated
+                window.location.href = 'index.html';
+                return;
+            }
+
+            try {
+                // Fetch user profile from API
+                const response = await fetch('http://localhost:8080/api/auth/profile', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    // Token invalid or expired
+                    localStorage.removeItem('authToken');
+                    localStorage.removeItem('user');
+                    window.location.href = 'index.html';
+                    return;
+                }
+
+                const user = await response.json();
+                // Display user information
+                userNameEl.textContent = `Welcome, ${user.username}!`;
+            } catch (error) {
+                console.error('Error fetching user profile:', error);
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Handle logout
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        });
+
+        // Handle button clicks
+        document.getElementById('viewStudentsBtn').addEventListener('click', async () => {
+            try {
+                const response = await fetch('http://localhost:8080/api/attendance/students', {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('authToken')}` }
+                });
+                const students = await response.json();
+                
+                let html = '<table style="width:100%; border-collapse: collapse;"><tr style="background: #f0f0f0;"><th style="border: 1px solid #ddd; padding: 8px;">Name</th><th style="border: 1px solid #ddd; padding: 8px;">Email</th><th style="border: 1px solid #ddd; padding: 8px;">Attendance %</th><th style="border: 1px solid #ddd; padding: 8px;">Status</th></tr>';
+                students.forEach(student => {
+                    html += `<tr><td style="border: 1px solid #ddd; padding: 8px;">${student.name}</td><td style="border: 1px solid #ddd; padding: 8px;">${student.email}</td><td style="border: 1px solid #ddd; padding: 8px;">${student.attendance}%</td><td style="border: 1px solid #ddd; padding: 8px;">${student.status}</td></tr>`;
+                });
+                html += '</table>';
+                showModal('Assigned Students', html);
+            } catch (error) {
+                alert('Error loading students');
+            }
+        });
+
+        document.getElementById('markAttendanceBtn').addEventListener('click', () => {
+            let html = `<div style="padding: 20px;">
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px;">Select Student:</label>
+                    <select id="studentSelect" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                        <option>Arjun Singh</option>
+                        <option>Priya Sharma</option>
+                        <option>Rahul Kumar</option>
+                        <option>Neha Patel</option>
+                        <option>Vikram Desai</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px;">Status:</label>
+                    <select id="statusSelect" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                        <option value="present">Present</option>
+                        <option value="absent">Absent</option>
+                        <option value="late">Late</option>
+                    </select>
+                </div>
+                <button onclick="markAttendance()" style="padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer;">Mark Attendance</button>
+            </div>`;
+            showModal('Mark Attendance', html);
+        });
+
+        document.getElementById('generateQrBtn').addEventListener('click', () => {
+            let html = `<div style="padding: 20px; text-align: center;">
+                <p>QR Code for today's class:</p>
+                <div style="background: #f0f0f0; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <div style="font-size: 48px;">📱</div>
+                    <p>QR Code will be generated here</p>
+                </div>
+                <p style="color: #666; font-size: 12px;">Code expires in: <span id="countdown">05:00</span></p>
+            </div>`;
+            showModal('Generate QR Code', html);
+            startCountdown();
+        });
+
+        document.getElementById('viewRecordsBtn').addEventListener('click', async () => {
+            try {
+                const response = await fetch('http://localhost:8080/api/attendance/statistics', {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('authToken')}` }
+                });
+                const stats = await response.json();
+                
+                let html = `<div style="padding: 20px;">
+                    <p><strong>Total Students:</strong> ${stats.totalStudents}</p>
+                    <p><strong>Present Today:</strong> ${stats.presentToday}</p>
+                    <p><strong>Absent Today:</strong> ${stats.absentToday}</p>
+                    <p><strong>Average Attendance:</strong> ${stats.averageAttendance}%</p>
+                    <p><strong>Classes Held:</strong> ${stats.classesHeld}</p>
+                </div>`;
+                showModal('Attendance Records', html);
+            } catch (error) {
+                alert('Error loading records');
+            }
+        });
+
+        document.getElementById('exportReportBtn').addEventListener('click', () => {
+            let html = `<div style="padding: 20px;">
+                <p>Report will be exported as PDF</p>
+                <button onclick="alert('Report exported successfully!')" style="padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer;">Download PDF</button>
+            </div>`;
+            showModal('Export Report', html);
+        });
+
+        document.getElementById('viewProfileBtn').addEventListener('click', async () => {
+            try {
+                const response = await fetch('http://localhost:8080/api/auth/profile', {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('authToken')}` }
+                });
+                const user = await response.json();
+                
+                let html = `<div style="padding: 20px;">
+                    <p><strong>Username:</strong> ${user.username}</p>
+                    <p><strong>Email:</strong> ${user.email}</p>
+                    <p><strong>Role:</strong> ${user.role}</p>
+                    <p><strong>Status:</strong> ${user.approved ? 'Approved' : 'Pending Approval'}</p>
+                </div>`;
+                showModal('My Profile', html);
+            } catch (error) {
+                alert('Error loading profile');
+            }
+        });
+
+        function showModal(title, content) {
+            const modal = document.createElement('div');
+            modal.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000;';
+            modal.innerHTML = `<div style="background: white; padding: 30px; border-radius: 10px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                <h2 style="margin-top: 0;">${title}</h2>
+                <div>${content}</div>
+                <button onclick="this.parentElement.parentElement.remove()" style="margin-top: 20px; padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer;">Close</button>
+            </div>`;
+            document.body.appendChild(modal);
+        }
+
+        function markAttendance() {
+            const student = document.getElementById('studentSelect').value;
+            const status = document.getElementById('statusSelect').value;
+            alert(`Marked ${student} as ${status}`);
+            document.querySelector('[onclick="this.parentElement.parentElement.remove()"]').click();
+        }
+
+        function startCountdown() {
+            let seconds = 300;
+            const interval = setInterval(() => {
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                const countdown = document.getElementById('countdown');
+                if (countdown) {
+                    countdown.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+                }
+                seconds--;
+                if (seconds < 0) clearInterval(interval);
+            }, 1000);
+        }
+
+        // Initialize dashboard
+        checkAuth();
+    </script>
+</body>
+</html>
