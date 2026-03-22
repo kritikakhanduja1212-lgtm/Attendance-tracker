@@ -59,10 +59,18 @@
     </div>
 </div>
 
+<!-- Sidebar overlay for mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
 <!-- Main -->
 <div class="main">
     <div class="topbar">
-        <div class="topbar-title" id="sectionTitle">Overview</div>
+        <div style="display:flex;align-items:center;gap:12px;">
+            <div class="hamburger" id="hamburger" onclick="toggleSidebar()">
+                <span></span><span></span><span></span>
+            </div>
+            <div class="topbar-title" id="sectionTitle">Overview</div>
+        </div>
         <div class="topbar-right">
             <span class="time-display" id="clockDisplay"></span>
             <span class="role-badge-top">🎓 <span id="userBadge">Student</span></span>
@@ -687,6 +695,24 @@ document.getElementById('attEndDate').value = getDateOffset(0);
 
 // Boot
 init();
+
+// Mobile sidebar toggle
+function toggleSidebar() {
+    const sidebar = document.querySelector('.sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    const hamburger = document.getElementById('hamburger');
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('open');
+    hamburger.classList.toggle('open');
+}
+function closeSidebar() {
+    document.querySelector('.sidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('open');
+    document.getElementById('hamburger').classList.remove('open');
+}
+document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => { if (window.innerWidth <= 640) closeSidebar(); });
+});
 </script>
 </body>
 </html>
