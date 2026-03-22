@@ -425,15 +425,15 @@ async function loadLeaves() {
         if (!data.length) { tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No leave requests</td></tr>'; return; }
         tbody.innerHTML = data.map(l => `
             <tr>
-                <td><strong>${l.studentName || l.studentRollNo || '—'}</strong></td>
+                <td><strong>${l.rollNo || '—'}</strong></td>
                 <td>${l.reason || '—'}</td>
                 <td>${l.startDate || '—'}</td>
                 <td>${l.endDate || '—'}</td>
                 <td><span class="badge ${l.status === 'APPROVED' ? 'badge-success' : l.status === 'REJECTED' ? 'badge-danger' : 'badge-warning'}">${l.status || 'PENDING'}</span></td>
                 <td>
                     ${l.status === 'PENDING' ? `
-                    <button class="btn btn-success btn-sm" onclick="approveLeave(${l.id})">✓ Approve</button>
-                    <button class="btn btn-danger btn-sm" style="margin-left:6px" onclick="rejectLeave(${l.id})">✗ Reject</button>` : '—'}
+                    <button class="btn btn-success btn-sm" onclick="approveLeave(${l.leaveId})">✓ Approve</button>
+                    <button class="btn btn-danger btn-sm" style="margin-left:6px" onclick="rejectLeave(${l.leaveId})">✗ Reject</button>` : '—'}
                 </td>
             </tr>`).join('');
     } catch(e) { tbody.innerHTML = '<tr class="empty-row"><td colspan="6">Error loading leave requests</td></tr>'; }

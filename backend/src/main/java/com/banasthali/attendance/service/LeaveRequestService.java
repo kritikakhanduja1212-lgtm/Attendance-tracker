@@ -35,9 +35,9 @@ public class LeaveRequestService {
         // Send notification
         notificationService.sendNotification(
             null,
-            "New leave request from " + rollNo,
-            "A new leave request has been submitted",
-            "LEAVE_PENDING"
+            "LEAVE_PENDING",
+            "New Leave Request",
+            "A new leave request has been submitted by " + rollNo
         );
 
         return convertToDTO(saved);
@@ -72,9 +72,9 @@ public class LeaveRequestService {
         // Send notification
         notificationService.sendNotification(
             null,
-            "Leave request approved",
-            "Your leave request has been approved",
-            "LEAVE_APPROVED"
+            "LEAVE_APPROVED",
+            "Leave Request Approved",
+            "Your leave request has been approved"
         );
 
         return convertToDTO(saved);
@@ -94,9 +94,9 @@ public class LeaveRequestService {
         // Send notification
         notificationService.sendNotification(
             null,
-            "Leave request rejected",
-            "Your leave request has been rejected: " + reason,
-            "LEAVE_REJECTED"
+            "LEAVE_REJECTED",
+            "Leave Request Rejected",
+            "Your leave request has been rejected: " + reason
         );
 
         return convertToDTO(saved);

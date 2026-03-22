@@ -50,6 +50,7 @@ public class NotificationService {
      * Send notification to specific user
      */
     public void sendNotification(Long userId, String type, String subject, String message) {
+        if (userId == null) return; // skip if no target user
         Notification notification = new Notification();
         notification.setUserId(userId);
         notification.setType(Notification.NotificationType.valueOf(type));
