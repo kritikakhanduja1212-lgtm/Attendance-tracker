@@ -3,627 +3,367 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Attendance Tracker - Login & Registration">
-    <title>Attendance Tracker - Welcome</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <title>Attendance Tracker — Banasthali</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f172a;
+            color: white;
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem;
+            overflow-x: hidden;
         }
 
-        .container {
-            width: 100%;
-            max-width: 1200px;
+        /* Animated background */
+        .bg-grid {
+            position: fixed; inset: 0; z-index: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+        .bg-glow {
+            position: fixed; inset: 0; z-index: 0;
+            background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(99,102,241,0.25), transparent),
+                        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(29,78,216,0.15), transparent);
         }
 
-        .landing-content {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 3rem;
-            align-items: center;
-        }
-
-        .hero-section {
-            color: white;
-        }
-
-        .hero-section h1 {
-            font-family: 'Poppins', sans-serif;
-            font-size: 3.5rem;
-            font-weight: 800;
-            margin-bottom: 1.5rem;
-            line-height: 1.2;
-        }
-
-        .hero-section p {
-            font-size: 1.2rem;
-            margin-bottom: 2rem;
-            opacity: 0.95;
-            line-height: 1.6;
-        }
-
-        .features {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1.5rem;
-            margin-top: 2rem;
-        }
-
-        .feature {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 1.5rem;
-            border-radius: 12px;
+        /* Nav */
+        nav {
+            position: relative; z-index: 10;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 60px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
             backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
         }
-
-        .feature-icon {
-            font-size: 2rem;
-            margin-bottom: 0.5rem;
+        .nav-logo {
+            display: flex; align-items: center; gap: 12px;
+            font-size: 20px; font-weight: 800; letter-spacing: -0.5px;
         }
-
-        .feature h3 {
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.1rem;
-            margin-bottom: 0.5rem;
+        .nav-logo .logo-icon {
+            width: 40px; height: 40px; background: linear-gradient(135deg, #6366f1, #3b82f6);
+            border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
         }
+        .nav-time { color: #94a3b8; font-size: 14px; }
 
-        .feature p {
-            font-size: 0.9rem;
-            opacity: 0.9;
-        }
-
-        .auth-section {
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 20px;
-            padding: 3rem;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-        }
-
-        .auth-tabs {
-            display: flex;
-            gap: 1rem;
-            margin-bottom: 2rem;
-            border-bottom: 2px solid #e2e8f0;
-        }
-
-        .auth-tab {
-            padding: 1rem 2rem;
-            background: none;
-            border: none;
-            font-size: 1rem;
-            font-weight: 600;
-            color: #94a3b8;
-            cursor: pointer;
-            border-bottom: 3px solid transparent;
-            transition: all 0.3s ease;
-            font-family: 'Inter', sans-serif;
-        }
-
-        .auth-tab.active {
-            color: #667eea;
-            border-bottom-color: #667eea;
-        }
-
-        .auth-tab:hover {
-            color: #667eea;
-        }
-
-        .auth-form {
-            display: none;
-        }
-
-        .auth-form.active {
-            display: block;
-        }
-
-        .form-group {
-            margin-bottom: 1.5rem;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-weight: 600;
-            color: #0f172a;
-            font-size: 0.95rem;
-        }
-
-        .form-group input,
-        .form-group select {
-            width: 100%;
-            padding: 0.8rem 1rem;
-            border: 2px solid #e2e8f0;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-family: 'Inter', sans-serif;
-            transition: all 0.3s ease;
-        }
-
-        .form-group input:focus,
-        .form-group select:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-
-        .form-group input::placeholder {
-            color: #cbd5e1;
-        }
-
-        .submit-btn {
-            width: 100%;
-            padding: 1rem;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-family: 'Inter', sans-serif;
-        }
-
-        .submit-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
-        }
-
-        .submit-btn:active {
-            transform: translateY(0);
-        }
-
-        .form-footer {
+        /* Hero */
+        .hero {
+            position: relative; z-index: 10;
             text-align: center;
-            margin-top: 1.5rem;
-            color: #64748b;
-            font-size: 0.95rem;
+            padding: 80px 20px 60px;
+        }
+        .hero-tag {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(99,102,241,0.15); border: 1px solid rgba(99,102,241,0.3);
+            color: #a5b4fc; padding: 6px 16px; border-radius: 99px;
+            font-size: 13px; font-weight: 600; margin-bottom: 28px;
+        }
+        .hero-tag .dot { width: 6px; height: 6px; background: #6366f1; border-radius: 50%;
+            animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.4)} }
+
+        .hero h1 {
+            font-size: clamp(36px, 6vw, 68px);
+            font-weight: 900; line-height: 1.1;
+            letter-spacing: -2px;
+            background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+        .hero h1 span {
+            background: linear-gradient(135deg, #6366f1, #3b82f6, #06b6d4);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .hero p {
+            font-size: 18px; color: #94a3b8; max-width: 520px;
+            margin: 0 auto 48px; line-height: 1.7;
         }
 
-        .form-footer a {
-            color: #667eea;
-            text-decoration: none;
-            font-weight: 600;
-            cursor: pointer;
+        /* Role cards grid */
+        .cards-section {
+            position: relative; z-index: 10;
+            padding: 0 40px 80px;
+            max-width: 1100px; margin: 0 auto;
         }
-
-        .form-footer a:hover {
-            text-decoration: underline;
+        .cards-label {
+            text-align: center; font-size: 13px; font-weight: 600;
+            color: #475569; text-transform: uppercase; letter-spacing: 1.5px;
+            margin-bottom: 32px;
         }
-
-        .error-message {
-            background: #fee2e2;
-            color: #991b1b;
-            padding: 1rem;
-            border-radius: 8px;
-            margin-bottom: 1rem;
-            display: none;
-        }
-
-        .error-message.show {
-            display: block;
-        }
-
-        .success-message {
-            background: #dcfce7;
-            color: #166534;
-            padding: 1rem;
-            border-radius: 8px;
-            margin-bottom: 1rem;
-            display: none;
-        }
-
-        .success-message.show {
-            display: block;
-        }
-
-        .loading {
-            display: none;
-            text-align: center;
-            color: #667eea;
-        }
-
-        .loading.show {
-            display: block;
-        }
-
-        .spinner {
-            border: 3px solid #e2e8f0;
-            border-top: 3px solid #667eea;
-            border-radius: 50%;
-            width: 30px;
-            height: 30px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 1rem;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        .role-selector {
+        .cards-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-            margin-bottom: 1.5rem;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
         }
 
-        .role-option {
-            padding: 1rem;
-            border: 2px solid #e2e8f0;
-            border-radius: 8px;
-            text-align: center;
+        .role-card {
+            position: relative; overflow: hidden;
+            border-radius: 20px; padding: 36px;
             cursor: pointer;
-            transition: all 0.3s ease;
-            background: white;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.08);
+            text-decoration: none; color: white;
+            display: block;
+        }
+        .role-card:hover {
+            transform: translateY(-6px);
+        }
+        .role-card::before {
+            content: ''; position: absolute; inset: 0;
+            opacity: 0; transition: opacity 0.3s;
+            background: rgba(255,255,255,0.04);
+        }
+        .role-card:hover::before { opacity: 1; }
+
+        /* Card themes */
+        .card-admin {
+            background: linear-gradient(135deg, #1e3a5f 0%, #1e293b 100%);
+            box-shadow: 0 8px 40px rgba(30,58,95,0.4);
+        }
+        .card-admin:hover { box-shadow: 0 20px 60px rgba(30,58,95,0.6); }
+
+        .card-teacher {
+            background: linear-gradient(135deg, #14532d 0%, #1e293b 100%);
+            box-shadow: 0 8px 40px rgba(20,83,45,0.4);
+        }
+        .card-teacher:hover { box-shadow: 0 20px 60px rgba(20,83,45,0.6); }
+
+        .card-student {
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e293b 100%);
+            box-shadow: 0 8px 40px rgba(30,58,138,0.4);
+        }
+        .card-student:hover { box-shadow: 0 20px 60px rgba(30,58,138,0.6); }
+
+        .card-parent {
+            background: linear-gradient(135deg, #4c1d95 0%, #1e293b 100%);
+            box-shadow: 0 8px 40px rgba(76,29,149,0.4);
+        }
+        .card-parent:hover { box-shadow: 0 20px 60px rgba(76,29,149,0.6); }
+
+        /* Card content */
+        .card-top {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            margin-bottom: 24px;
+        }
+        .card-icon {
+            width: 60px; height: 60px; border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px;
+        }
+        .card-admin .card-icon { background: rgba(96,165,250,0.2); }
+        .card-teacher .card-icon { background: rgba(74,222,128,0.2); }
+        .card-student .card-icon { background: rgba(96,165,250,0.2); }
+        .card-parent .card-icon { background: rgba(196,181,253,0.2); }
+
+        .card-arrow {
+            width: 36px; height: 36px; border-radius: 10px;
+            background: rgba(255,255,255,0.08);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; transition: all 0.2s;
+        }
+        .role-card:hover .card-arrow {
+            background: rgba(255,255,255,0.18);
+            transform: translate(3px, -3px);
         }
 
-        .role-option:hover {
-            border-color: #667eea;
-            background: #f8f9ff;
+        .card-title {
+            font-size: 24px; font-weight: 800; margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+        .card-desc {
+            font-size: 14px; color: rgba(255,255,255,0.55);
+            line-height: 1.6; margin-bottom: 24px;
         }
 
-        .role-option.selected {
-            border-color: #667eea;
-            background: #f0f4ff;
-            color: #667eea;
-            font-weight: 600;
+        .card-features {
+            display: flex; flex-wrap: wrap; gap: 8px;
+        }
+        .feature-tag {
+            padding: 4px 12px; border-radius: 99px;
+            font-size: 12px; font-weight: 600;
+            background: rgba(255,255,255,0.08);
+            color: rgba(255,255,255,0.65);
         }
 
-        .role-option-icon {
-            font-size: 2rem;
-            margin-bottom: 0.5rem;
+        .card-cta {
+            margin-top: 28px; padding: 12px 24px;
+            border-radius: 10px; border: none; cursor: pointer;
+            font-size: 14px; font-weight: 700; width: 100%;
+            transition: all 0.2s; letter-spacing: 0.3px;
         }
+        .card-admin .card-cta { background: #2563eb; color: white; }
+        .card-admin .card-cta:hover { background: #3b82f6; }
+        .card-teacher .card-cta { background: #16a34a; color: white; }
+        .card-teacher .card-cta:hover { background: #22c55e; }
+        .card-student .card-cta { background: #1d4ed8; color: white; }
+        .card-student .card-cta:hover { background: #3b82f6; }
+        .card-parent .card-cta { background: #7c3aed; color: white; }
+        .card-parent .card-cta:hover { background: #8b5cf6; }
 
-        .role-option-text {
-            font-size: 0.9rem;
-            font-weight: 600;
+        /* Stats bar */
+        .stats-bar {
+            position: relative; z-index: 10;
+            display: flex; justify-content: center; gap: 60px;
+            padding: 32px 40px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            margin-bottom: 60px;
+            background: rgba(255,255,255,0.02);
+        }
+        .stat-item { text-align: center; }
+        .stat-item .num { font-size: 32px; font-weight: 800; color: white; letter-spacing: -1px; }
+        .stat-item .lbl { font-size: 13px; color: #64748b; margin-top: 4px; }
+
+        /* Footer */
+        footer {
+            position: relative; z-index: 10;
+            text-align: center; padding: 32px;
+            color: #334155; font-size: 13px;
+            border-top: 1px solid rgba(255,255,255,0.04);
         }
 
         @media (max-width: 768px) {
-            .landing-content {
-                grid-template-columns: 1fr;
-            }
-
-            .hero-section h1 {
-                font-size: 2.5rem;
-            }
-
-            .auth-section {
-                padding: 2rem;
-            }
-
-            .role-selector {
-                grid-template-columns: 1fr;
-            }
+            nav { padding: 16px 20px; }
+            .hero { padding: 60px 20px 40px; }
+            .cards-grid { grid-template-columns: 1fr; }
+            .cards-section { padding: 0 20px 60px; }
+            .stats-bar { gap: 30px; flex-wrap: wrap; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="landing-content">
-            <!-- Hero Section -->
-            <div class="hero-section">
-                <h1>📚 Attendance Tracker</h1>
-                <p>Manage attendance efficiently with our comprehensive system designed for students, teachers, admins, and parents.</p>
-                
-                <div class="features">
-                    <div class="feature">
-                        <div class="feature-icon">📊</div>
-                        <h3>Real-time Tracking</h3>
-                        <p>Track attendance instantly with live updates</p>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-icon">🔐</div>
-                        <h3>Secure Access</h3>
-                        <p>Role-based access control with JWT authentication</p>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-icon">📱</div>
-                        <h3>Offline Support</h3>
-                        <p>Works offline with automatic sync when online</p>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-icon">🔔</div>
-                        <h3>Notifications</h3>
-                        <p>Real-time alerts for important updates</p>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Auth Section -->
-            <div class="auth-section">
-                <div class="auth-tabs">
-                    <button class="auth-tab active" data-tab="login">Login</button>
-                    <button class="auth-tab" data-tab="register">Register</button>
-                </div>
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
 
-                <!-- Login Form -->
-                <form class="auth-form active" id="loginForm" data-tab="login">
-                    <div class="error-message" id="loginError"></div>
-                    <div class="success-message" id="loginSuccess"></div>
-
-                    <div class="form-group">
-                        <label>Select Role</label>
-                        <select id="loginRole" required>
-                            <option value="">Choose your role</option>
-                            <option value="STUDENT">Student</option>
-                            <option value="TEACHER">Teacher</option>
-                            <option value="ADMIN">Admin</option>
-                            <option value="PARENT">Parent</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Email</label>
-                        <input type="email" id="loginEmail" placeholder="Enter your email" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Password</label>
-                        <input type="password" id="loginPassword" placeholder="Enter your password" required>
-                    </div>
-
-                    <div class="loading" id="loginLoading">
-                        <div class="spinner"></div>
-                        <p>Logging in...</p>
-                    </div>
-
-                    <button type="submit" class="submit-btn" id="loginBtn">Login</button>
-
-                    <div class="form-footer">
-                        Don't have an account? <a onclick="switchTab('register')">Register here</a>
-                    </div>
-                </form>
-
-                <!-- Register Form -->
-                <form class="auth-form" id="registerForm" data-tab="register">
-                    <div class="error-message" id="registerError"></div>
-                    <div class="success-message" id="registerSuccess"></div>
-
-                    <div class="form-group">
-                        <label>Select Role</label>
-                        <select id="registerRole" required>
-                            <option value="">Choose your role</option>
-                            <option value="STUDENT">Student</option>
-                            <option value="TEACHER">Teacher</option>
-                            <option value="PARENT">Parent</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Full Name</label>
-                        <input type="text" id="registerName" placeholder="Enter your full name" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Email</label>
-                        <input type="email" id="registerEmail" placeholder="Enter your email" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Password</label>
-                        <input type="password" id="registerPassword" placeholder="Enter a strong password" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Confirm Password</label>
-                        <input type="password" id="registerConfirmPassword" placeholder="Confirm your password" required>
-                    </div>
-
-                    <div class="loading" id="registerLoading">
-                        <div class="spinner"></div>
-                        <p>Creating account...</p>
-                    </div>
-
-                    <button type="submit" class="submit-btn" id="registerBtn">Register</button>
-
-                    <div class="form-footer">
-                        Already have an account? <a onclick="switchTab('login')">Login here</a>
-                    </div>
-                </form>
-            </div>
-        </div>
+<!-- Nav -->
+<nav>
+    <div class="nav-logo">
+        <div class="logo-icon">🎓</div>
+        Banasthali Attendance
     </div>
+    <div class="nav-time" id="navTime"></div>
+</nav>
 
-    <script>
-        // Tab switching
-        function switchTab(tabName) {
-            // Hide all forms
-            document.querySelectorAll('.auth-form').forEach(form => {
-                form.classList.remove('active');
-            });
+<!-- Hero -->
+<div class="hero">
+    <div class="hero-tag">
+        <span class="dot"></span>
+        Smart Attendance Management System
+    </div>
+    <h1>Track. Monitor.<br><span>Stay Informed.</span></h1>
+    <p>A unified platform for admins, teachers, students and parents to manage attendance seamlessly.</p>
+</div>
 
-            // Remove active class from all tabs
-            document.querySelectorAll('.auth-tab').forEach(tab => {
-                tab.classList.remove('active');
-            });
+<!-- Stats bar -->
+<div class="stats-bar">
+    <div class="stat-item">
+        <div class="num">4</div>
+        <div class="lbl">Role Portals</div>
+    </div>
+    <div class="stat-item">
+        <div class="num">66+</div>
+        <div class="lbl">API Endpoints</div>
+    </div>
+    <div class="stat-item">
+        <div class="num">Real</div>
+        <div class="lbl">Live Data</div>
+    </div>
+    <div class="stat-item">
+        <div class="num">QR</div>
+        <div class="lbl">Attendance Scan</div>
+    </div>
+</div>
 
-            // Show selected form
-            const form = document.querySelector(`.auth-form[data-tab="${tabName}"]`);
-            if (form) {
-                form.classList.add('active');
-            }
+<!-- Role Cards -->
+<div class="cards-section">
+    <div class="cards-label">Choose your portal to continue</div>
+    <div class="cards-grid">
 
-            // Add active class to clicked tab
-            const tab = document.querySelector(`.auth-tab[data-tab="${tabName}"]`);
-            if (tab) {
-                tab.classList.add('active');
-            }
-        }
+        <!-- Admin -->
+        <a class="role-card card-admin" href="login-admin.html">
+            <div class="card-top">
+                <div class="card-icon">🛡️</div>
+                <div class="card-arrow">↗</div>
+            </div>
+            <div class="card-title">Admin Panel</div>
+            <div class="card-desc">Full system control — manage users, teachers, students, approvals, reports and policies.</div>
+            <div class="card-features">
+                <span class="feature-tag">User Management</span>
+                <span class="feature-tag">Reports</span>
+                <span class="feature-tag">Approvals</span>
+                <span class="feature-tag">Analytics</span>
+            </div>
+            <button class="card-cta">Enter Admin Portal →</button>
+        </a>
 
-        // Tab button listeners
-        document.querySelectorAll('.auth-tab').forEach(tab => {
-            tab.addEventListener('click', (e) => {
-                e.preventDefault();
-                switchTab(e.target.dataset.tab);
-            });
-        });
+        <!-- Teacher -->
+        <a class="role-card card-teacher" href="login-teacher.html">
+            <div class="card-top">
+                <div class="card-icon">👨‍🏫</div>
+                <div class="card-arrow">↗</div>
+            </div>
+            <div class="card-title">Teacher Portal</div>
+            <div class="card-desc">Mark attendance, generate QR codes, manage students and review leave requests.</div>
+            <div class="card-features">
+                <span class="feature-tag">Mark Attendance</span>
+                <span class="feature-tag">QR Generator</span>
+                <span class="feature-tag">Leave Review</span>
+                <span class="feature-tag">Export CSV</span>
+            </div>
+            <button class="card-cta">Enter Teacher Portal →</button>
+        </a>
 
-        // Login form submission
-        document.getElementById('loginForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
+        <!-- Student -->
+        <a class="role-card card-student" href="login-student.html">
+            <div class="card-top">
+                <div class="card-icon">🎓</div>
+                <div class="card-arrow">↗</div>
+            </div>
+            <div class="card-title">Student Portal</div>
+            <div class="card-desc">View your attendance, scan QR codes, check timetable, leaderboard and submit leave requests.</div>
+            <div class="card-features">
+                <span class="feature-tag">QR Scanner</span>
+                <span class="feature-tag">Attendance %</span>
+                <span class="feature-tag">Leaderboard</span>
+                <span class="feature-tag">Leave Request</span>
+            </div>
+            <button class="card-cta">Enter Student Portal →</button>
+        </a>
 
-            const role = document.getElementById('loginRole').value;
-            const email = document.getElementById('loginEmail').value;
-            const password = document.getElementById('loginPassword').value;
+        <!-- Parent -->
+        <a class="role-card card-parent" href="login-parent.html">
+            <div class="card-top">
+                <div class="card-icon">👨‍👩‍👧‍👦</div>
+                <div class="card-arrow">↗</div>
+            </div>
+            <div class="card-title">Parent Portal</div>
+            <div class="card-desc">Monitor your child's attendance, view timetable, track trends and stay updated with notifications.</div>
+            <div class="card-features">
+                <span class="feature-tag">Child Tracking</span>
+                <span class="feature-tag">Attendance View</span>
+                <span class="feature-tag">Timetable</span>
+                <span class="feature-tag">Notifications</span>
+            </div>
+            <button class="card-cta">Enter Parent Portal →</button>
+        </a>
 
-            if (!role || !email || !password) {
-                showError('loginError', 'Please fill all fields');
-                return;
-            }
+    </div>
+</div>
 
-            showLoading('loginLoading', true);
-            hideError('loginError');
+<footer>
+    © 2025 Banasthali Attendance Tracker &nbsp;·&nbsp; Backend on :8080 &nbsp;·&nbsp; Frontend on :8000
+</footer>
 
-            try {
-                // Simulate API call
-                const response = await fetch('http://localhost:8080/api/auth/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, password, role })
-                });
-
-                if (response.ok) {
-                    const data = await response.json();
-                    localStorage.setItem('authToken', data.token);
-                    localStorage.setItem('user', JSON.stringify(data.user));
-
-                    // Redirect based on role
-                    const dashboardMap = {
-                        'STUDENT': 'dashboard-student.html',
-                        'TEACHER': 'dashboard-teacher.html',
-                        'ADMIN': 'dashboard-admin.html',
-                        'PARENT': 'dashboard-parent.html'
-                    };
-
-                    window.location.href = dashboardMap[role] || 'home.html';
-                } else {
-                    const error = await response.json();
-                    showError('loginError', error.message || 'Login failed');
-                }
-            } catch (error) {
-                showError('loginError', 'Connection error. Please try again.');
-            } finally {
-                showLoading('loginLoading', false);
-            }
-        });
-
-        // Register form submission
-        document.getElementById('registerForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-
-            const role = document.getElementById('registerRole').value;
-            const name = document.getElementById('registerName').value;
-            const email = document.getElementById('registerEmail').value;
-            const password = document.getElementById('registerPassword').value;
-            const confirmPassword = document.getElementById('registerConfirmPassword').value;
-
-            if (!role || !name || !email || !password || !confirmPassword) {
-                showError('registerError', 'Please fill all fields');
-                return;
-            }
-
-            if (password !== confirmPassword) {
-                showError('registerError', 'Passwords do not match');
-                return;
-            }
-
-            if (password.length < 6) {
-                showError('registerError', 'Password must be at least 6 characters');
-                return;
-            }
-
-            showLoading('registerLoading', true);
-            hideError('registerError');
-
-            try {
-                const response = await fetch('http://localhost:8080/api/auth/register', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ 
-                        username: name, 
-                        email: email,
-                        password: password, 
-                        name: name,
-                        role: role 
-                    })
-                });
-
-                if (response.ok) {
-                    showSuccess('registerSuccess', 'Registration successful! Please login.');
-                    document.getElementById('registerForm').reset();
-                    setTimeout(() => switchTab('login'), 2000);
-                } else {
-                    const error = await response.json();
-                    showError('registerError', error.message || 'Registration failed');
-                }
-            } catch (error) {
-                showError('registerError', 'Connection error. Please try again.');
-            } finally {
-                showLoading('registerLoading', false);
-            }
-        });
-
-        // Helper functions
-        function showError(elementId, message) {
-            const element = document.getElementById(elementId);
-            element.textContent = message;
-            element.classList.add('show');
-        }
-
-        function hideError(elementId) {
-            const element = document.getElementById(elementId);
-            element.classList.remove('show');
-        }
-
-        function showSuccess(elementId, message) {
-            const element = document.getElementById(elementId);
-            element.textContent = message;
-            element.classList.add('show');
-        }
-
-        function showLoading(elementId, show) {
-            const element = document.getElementById(elementId);
-            if (show) {
-                element.classList.add('show');
-            } else {
-                element.classList.remove('show');
-            }
-        }
-
-        // Check if already logged in
-        window.addEventListener('load', () => {
-            const token = localStorage.getItem('authToken');
-            const user = localStorage.getItem('user');
-
-            if (token && user) {
-                const userData = JSON.parse(user);
-                const dashboardMap = {
-                    'STUDENT': 'dashboard-student.html',
-                    'TEACHER': 'dashboard-teacher.html',
-                    'ADMIN': 'dashboard-admin.html',
-                    'PARENT': 'dashboard-parent.html'
-                };
-                window.location.href = dashboardMap[userData.role] || 'home.html';
-            }
-        });
-    </script>
+<script>
+    function updateTime() {
+        document.getElementById('navTime').textContent =
+            new Date().toLocaleTimeString('en-US', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+    setInterval(updateTime, 1000);
+    updateTime();
+</script>
 </body>
 </html>

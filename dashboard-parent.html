@@ -3,415 +3,641 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Parent Dashboard - Attendance Tracker">
     <title>Parent Dashboard - Attendance Tracker</title>
-    <link rel="stylesheet" href="modern-design-system.css">
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="advanced-styles.css">
     <style>
-        /* Dashboard Layout */
-        body {
-            background-color: var(--bg-secondary);
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; min-height: 100vh; }
 
-        .dashboard-container {
-            min-height: 100vh;
-            padding: var(--spacing-lg);
+        /* Sidebar */
+        .sidebar {
+            width: 240px; background: linear-gradient(180deg, #6d28d9 0%, #5b21b6 100%);
+            color: white; display: flex; flex-direction: column; position: fixed;
+            height: 100vh; overflow-y: auto; z-index: 100;
         }
+        .sidebar-logo { padding: 24px 20px; font-size: 18px; font-weight: 700;
+            border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 10px; }
+        .sidebar-nav { flex: 1; padding: 16px 0; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 20px;
+            cursor: pointer; transition: all 0.2s; color: rgba(255,255,255,0.75);
+            font-size: 14px; font-weight: 500; border-left: 3px solid transparent; }
+        .nav-item:hover { background: rgba(255,255,255,0.1); color: white; }
+        .nav-item.active { background: rgba(255,255,255,0.15); color: white; border-left-color: #c4b5fd; }
+        .nav-item .icon { font-size: 18px; width: 24px; text-align: center; }
+        .sidebar-footer { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.1); }
+        .logout-btn { width: 100%; padding: 10px; background: rgba(239,68,68,0.2);
+            color: white; border: 1px solid rgba(239,68,68,0.4); border-radius: 8px;
+            cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s; }
+        .logout-btn:hover { background: rgba(239,68,68,0.4); }
 
-        .dashboard-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: var(--spacing-2xl);
-            background: var(--bg-primary);
-            padding: var(--spacing-xl);
-            border-radius: var(--radius-xl);
-            box-shadow: var(--shadow-md);
-            gap: var(--spacing-lg);
-        }
+        /* Main */
+        .main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; }
+        .topbar { background: white; padding: 16px 28px; display: flex; justify-content: space-between;
+            align-items: center; box-shadow: 0 1px 4px rgba(0,0,0,0.08); position: sticky; top: 0; z-index: 50; }
+        .topbar-title { font-size: 20px; font-weight: 700; color: #6d28d9; }
+        .topbar-right { display: flex; align-items: center; gap: 16px; }
+        .parent-badge { background: #6d28d9; color: white; padding: 6px 14px;
+            border-radius: 20px; font-size: 13px; font-weight: 600; }
+        .time-display { color: #64748b; font-size: 13px; }
 
-        .dashboard-title {
-            font-size: var(--font-size-3xl);
-            font-weight: var(--font-weight-bold);
-            color: var(--text-primary);
-            margin: 0;
-        }
+        /* Content */
+        .content { padding: 28px; }
+        .section { display: none; }
+        .section.active { display: block; }
 
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: var(--spacing-lg);
-        }
+        /* Stats */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 28px; }
+        .stat-card { background: white; border-radius: 12px; padding: 20px 24px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06); display: flex; align-items: center; gap: 16px; }
+        .stat-icon { width: 52px; height: 52px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .stat-icon.purple { background: #ede9fe; }
+        .stat-icon.green { background: #dcfce7; }
+        .stat-icon.red { background: #fee2e2; }
+        .stat-icon.orange { background: #ffedd5; }
+        .stat-info h3 { font-size: 26px; font-weight: 700; color: #1e293b; }
+        .stat-info p { font-size: 13px; color: #64748b; margin-top: 2px; }
 
-        .user-name {
-            color: var(--text-secondary);
-            font-weight: var(--font-weight-semibold);
-        }
+        /* Cards */
+        .card { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); overflow: hidden; margin-bottom: 24px; }
+        .card-header { padding: 18px 24px; border-bottom: 1px solid #f1f5f9;
+            display: flex; justify-content: space-between; align-items: center; }
+        .card-header h2 { font-size: 16px; font-weight: 700; color: #1e293b; }
+        .card-body { padding: 24px; }
 
-        .logout-btn {
-            padding: var(--spacing-sm) var(--spacing-lg);
-            background-color: var(--danger);
-            color: white;
-            border: none;
-            border-radius: var(--radius-md);
-            cursor: pointer;
-            font-weight: var(--font-weight-medium);
-            transition: all var(--transition-fast);
-        }
+        /* Table */
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f8fafc; padding: 12px 16px; text-align: left;
+            font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+        td { padding: 14px 16px; border-top: 1px solid #f1f5f9; font-size: 14px; color: #334155; }
+        tr:hover td { background: #f8fafc; }
+        .empty-row td { text-align: center; color: #94a3b8; padding: 40px; }
 
-        .logout-btn:hover {
-            background-color: #dc2626;
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-md);
-        }
+        /* Buttons */
+        .btn { padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer;
+            font-size: 13px; font-weight: 600; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-primary { background: #6d28d9; color: white; }
+        .btn-primary:hover { background: #5b21b6; transform: translateY(-1px); }
+        .btn-outline { background: white; color: #6d28d9; border: 1px solid #6d28d9; }
+        .btn-outline:hover { background: #f5f3ff; }
+        .btn-sm { padding: 5px 10px; font-size: 12px; }
 
-        .dashboard-content {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: var(--spacing-xl);
-        }
+        /* Badge */
+        .badge { padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-warning { background: #fef9c3; color: #854d0e; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .badge-info { background: #ede9fe; color: #5b21b6; }
 
-        .card {
-            background: var(--bg-primary);
-            padding: var(--spacing-xl);
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-sm);
-            transition: all var(--transition-base);
-            border: 1px solid var(--border-color);
-        }
+        /* Toast */
+        #toast { position: fixed; bottom: 24px; right: 24px; padding: 14px 20px;
+            border-radius: 10px; font-size: 14px; font-weight: 600; color: white;
+            z-index: 9999; display: none; box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
+        #toast.success { background: #059669; }
+        #toast.error { background: #dc2626; }
+        #toast.info { background: #6d28d9; }
 
-        .card:hover {
-            transform: translateY(-4px);
-            box-shadow: var(--shadow-lg);
-        }
+        /* Progress bar */
+        .progress-bar { background: #e2e8f0; border-radius: 99px; height: 10px; overflow: hidden; margin-top: 8px; }
+        .progress-fill { height: 100%; border-radius: 99px; transition: width 0.6s ease; }
+        .progress-fill.good { background: #059669; }
+        .progress-fill.warning { background: #d97706; }
+        .progress-fill.danger { background: #dc2626; }
 
-        .card-title {
-            font-size: var(--font-size-xl);
-            font-weight: var(--font-weight-bold);
-            color: var(--text-primary);
-            margin-bottom: var(--spacing-md);
-            margin-top: 0;
-        }
+        /* Child selector */
+        .child-card { padding: 14px 16px; background: #f8fafc; border-radius: 10px;
+            border-left: 4px solid #6d28d9; margin-bottom: 10px; cursor: pointer; transition: all 0.2s; }
+        .child-card:hover { background: #ede9fe; }
+        .child-card.selected { background: #ede9fe; border-left-color: #4c1d95; }
+        .child-card .name { font-weight: 600; color: #1e293b; font-size: 14px; }
+        .child-card .sub { font-size: 12px; color: #64748b; margin-top: 2px; }
 
-        .card-content {
-            color: var(--text-secondary);
-            line-height: 1.6;
-        }
-
-        .stat-item {
-            display: flex;
-            justify-content: space-between;
-            padding: var(--spacing-md) 0;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .stat-item:last-child {
-            border-bottom: none;
-        }
-
-        .stat-label {
-            color: var(--text-secondary);
-            font-weight: var(--font-weight-medium);
-        }
-
-        .stat-value {
-            color: var(--primary);
-            font-weight: var(--font-weight-bold);
-            font-size: var(--font-size-lg);
-        }
-
-        .children-list {
-            list-style: none;
-        }
-
-        .children-list li {
-            padding: var(--spacing-lg);
-            background: var(--bg-secondary);
-            border-radius: var(--radius-md);
-            margin-bottom: var(--spacing-md);
-            cursor: pointer;
-            transition: all var(--transition-fast);
-            border-left: 4px solid transparent;
-        }
-
-        .children-list li:hover {
-            background: var(--border-light);
-            border-left-color: var(--primary);
-            transform: translateX(4px);
-        }
-
-        .child-name {
-            font-weight: var(--font-weight-semibold);
-            color: var(--text-primary);
-            margin-bottom: var(--spacing-xs);
-        }
-
-        .child-class {
-            font-size: var(--font-size-sm);
-            color: var(--text-secondary);
-        }
+        /* Profile field */
+        .profile-field { padding: 14px 16px; background: #f8fafc; border-radius: 10px;
+            border-left: 4px solid #6d28d9; margin-bottom: 12px; }
+        .profile-field .label { font-size: 11px; font-weight: 700; color: #64748b;
+            text-transform: uppercase; letter-spacing: 0.5px; }
+        .profile-field .value { font-size: 15px; font-weight: 600; color: #1e293b; margin-top: 4px; }
 
         @media (max-width: 768px) {
-            .dashboard-header {
-                flex-direction: column;
-                text-align: center;
-            }
-
-            .dashboard-content {
-                grid-template-columns: 1fr;
-            }
-
-            .dashboard-title {
-                font-size: var(--font-size-2xl);
-            }
+            .sidebar { width: 200px; }
+            .main { margin-left: 200px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
         }
     </style>
 </head>
 <body>
-    <div class="dashboard-container">
-        <!-- Header -->
-        <div class="dashboard-header">
-            <div>
-                <h1 class="dashboard-title">👨‍👩‍👧‍👦 Parent Dashboard</h1>
-            </div>
-            <div class="user-info">
-                <span class="user-name" id="parentName">Parent</span>
-                <button class="logout-btn" id="logoutBtn">Logout</button>
-            </div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-logo">👨‍👩‍👧‍👦 Parent Portal</div>
+    <nav class="sidebar-nav">
+        <div class="nav-item active" onclick="showSection('overview')">
+            <span class="icon">📊</span> Overview
         </div>
+        <div class="nav-item" onclick="showSection('children')">
+            <span class="icon">👶</span> My Children
+        </div>
+        <div class="nav-item" onclick="showSection('attendance')">
+            <span class="icon">📋</span> Attendance Records
+        </div>
+        <div class="nav-item" onclick="showSection('timetable')">
+            <span class="icon">📅</span> Timetable
+        </div>
+        <div class="nav-item" onclick="showSection('notifications')">
+            <span class="icon">🔔</span> Notifications
+        </div>
+        <div class="nav-item" onclick="showSection('profile')">
+            <span class="icon">👤</span> My Profile
+        </div>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" onclick="doLogout()">🚪 Logout</button>
+    </div>
+</div>
 
-        <!-- Content -->
-        <div class="dashboard-content">
-            <!-- Children Overview -->
-            <div class="card">
-                <h2 class="card-title">👶 Your Children</h2>
-                <div class="card-content">
-                    <ul class="children-list" id="childrenList">
-                        <li>
-                            <div class="child-name">Loading...</div>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Attendance Summary -->
-            <div class="card">
-                <h2 class="card-title">📊 Attendance Summary</h2>
-                <div class="card-content">
-                    <div class="stat-item">
-                        <span class="stat-label">Total Classes</span>
-                        <span class="stat-value" id="totalClasses">0</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-label">Present</span>
-                        <span class="stat-value" id="presentCount">0</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-label">Absent</span>
-                        <span class="stat-value" id="absentCount">0</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-label">Attendance %</span>
-                        <span class="stat-value" id="attendancePercent">0%</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Recent Notifications -->
-            <div class="card">
-                <h2 class="card-title">🔔 Recent Notifications</h2>
-                <div class="card-content" id="notificationsList">
-                    <p style="color: #94a3b8;">No notifications yet</p>
-                </div>
-            </div>
-
-            <!-- Quick Stats -->
-            <div class="card">
-                <h2 class="card-title">📈 Quick Stats</h2>
-                <div class="card-content">
-                    <div class="stat-item">
-                        <span class="stat-label">This Month</span>
-                        <span class="stat-value" id="thisMonthAttendance">0%</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-label">Last Month</span>
-                        <span class="stat-value" id="lastMonthAttendance">0%</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-label">Trend</span>
-                        <span class="stat-value" id="attendanceTrend">→</span>
-                    </div>
-                </div>
-            </div>
+<!-- Main -->
+<div class="main">
+    <div class="topbar">
+        <div class="topbar-title" id="sectionTitle">Overview</div>
+        <div class="topbar-right">
+            <span class="time-display" id="clockDisplay"></span>
+            <span class="parent-badge" id="userBadge">Parent</span>
         </div>
     </div>
 
-    <!-- Load API integration modules -->
-    <script src="api/ApiClient.js"></script>
-    <script src="api/AuthService.js"></script>
-    <script src="api/ParentService.js"></script>
-    <script src="api/UIHelper.js"></script>
-    <script src="api/DashboardIntegration.js"></script>
-    <script src="auth/utils/PasswordHasher.js"></script>
-    <script src="auth/storage/UserStorage.js"></script>
-    <script src="auth/storage/SessionManager.js"></script>
-    <script src="auth/AuthManager.js"></script>
-    <script src="auth/AccessController.js"></script>
-    <script src="auth/NavigationGuard.js"></script>
-    <script>
-        // Initialize dashboard with API data
-        document.addEventListener('DOMContentLoaded', () => {
-            DashboardIntegration.loadParentDashboard();
-        });
+    <div class="content">
 
-        // Initialize
-        const authManager = new AuthManager();
-        const sessionManager = new SessionManager();
+        <!-- OVERVIEW -->
+        <div class="section active" id="section-overview">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon purple">👶</div>
+                    <div class="stat-info">
+                        <h3 id="statChildren">--</h3>
+                        <p>Children Linked</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">📊</div>
+                    <div class="stat-info">
+                        <h3 id="statPct">--</h3>
+                        <p>Avg Attendance %</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">✅</div>
+                    <div class="stat-info">
+                        <h3 id="statPresent">--</h3>
+                        <p>Classes Present</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon red">❌</div>
+                    <div class="stat-info">
+                        <h3 id="statAbsent">--</h3>
+                        <p>Classes Absent</p>
+                    </div>
+                </div>
+            </div>
 
-        // Check authentication
-        window.addEventListener('load', async () => {
-            const tok = localStorage.getItem('authToken');
-            if (!tok) { window.location.href = 'login-parent.html'; return; }
+            <div class="card">
+                <div class="card-header">
+                    <h2>👶 Children Summary</h2>
+                    <button class="btn btn-outline btn-sm" onclick="showSection('children')">View All</button>
+                </div>
+                <div class="card-body" id="overviewChildrenList">
+                    <p style="color:#94a3b8;text-align:center;padding:20px;">Loading...</p>
+                </div>
+            </div>
 
-            try {
-                const profileRes = await fetch('http://localhost:8080/api/auth/profile', {
-                    headers: { 'Authorization': `Bearer ${tok}`, 'Content-Type': 'application/json' }
-                });
-                if (!profileRes.ok) { window.location.href = 'login-parent.html'; return; }
-                const user = await profileRes.json();
-                document.getElementById('parentName').textContent = user.username || 'Parent';
-            } catch(e) {
-                window.location.href = 'login-parent.html';
-                return;
-            }
+            <div class="card">
+                <div class="card-header">
+                    <h2>🔔 Recent Notifications</h2>
+                </div>
+                <div class="card-body" id="overviewNotifications">
+                    <p style="color:#94a3b8;text-align:center;padding:20px;">Loading...</p>
+                </div>
+            </div>
+        </div>
 
-            loadChildrenData();
-            loadNotifications();
-        });
+        <!-- MY CHILDREN -->
+        <div class="section" id="section-children">
+            <div class="card">
+                <div class="card-header">
+                    <h2>👶 My Children</h2>
+                </div>
+                <div class="card-body" style="padding:0;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Roll No</th>
+                                <th>Branch / Batch</th>
+                                <th>Attendance %</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="childrenTableBody">
+                            <tr class="empty-row"><td colspan="5">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
 
-        async function loadChildrenData() {
-            const tok = localStorage.getItem('authToken');
-            try {
-                const res = await fetch('http://localhost:8080/api/parents/children', {
-                    headers: { 'Authorization': `Bearer ${tok}`, 'Content-Type': 'application/json' }
-                });
-                if (!res.ok) throw new Error('Failed to load children');
-                const children = await res.json();
-                const childrenList = document.getElementById('childrenList');
+        <!-- ATTENDANCE RECORDS -->
+        <div class="section" id="section-attendance">
+            <div class="card">
+                <div class="card-header">
+                    <h2>📋 Attendance Records</h2>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                        <select id="childSelect" style="padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;">
+                            <option value="">Select child...</option>
+                        </select>
+                        <input type="date" id="attStartDate" style="padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;">
+                        <input type="date" id="attEndDate" style="padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;">
+                        <button class="btn btn-primary btn-sm" onclick="loadAttendanceRecords()">🔍 Filter</button>
+                    </div>
+                </div>
+                <div class="card-body" style="padding:0;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Subject</th>
+                                <th>Status</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTableBody">
+                            <tr class="empty-row"><td colspan="4">Select a child and date range to view records</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
 
-                if (!children.length) {
-                    childrenList.innerHTML = '<li><div class="child-name" style="color:var(--text-secondary)">No children linked to your account</div></li>';
-                    document.getElementById('totalClasses').textContent = '0';
-                    document.getElementById('presentCount').textContent = '0';
-                    document.getElementById('absentCount').textContent = '0';
-                    document.getElementById('attendancePercent').textContent = '0%';
-                    document.getElementById('thisMonthAttendance').textContent = '0%';
-                    document.getElementById('lastMonthAttendance').textContent = '0%';
-                    document.getElementById('attendanceTrend').textContent = '→';
-                    return;
-                }
+        <!-- TIMETABLE -->
+        <div class="section" id="section-timetable">
+            <div class="card">
+                <div class="card-header">
+                    <h2>📅 Child's Timetable</h2>
+                    <select id="timetableChildSelect" style="padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;" onchange="loadTimetable()">
+                        <option value="">Select child...</option>
+                    </select>
+                </div>
+                <div class="card-body" style="padding:0;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Day</th>
+                                <th>Subject</th>
+                                <th>Time</th>
+                                <th>Room</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="timetableBody">
+                            <tr class="empty-row"><td colspan="5">Select a child to view timetable</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
 
-                childrenList.innerHTML = children.map(child => `
-                    <li onclick="selectChild('${child.rollNo}')">
-                        <div class="child-name">${child.name}</div>
-                        <div class="child-class">${child.branch || ''} ${child.batch ? '| Batch: ' + child.batch : ''}</div>
-                    </li>
-                `).join('');
+        <!-- NOTIFICATIONS -->
+        <div class="section" id="section-notifications">
+            <div class="card">
+                <div class="card-header">
+                    <h2>🔔 Notifications</h2>
+                    <button class="btn btn-outline btn-sm" onclick="loadNotifications()">🔄 Refresh</button>
+                </div>
+                <div class="card-body" id="notificationsBody">
+                    <p style="color:#94a3b8;text-align:center;padding:20px;">Loading...</p>
+                </div>
+            </div>
+        </div>
 
-                // Load attendance for first child
-                if (children[0]) loadAttendanceData(children[0].rollNo);
-            } catch(e) {
-                document.getElementById('childrenList').innerHTML =
-                    '<li><div class="child-name" style="color:var(--danger)">Error loading children: ' + e.message + '</div></li>';
-            }
+        <!-- PROFILE -->
+        <div class="section" id="section-profile">
+            <div class="card" style="max-width:500px;">
+                <div class="card-header">
+                    <h2>👤 My Profile</h2>
+                </div>
+                <div class="card-body" id="profileBody">
+                    <p style="color:#94a3b8;text-align:center;padding:20px;">Loading...</p>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+const API = 'http://localhost:8080/api';
+let currentUser = null;
+let childrenData = [];
+let selectedRollNo = null;
+
+function token() { return localStorage.getItem('authToken'); }
+function authHeaders() { return { 'Authorization': 'Bearer ' + token(), 'Content-Type': 'application/json' }; }
+
+async function apiFetch(url, opts = {}) {
+    opts.headers = { ...authHeaders(), ...(opts.headers || {}) };
+    const res = await fetch(API + url, opts);
+    if (res.status === 401 || res.status === 403) { doLogout(); return null; }
+    return res;
+}
+
+function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.className = type; t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 3500);
+}
+
+function doLogout() {
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('user');
+    window.location.href = 'login-parent.html';
+}
+
+// Clock
+function updateClock() {
+    document.getElementById('clockDisplay').textContent =
+        new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// Section navigation
+const sectionTitles = {
+    overview: 'Overview', children: 'My Children', attendance: 'Attendance Records',
+    timetable: 'Timetable', notifications: 'Notifications', profile: 'My Profile'
+};
+
+function showSection(name) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('section-' + name).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => {
+        if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + name + "'"))
+            n.classList.add('active');
+    });
+    document.getElementById('sectionTitle').textContent = sectionTitles[name] || name;
+    if (name === 'children') loadChildrenTable();
+    if (name === 'notifications') loadNotifications();
+    if (name === 'profile') loadProfile();
+}
+
+// ---- INIT ----
+async function init() {
+    if (!token()) { doLogout(); return; }
+    try {
+        const res = await apiFetch('/auth/profile');
+        if (!res || !res.ok) { doLogout(); return; }
+        currentUser = await res.json();
+        document.getElementById('userBadge').textContent = currentUser.username || 'Parent';
+        await loadChildren();
+        loadOverview();
+    } catch(e) { doLogout(); }
+}
+
+async function loadChildren() {
+    try {
+        const res = await apiFetch('/parents/children');
+        if (res && res.ok) {
+            childrenData = await res.json();
+            populateChildSelects();
         }
+    } catch(e) { childrenData = []; }
+}
 
-        async function loadAttendanceData(rollNo) {
-            const tok = localStorage.getItem('authToken');
-            try {
-                const now = new Date();
-                const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
-                const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString().split('T')[0];
-                const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0).toISOString().split('T')[0];
-                const today = now.toISOString().split('T')[0];
+function populateChildSelects() {
+    const opts = childrenData.map(c => `<option value="${c.rollNo}">${c.name || c.rollNo}</option>`).join('');
+    document.getElementById('childSelect').innerHTML = '<option value="">Select child...</option>' + opts;
+    document.getElementById('timetableChildSelect').innerHTML = '<option value="">Select child...</option>' + opts;
+    if (childrenData.length > 0) {
+        selectedRollNo = childrenData[0].rollNo;
+        document.getElementById('childSelect').value = selectedRollNo;
+        document.getElementById('timetableChildSelect').value = selectedRollNo;
+    }
+}
 
-                // Get all-time stats
-                const statsRes = await fetch(`http://localhost:8080/api/students/attendance/statistics?rollNo=${rollNo}`, {
-                    headers: { 'Authorization': `Bearer ${tok}`, 'Content-Type': 'application/json' }
-                });
-                if (statsRes.ok) {
-                    const stats = await statsRes.json();
-                    document.getElementById('totalClasses').textContent = stats.totalClasses || 0;
-                    document.getElementById('presentCount').textContent = stats.presentCount || stats.present || 0;
-                    document.getElementById('absentCount').textContent = stats.absentCount || stats.absent || 0;
-                    const pct = stats.attendancePercentage || stats.percentage || 0;
-                    document.getElementById('attendancePercent').textContent = pct + '%';
-                }
+// ---- OVERVIEW ----
+async function loadOverview() {
+    document.getElementById('statChildren').textContent = childrenData.length;
 
-                // This month
-                const thisMonthRes = await fetch(`http://localhost:8080/api/parents/children/${rollNo}/attendance?startDate=${thisMonthStart}&endDate=${today}`, {
-                    headers: { 'Authorization': `Bearer ${tok}`, 'Content-Type': 'application/json' }
-                });
-                if (thisMonthRes.ok) {
-                    const records = await thisMonthRes.json();
-                    const present = records.filter(r => r.status === 'PRESENT').length;
-                    const thisPct = records.length > 0 ? Math.round(present * 100 / records.length) : 0;
-                    document.getElementById('thisMonthAttendance').textContent = thisPct + '%';
+    if (!childrenData.length) {
+        document.getElementById('overviewChildrenList').innerHTML =
+            '<p style="color:#94a3b8;text-align:center;">No children linked to your account</p>';
+        document.getElementById('statPct').textContent = 'N/A';
+        document.getElementById('statPresent').textContent = '0';
+        document.getElementById('statAbsent').textContent = '0';
+        return;
+    }
 
-                    // Last month
-                    const lastMonthRes = await fetch(`http://localhost:8080/api/parents/children/${rollNo}/attendance?startDate=${lastMonthStart}&endDate=${lastMonthEnd}`, {
-                        headers: { 'Authorization': `Bearer ${tok}`, 'Content-Type': 'application/json' }
-                    });
-                    if (lastMonthRes.ok) {
-                        const lastRecords = await lastMonthRes.json();
-                        const lastPresent = lastRecords.filter(r => r.status === 'PRESENT').length;
-                        const lastPct = lastRecords.length > 0 ? Math.round(lastPresent * 100 / lastRecords.length) : 0;
-                        document.getElementById('lastMonthAttendance').textContent = lastPct + '%';
-                        const diff = thisPct - lastPct;
-                        document.getElementById('attendanceTrend').textContent =
-                            diff > 0 ? `↑ +${diff}%` : diff < 0 ? `↓ ${diff}%` : '→ No change';
-                    }
-                }
-            } catch(e) {
-                console.error('Error loading attendance:', e);
+    // Load stats for first child
+    const rollNo = childrenData[0].rollNo;
+    try {
+        const res = await apiFetch('/students/attendance/statistics?rollNo=' + rollNo);
+        if (res && res.ok) {
+            const s = await res.json();
+            const pct = Math.round(s.attendancePercentage || s.percentage || 0);
+            document.getElementById('statPct').textContent = pct + '%';
+            document.getElementById('statPresent').textContent = s.presentCount || s.present || 0;
+            document.getElementById('statAbsent').textContent = s.absentCount || s.absent || 0;
+        }
+    } catch(e) {}
+
+    // Children summary cards
+    const container = document.getElementById('overviewChildrenList');
+    container.innerHTML = childrenData.map(c => `
+        <div class="child-card" onclick="viewChildAttendance('${c.rollNo}')">
+            <div class="name">🎓 ${c.name || c.rollNo}</div>
+            <div class="sub">${c.branch || ''} ${c.batch ? '| Batch: ' + c.batch : ''} | Roll: ${c.rollNo}</div>
+        </div>`).join('');
+
+    loadNotificationsPreview();
+}
+
+async function loadNotificationsPreview() {
+    const container = document.getElementById('overviewNotifications');
+    try {
+        const res = await apiFetch('/parents/notifications');
+        if (res && res.ok) {
+            const data = await res.json();
+            if (!data.length) {
+                container.innerHTML = '<p style="color:#94a3b8;text-align:center;">No notifications</p>';
+            } else {
+                container.innerHTML = data.slice(0, 5).map(n => `
+                    <div style="padding:12px 0;border-bottom:1px solid #f1f5f9;">
+                        <p style="margin:0;font-size:14px;color:#334155;">${n.message || n.subject || 'Notification'}</p>
+                        <p style="margin:4px 0 0;font-size:12px;color:#94a3b8;">${n.createdAt || ''}</p>
+                    </div>`).join('');
             }
+        } else {
+            container.innerHTML = '<p style="color:#94a3b8;text-align:center;">No notifications</p>';
         }
+    } catch(e) {
+        container.innerHTML = '<p style="color:#94a3b8;text-align:center;">No notifications</p>';
+    }
+}
 
-        async function loadNotifications() {
-            const tok = localStorage.getItem('authToken');
-            try {
-                const res = await fetch('http://localhost:8080/api/parents/notifications', {
-                    headers: { 'Authorization': `Bearer ${tok}`, 'Content-Type': 'application/json' }
-                });
-                const notificationsList = document.getElementById('notificationsList');
-                if (res.ok) {
-                    const notifications = await res.json();
-                    if (!notifications.length) {
-                        notificationsList.innerHTML = '<p style="color:#94a3b8">No notifications yet</p>';
-                    } else {
-                        notificationsList.innerHTML = notifications.map(n => `
-                            <div style="padding:var(--spacing-md) 0;border-bottom:1px solid var(--border-color)">
-                                <p style="color:var(--text-secondary);margin:0">${n.message || n.subject}</p>
-                            </div>`).join('');
-                    }
-                } else {
-                    notificationsList.innerHTML = '<p style="color:#94a3b8">No notifications yet</p>';
-                }
-            } catch(e) {
-                document.getElementById('notificationsList').innerHTML = '<p style="color:#94a3b8">No notifications yet</p>';
+function viewChildAttendance(rollNo) {
+    document.getElementById('childSelect').value = rollNo;
+    showSection('attendance');
+    loadAttendanceRecords();
+}
+
+// ---- CHILDREN TABLE ----
+async function loadChildrenTable() {
+    const tbody = document.getElementById('childrenTableBody');
+    if (!childrenData.length) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="5">No children linked to your account</td></tr>';
+        return;
+    }
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="5">Loading stats...</td></tr>';
+
+    const rows = await Promise.all(childrenData.map(async c => {
+        let pct = '--';
+        try {
+            const res = await apiFetch('/students/attendance/statistics?rollNo=' + c.rollNo);
+            if (res && res.ok) {
+                const s = await res.json();
+                pct = Math.round(s.attendancePercentage || s.percentage || 0) + '%';
             }
-        }
+        } catch(e) {}
+        const badgeClass = pct === '--' ? 'badge-info' : parseInt(pct) >= 75 ? 'badge-success' : parseInt(pct) >= 60 ? 'badge-warning' : 'badge-danger';
+        return `<tr>
+            <td><strong>${c.name || 'N/A'}</strong></td>
+            <td>${c.rollNo}</td>
+            <td>${c.branch || '-'} ${c.batch ? '| ' + c.batch : ''}</td>
+            <td><span class="badge ${badgeClass}">${pct}</span></td>
+            <td>
+                <button class="btn btn-primary btn-sm" onclick="viewChildAttendance('${c.rollNo}')">📋 Attendance</button>
+            </td>
+        </tr>`;
+    }));
+    tbody.innerHTML = rows.join('');
+}
 
-        function selectChild(rollNo) {
-            loadAttendanceData(rollNo);
-        }
+// ---- ATTENDANCE RECORDS ----
+function getDateOffset(days) {
+    const d = new Date(); d.setDate(d.getDate() + days);
+    return d.toISOString().split('T')[0];
+}
 
-        // Logout
-        document.getElementById('logoutBtn').addEventListener('click', () => {
-            authManager.logout();
-            window.location.href = 'login-parent.html';
-        });
-    </script>
+async function loadAttendanceRecords() {
+    const rollNo = document.getElementById('childSelect').value;
+    const tbody = document.getElementById('attendanceTableBody');
+    if (!rollNo) { tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Please select a child</td></tr>'; return; }
+    const start = document.getElementById('attStartDate').value || getDateOffset(-30);
+    const end = document.getElementById('attEndDate').value || getDateOffset(0);
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Loading...</td></tr>';
+    try {
+        const res = await apiFetch(`/parents/children/${rollNo}/attendance?startDate=${start}&endDate=${end}`);
+        if (!res || !res.ok) { tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Failed to load records</td></tr>'; return; }
+        const records = await res.json();
+        if (!records.length) { tbody.innerHTML = '<tr class="empty-row"><td colspan="4">No records found for this period</td></tr>'; return; }
+        tbody.innerHTML = records.map(r => `
+            <tr>
+                <td>${r.date || r.attendanceDate || ''}</td>
+                <td>${r.subjectName || r.subject || 'N/A'}</td>
+                <td><span class="badge ${r.status === 'PRESENT' ? 'badge-success' : r.status === 'ABSENT' ? 'badge-danger' : 'badge-warning'}">${r.status}</span></td>
+                <td>${r.remarks || '-'}</td>
+            </tr>`).join('');
+    } catch(e) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Error loading records</td></tr>';
+    }
+}
+
+// ---- TIMETABLE ----
+async function loadTimetable() {
+    const rollNo = document.getElementById('timetableChildSelect').value;
+    const tbody = document.getElementById('timetableBody');
+    if (!rollNo) { tbody.innerHTML = '<tr class="empty-row"><td colspan="5">Please select a child</td></tr>'; return; }
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="5">Loading...</td></tr>';
+    try {
+        const res = await apiFetch('/students/schedule');
+        if (!res || !res.ok) { tbody.innerHTML = '<tr class="empty-row"><td colspan="5">Failed to load</td></tr>'; return; }
+        const schedule = await res.json();
+        const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+        const today = days[new Date().getDay()];
+        tbody.innerHTML = schedule.map(s => `
+            <tr>
+                <td><strong>${s.day}</strong></td>
+                <td>${s.subject}</td>
+                <td>${s.time}</td>
+                <td>${s.room}</td>
+                <td><span class="badge ${s.day === today ? 'badge-danger' : 'badge-info'}">${s.day === today ? '🔴 Today' : '📅 Upcoming'}</span></td>
+            </tr>`).join('');
+    } catch(e) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="5">Error loading timetable</td></tr>';
+    }
+}
+
+// ---- NOTIFICATIONS ----
+async function loadNotifications() {
+    const container = document.getElementById('notificationsBody');
+    container.innerHTML = '<p style="color:#94a3b8;text-align:center;padding:20px;">Loading...</p>';
+    try {
+        const res = await apiFetch('/parents/notifications');
+        if (res && res.ok) {
+            const data = await res.json();
+            if (!data.length) {
+                container.innerHTML = '<p style="color:#94a3b8;text-align:center;padding:20px;">No notifications yet</p>';
+            } else {
+                container.innerHTML = data.map(n => `
+                    <div style="padding:14px 0;border-bottom:1px solid #f1f5f9;">
+                        <p style="margin:0;font-size:14px;font-weight:600;color:#1e293b;">${n.subject || 'Notification'}</p>
+                        <p style="margin:4px 0 0;font-size:13px;color:#64748b;">${n.message || ''}</p>
+                        <p style="margin:4px 0 0;font-size:12px;color:#94a3b8;">${n.createdAt || ''}</p>
+                    </div>`).join('');
+            }
+        } else {
+            container.innerHTML = '<p style="color:#94a3b8;text-align:center;padding:20px;">No notifications yet</p>';
+        }
+    } catch(e) {
+        container.innerHTML = '<p style="color:#94a3b8;text-align:center;padding:20px;">No notifications yet</p>';
+    }
+}
+
+// ---- PROFILE ----
+async function loadProfile() {
+    const container = document.getElementById('profileBody');
+    try {
+        const [authRes, parentRes] = await Promise.all([
+            apiFetch('/auth/profile'),
+            apiFetch('/parents/profile')
+        ]);
+        const u = (authRes && authRes.ok) ? await authRes.json() : {};
+        const p = (parentRes && parentRes.ok) ? await parentRes.json() : {};
+        container.innerHTML = `
+            <div style="text-align:center;margin-bottom:24px;">
+                <div style="font-size:56px;margin-bottom:8px;">👨‍👩‍👧‍👦</div>
+                <h3 style="font-size:20px;font-weight:700;color:#1e293b;">${p.name || u.username || 'Parent'}</h3>
+                <span class="badge badge-info" style="margin-top:6px;">PARENT</span>
+            </div>
+            <div class="profile-field"><div class="label">Email</div><div class="value">${p.email || u.email || '-'}</div></div>
+            <div class="profile-field"><div class="label">Username</div><div class="value">${u.username || '-'}</div></div>
+            <div class="profile-field"><div class="label">Phone</div><div class="value">${p.phone || '-'}</div></div>
+            <div class="profile-field"><div class="label">Address</div><div class="value">${p.address || '-'}</div></div>
+            <div class="profile-field"><div class="label">Occupation</div><div class="value">${p.occupation || '-'}</div></div>
+            <div class="profile-field"><div class="label">Linked Student Roll No</div><div class="value">${p.studentRollNo || (childrenData[0] && childrenData[0].rollNo) || '-'}</div></div>`;
+    } catch(e) {
+        container.innerHTML = '<p style="color:#94a3b8;text-align:center;">Error loading profile</p>';
+    }
+}
+
+// Set default date range
+document.getElementById('attStartDate').value = getDateOffset(-30);
+document.getElementById('attEndDate').value = getDateOffset(0);
+
+// Boot
+init();
+</script>
 </body>
 </html>
