@@ -1,212 +1,346 @@
 /**
- * OfflineManager - Handles offline support with IndexedDB
- * Queues requests when offline and syncs when online
+ * OfflineManager - Handles offline data storage and synchronization
+ * Uses IndexedDB for local storage and automatic sync when online
  */
 class OfflineManager {
-  constructor() {
-    this.db = null;
-    this.isOnline = navigator.onLine;
-    this.requestQueue = [];
-    this.initializeDB();
-    this.setupEventListeners();
-  }
-
-  /**
-   * Initialize IndexedDB
-   */
-  async initializeDB() {
-    return new Promise((resolve, reject) => {
-      const request = indexedDB.open('AttendanceTrackerDB', 1);
-
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => {
-        this.db = request.result;
-        resolve(this.db);
-      };
-
-      request.onupgradeneeded = event => {
-        const db = event.target.result;
-        if (!db.objectStoreNames.contains('requests')) {
-          db.createObjectStore('requests', { keyPath: 'id', autoIncrement: true });
-        }
-        if (!db.objectStoreNames.contains('cache')) {
-          db.createObjectStore('cache', { keyPath: 'key' });
-        }
-      };
-    });
-  }
-
-  /**
-   * Setup online/offline event listeners
-   */
-  setupEventListeners() {
-    window.addEventListener('online', () => {
-      this.isOnline = true;
-      this.syncQueue();
-    });
-
-    window.addEventListener('offline', () => {
-      this.isOnline = false;
-    });
-  }
-
-  /**
-   * Queue request for offline storage
-   */
-  async queueRequest(method, endpoint, data = null) {
-    if (!this.db) {
-      await this.initializeDB();
+    constructor() {
+        this.db = null;
+        this.isOnline = navigator.onLine;
+        this.syncQueue = [];
+        this.initDB();
+        this.setupEventListeners();
     }
 
-    const request = {
-      method,
-      endpoint,
-      data,
-      timestamp: Date.now(),
-    };
+    /**
+     * Initialize IndexedDB
+     */
+    async initDB() {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open('AttendanceTrackerDB', 1);
 
-    return new Promise((resolve, reject) => {
-      const transaction = this.db.transaction(['requests'], 'readwrite');
-      const store = transaction.objectStore('requests');
-      const addRequest = store.add(request);
+            request.onerror = () => {
+                console.error('Failed to open IndexedDB:', request.error);
+                reject(request.error);
+            };
 
-      addRequest.onsuccess = () => resolve(addRequest.result);
-      addRequest.onerror = () => reject(addRequest.error);
-    });
-  }
+            request.onsuccess = () => {
+                this.db = request.result;
+                console.log('IndexedDB initialized successfully');
+                resolve();
+            };
 
-  /**
-   * Get queued requests
-   */
-  async getQueuedRequests() {
-    if (!this.db) {
-      await this.initializeDB();
+            request.onupgradeneeded = (event) => {
+                const db = event.target.result;
+
+                // Create object stores
+                if (!db.objectStoreNames.contains('attendance')) {
+                    db.createObjectStore('attendance', { keyPath: 'id', autoIncrement: true });
+                }
+                if (!db.objectStoreNames.contains('notifications')) {
+                    db.createObjectStore('notifications', { keyPath: 'id', autoIncrement: true });
+                }
+                if (!db.objectStoreNames.contains('leaveRequests')) {
+                    db.createObjectStore('leaveRequests', { keyPath: 'id', autoIncrement: true });
+                }
+                if (!db.objectStoreNames.contains('userProfile')) {
+                    db.createObjectStore('userProfile', { keyPath: 'userId' });
+                }
+                if (!db.objectStoreNames.contains('classSchedule')) {
+                    db.createObjectStore('classSchedule', { keyPath: 'id', autoIncrement: true });
+                }
+                if (!db.objectStoreNames.contains('syncQueue')) {
+                    db.createObjectStore('syncQueue', { keyPath: 'id', autoIncrement: true });
+                }
+
+                console.log('IndexedDB object stores created');
+            };
+        });
     }
 
-    return new Promise((resolve, reject) => {
-      const transaction = this.db.transaction(['requests'], 'readonly');
-      const store = transaction.objectStore('requests');
-      const getAllRequest = store.getAll();
-
-      getAllRequest.onsuccess = () => resolve(getAllRequest.result);
-      getAllRequest.onerror = () => reject(getAllRequest.error);
-    });
-  }
-
-  /**
-   * Remove queued request
-   */
-  async removeQueuedRequest(id) {
-    if (!this.db) {
-      await this.initializeDB();
-    }
-
-    return new Promise((resolve, reject) => {
-      const transaction = this.db.transaction(['requests'], 'readwrite');
-      const store = transaction.objectStore('requests');
-      const deleteRequest = store.delete(id);
-
-      deleteRequest.onsuccess = () => resolve();
-      deleteRequest.onerror = () => reject(deleteRequest.error);
-    });
-  }
-
-  /**
-   * Sync queued requests when online
-   */
-  async syncQueue() {
-    const requests = await this.getQueuedRequests();
-
-    for (const request of requests) {
-      try {
-        // Make the actual API call
-        const response = await fetch(request.endpoint, {
-          method: request.method,
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
-          },
-          body: request.data ? JSON.stringify(request.data) : null,
+    /**
+     * Setup online/offline event listeners
+     */
+    setupEventListeners() {
+        window.addEventListener('online', () => {
+            this.isOnline = true;
+            console.log('Application is online');
+            this.syncOfflineData();
         });
 
-        if (response.ok) {
-          await this.removeQueuedRequest(request.id);
+        window.addEventListener('offline', () => {
+            this.isOnline = false;
+            console.log('Application is offline');
+        });
+    }
+
+    /**
+     * Save data to IndexedDB
+     */
+    async saveOfflineData(storeName, data) {
+        if (!this.db) {
+            console.warn('IndexedDB not initialized');
+            return null;
         }
-      } catch (error) {
-        console.error('Error syncing request:', error);
-      }
-    }
-  }
 
-  /**
-   * Cache data for offline access
-   */
-  async cacheData(key, data) {
-    if (!this.db) {
-      await this.initializeDB();
+        return new Promise((resolve, reject) => {
+            const transaction = this.db.transaction([storeName], 'readwrite');
+            const store = transaction.objectStore(storeName);
+            const request = store.add(data);
+
+            request.onerror = () => reject(request.error);
+            request.onsuccess = () => resolve(request.result);
+        });
     }
 
-    return new Promise((resolve, reject) => {
-      const transaction = this.db.transaction(['cache'], 'readwrite');
-      const store = transaction.objectStore('cache');
-      const putRequest = store.put({ key, data, timestamp: Date.now() });
+    /**
+     * Get data from IndexedDB
+     */
+    async getOfflineData(storeName, key) {
+        if (!this.db) {
+            console.warn('IndexedDB not initialized');
+            return null;
+        }
 
-      putRequest.onsuccess = () => resolve();
-      putRequest.onerror = () => reject(putRequest.error);
-    });
-  }
+        return new Promise((resolve, reject) => {
+            const transaction = this.db.transaction([storeName], 'readonly');
+            const store = transaction.objectStore(storeName);
+            const request = store.get(key);
 
-  /**
-   * Get cached data
-   */
-  async getCachedData(key) {
-    if (!this.db) {
-      await this.initializeDB();
+            request.onerror = () => reject(request.error);
+            request.onsuccess = () => resolve(request.result);
+        });
     }
 
-    return new Promise((resolve, reject) => {
-      const transaction = this.db.transaction(['cache'], 'readonly');
-      const store = transaction.objectStore('cache');
-      const getRequest = store.get(key);
+    /**
+     * Get all data from a store
+     */
+    async getAllOfflineData(storeName) {
+        if (!this.db) {
+            console.warn('IndexedDB not initialized');
+            return [];
+        }
 
-      getRequest.onsuccess = () => {
-        const result = getRequest.result;
-        resolve(result ? result.data : null);
-      };
-      getRequest.onerror = () => reject(getRequest.error);
-    });
-  }
+        return new Promise((resolve, reject) => {
+            const transaction = this.db.transaction([storeName], 'readonly');
+            const store = transaction.objectStore(storeName);
+            const request = store.getAll();
 
-  /**
-   * Clear cache
-   */
-  async clearCache() {
-    if (!this.db) {
-      await this.initializeDB();
+            request.onerror = () => reject(request.error);
+            request.onsuccess = () => resolve(request.result);
+        });
     }
 
-    return new Promise((resolve, reject) => {
-      const transaction = this.db.transaction(['cache'], 'readwrite');
-      const store = transaction.objectStore('cache');
-      const clearRequest = store.clear();
+    /**
+     * Update data in IndexedDB
+     */
+    async updateOfflineData(storeName, data) {
+        if (!this.db) {
+            console.warn('IndexedDB not initialized');
+            return null;
+        }
 
-      clearRequest.onsuccess = () => resolve();
-      clearRequest.onerror = () => reject(clearRequest.error);
-    });
-  }
+        return new Promise((resolve, reject) => {
+            const transaction = this.db.transaction([storeName], 'readwrite');
+            const store = transaction.objectStore(storeName);
+            const request = store.put(data);
 
-  /**
-   * Get offline status
-   */
-  getStatus() {
-    return {
-      isOnline: this.isOnline,
-      queueSize: this.requestQueue.length,
-      dbReady: !!this.db,
-    };
-  }
+            request.onerror = () => reject(request.error);
+            request.onsuccess = () => resolve(request.result);
+        });
+    }
+
+    /**
+     * Delete data from IndexedDB
+     */
+    async deleteOfflineData(storeName, key) {
+        if (!this.db) {
+            console.warn('IndexedDB not initialized');
+            return null;
+        }
+
+        return new Promise((resolve, reject) => {
+            const transaction = this.db.transaction([storeName], 'readwrite');
+            const store = transaction.objectStore(storeName);
+            const request = store.delete(key);
+
+            request.onerror = () => reject(request.error);
+            request.onsuccess = () => resolve(request.result);
+        });
+    }
+
+    /**
+     * Clear all data from a store
+     */
+    async clearStore(storeName) {
+        if (!this.db) {
+            console.warn('IndexedDB not initialized');
+            return null;
+        }
+
+        return new Promise((resolve, reject) => {
+            const transaction = this.db.transaction([storeName], 'readwrite');
+            const store = transaction.objectStore(storeName);
+            const request = store.clear();
+
+            request.onerror = () => reject(request.error);
+            request.onsuccess = () => resolve(request.result);
+        });
+    }
+
+    /**
+     * Add item to sync queue
+     */
+    async addToSyncQueue(action, endpoint, data) {
+        const queueItem = {
+            action,
+            endpoint,
+            data,
+            timestamp: new Date().toISOString(),
+            status: 'PENDING'
+        };
+
+        return this.saveOfflineData('syncQueue', queueItem);
+    }
+
+    /**
+     * Sync offline data when online
+     */
+    async syncOfflineData() {
+        if (!this.isOnline) {
+            console.log('Still offline, skipping sync');
+            return;
+        }
+
+        console.log('Starting offline data sync...');
+
+        try {
+            const syncQueue = await this.getAllOfflineData('syncQueue');
+
+            for (const item of syncQueue) {
+                if (item.status === 'PENDING') {
+                    try {
+                        await this.syncItem(item);
+                        await this.updateOfflineData('syncQueue', { ...item, status: 'SYNCED' });
+                    } catch (error) {
+                        console.error('Failed to sync item:', error);
+                        await this.updateOfflineData('syncQueue', { ...item, status: 'FAILED' });
+                    }
+                }
+            }
+
+            console.log('Offline data sync completed');
+        } catch (error) {
+            console.error('Error during offline sync:', error);
+        }
+    }
+
+    /**
+     * Sync individual item
+     */
+    async syncItem(item) {
+        const httpClient = new HttpClient();
+
+        switch (item.action) {
+            case 'POST':
+                return httpClient.post(item.endpoint, item.data);
+            case 'PUT':
+                return httpClient.put(item.endpoint, item.data);
+            case 'DELETE':
+                return httpClient.delete(item.endpoint);
+            default:
+                throw new Error(`Unknown action: ${item.action}`);
+        }
+    }
+
+    /**
+     * Save attendance record offline
+     */
+    async saveAttendanceOffline(attendanceData) {
+        if (this.isOnline) {
+            // If online, save to server
+            const httpClient = new HttpClient();
+            return httpClient.post('/api/attendance/mark', attendanceData);
+        } else {
+            // If offline, save to IndexedDB and queue for sync
+            await this.saveOfflineData('attendance', attendanceData);
+            await this.addToSyncQueue('POST', '/api/attendance/mark', attendanceData);
+            return { offline: true, data: attendanceData };
+        }
+    }
+
+    /**
+     * Save notification offline
+     */
+    async saveNotificationOffline(notificationData) {
+        return this.saveOfflineData('notifications', notificationData);
+    }
+
+    /**
+     * Save leave request offline
+     */
+    async saveLeaveRequestOffline(leaveData) {
+        if (this.isOnline) {
+            const httpClient = new HttpClient();
+            return httpClient.post('/api/students/leave-request', leaveData);
+        } else {
+            await this.saveOfflineData('leaveRequests', leaveData);
+            await this.addToSyncQueue('POST', '/api/students/leave-request', leaveData);
+            return { offline: true, data: leaveData };
+        }
+    }
+
+    /**
+     * Get offline status
+     */
+    getOfflineStatus() {
+        return {
+            isOnline: this.isOnline,
+            status: this.isOnline ? 'ONLINE' : 'OFFLINE'
+        };
+    }
+
+    /**
+     * Get sync queue status
+     */
+    async getSyncQueueStatus() {
+        const queue = await this.getAllOfflineData('syncQueue');
+        const pending = queue.filter(item => item.status === 'PENDING').length;
+        const synced = queue.filter(item => item.status === 'SYNCED').length;
+        const failed = queue.filter(item => item.status === 'FAILED').length;
+
+        return {
+            total: queue.length,
+            pending,
+            synced,
+            failed
+        };
+    }
+
+    /**
+     * Clear sync queue
+     */
+    async clearSyncQueue() {
+        return this.clearStore('syncQueue');
+    }
+
+    /**
+     * Get storage usage
+     */
+    async getStorageUsage() {
+        if (!navigator.storage || !navigator.storage.estimate) {
+            return null;
+        }
+
+        const estimate = await navigator.storage.estimate();
+        return {
+            usage: estimate.usage,
+            quota: estimate.quota,
+            percentage: (estimate.usage / estimate.quota) * 100
+        };
+    }
 }
 
+// Export for use in other modules
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = OfflineManager;
+    module.exports = OfflineManager;
 }

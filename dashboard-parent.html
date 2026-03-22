@@ -5,102 +5,105 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Parent Dashboard - Attendance Tracker">
     <title>Parent Dashboard - Attendance Tracker</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="modern-design-system.css">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="advanced-styles.css">
     <style>
-        /* Dashboard Styles */
+        /* Dashboard Layout */
+        body {
+            background-color: var(--bg-secondary);
+        }
+
         .dashboard-container {
             min-height: 100vh;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            padding: 2rem;
+            padding: var(--spacing-lg);
         }
 
         .dashboard-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 2rem;
-            background: rgba(255, 255, 255, 0.95);
-            padding: 1.5rem 2rem;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: var(--spacing-2xl);
+            background: var(--bg-primary);
+            padding: var(--spacing-xl);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-md);
+            gap: var(--spacing-lg);
         }
 
         .dashboard-title {
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.8rem;
-            font-weight: 800;
-            color: #0f172a;
+            font-size: var(--font-size-3xl);
+            font-weight: var(--font-weight-bold);
+            color: var(--text-primary);
+            margin: 0;
         }
 
         .user-info {
             display: flex;
             align-items: center;
-            gap: 1rem;
+            gap: var(--spacing-lg);
         }
 
         .user-name {
-            font-family: 'Inter', sans-serif;
-            color: #475569;
-            font-weight: 600;
+            color: var(--text-secondary);
+            font-weight: var(--font-weight-semibold);
         }
 
         .logout-btn {
-            background: #dc3545;
+            padding: var(--spacing-sm) var(--spacing-lg);
+            background-color: var(--danger);
             color: white;
             border: none;
-            padding: 0.6rem 1.2rem;
-            border-radius: 8px;
+            border-radius: var(--radius-md);
             cursor: pointer;
-            font-weight: 600;
-            transition: all 0.3s ease;
+            font-weight: var(--font-weight-medium);
+            transition: all var(--transition-fast);
         }
 
         .logout-btn:hover {
-            background: #c82333;
+            background-color: #dc2626;
             transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
         }
 
         .dashboard-content {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
+            gap: var(--spacing-xl);
         }
 
         .card {
-            background: rgba(255, 255, 255, 0.95);
-            padding: 2rem;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s ease;
+            background: var(--bg-primary);
+            padding: var(--spacing-xl);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-base);
+            border: 1px solid var(--border-color);
         }
 
         .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
         }
 
         .card-title {
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.3rem;
-            font-weight: 700;
-            color: #0f172a;
-            margin-bottom: 1rem;
+            font-size: var(--font-size-xl);
+            font-weight: var(--font-weight-bold);
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-md);
+            margin-top: 0;
         }
 
         .card-content {
-            color: #475569;
+            color: var(--text-secondary);
             line-height: 1.6;
         }
 
         .stat-item {
             display: flex;
             justify-content: space-between;
-            padding: 0.8rem 0;
-            border-bottom: 1px solid #e2e8f0;
+            padding: var(--spacing-md) 0;
+            border-bottom: 1px solid var(--border-color);
         }
 
         .stat-item:last-child {
@@ -108,14 +111,14 @@
         }
 
         .stat-label {
-            color: #64748b;
-            font-weight: 500;
+            color: var(--text-secondary);
+            font-weight: var(--font-weight-medium);
         }
 
         .stat-value {
-            color: #667eea;
-            font-weight: 700;
-            font-size: 1.1rem;
+            color: var(--primary);
+            font-weight: var(--font-weight-bold);
+            font-size: var(--font-size-lg);
         }
 
         .children-list {
@@ -123,40 +126,44 @@
         }
 
         .children-list li {
-            padding: 1rem;
-            background: #f8f9ff;
-            border-radius: 8px;
-            margin-bottom: 0.8rem;
+            padding: var(--spacing-lg);
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-md);
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all var(--transition-fast);
+            border-left: 4px solid transparent;
         }
 
         .children-list li:hover {
-            background: #f0f4ff;
-            border-left: 4px solid #667eea;
-            padding-left: calc(1rem - 4px);
+            background: var(--border-light);
+            border-left-color: var(--primary);
+            transform: translateX(4px);
         }
 
         .child-name {
-            font-weight: 600;
-            color: #0f172a;
-            margin-bottom: 0.3rem;
+            font-weight: var(--font-weight-semibold);
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-xs);
         }
 
         .child-class {
-            font-size: 0.9rem;
-            color: #64748b;
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
         }
 
         @media (max-width: 768px) {
             .dashboard-header {
                 flex-direction: column;
-                align-items: flex-start;
-                gap: 1rem;
+                text-align: center;
             }
 
             .dashboard-content {
                 grid-template-columns: 1fr;
+            }
+
+            .dashboard-title {
+                font-size: var(--font-size-2xl);
             }
         }
     </style>
@@ -240,6 +247,12 @@
         </div>
     </div>
 
+    <!-- Load API integration modules -->
+    <script src="api/ApiClient.js"></script>
+    <script src="api/AuthService.js"></script>
+    <script src="api/ParentService.js"></script>
+    <script src="api/UIHelper.js"></script>
+    <script src="api/DashboardIntegration.js"></script>
     <script src="auth/utils/PasswordHasher.js"></script>
     <script src="auth/storage/UserStorage.js"></script>
     <script src="auth/storage/SessionManager.js"></script>
@@ -247,6 +260,11 @@
     <script src="auth/AccessController.js"></script>
     <script src="auth/NavigationGuard.js"></script>
     <script>
+        // Initialize dashboard with API data
+        document.addEventListener('DOMContentLoaded', () => {
+            DashboardIntegration.loadParentDashboard();
+        });
+
         // Initialize
         const authManager = new AuthManager();
         const sessionManager = new SessionManager();
@@ -306,8 +324,8 @@
 
             const notificationsList = document.getElementById('notificationsList');
             notificationsList.innerHTML = notifications.map(notif => `
-                <div style="padding: 0.8rem 0; border-bottom: 1px solid #e2e8f0;">
-                    <p style="color: #475569;">${notif}</p>
+                <div style="padding: var(--spacing-md) 0; border-bottom: 1px solid var(--border-color);">
+                    <p style="color: var(--text-secondary); margin: 0;">${notif}</p>
                 </div>
             `).join('');
         }

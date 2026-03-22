@@ -2,6 +2,7 @@ package com.banasthali.attendance.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -16,6 +17,7 @@ import java.util.Arrays;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
@@ -32,12 +34,26 @@ public class SecurityConfig {
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             .and()
             .authorizeHttpRequests(auth -> auth
+                // Public endpoints
                 .requestMatchers("/auth/**").permitAll()
                 .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers("/attendance/**").permitAll()
-                .requestMatchers("/admin/**").hasRole("ADMIN")
-                .requestMatchers("/student/**").hasAnyRole("STUDENT", "ADMIN")
-                .requestMatchers("/teacher/**").hasAnyRole("TEACHER", "ADMIN")
+                
+                // Student endpoints - STUDENT role required
+                .requestMatchers("/api/students/**").hasAnyRole("STUDENT", "ADMIN")
+                
+                // Teacher endpoints - TEACHER role required
+                .requestMatchers("/api/teachers/**").hasAnyRole("TEACHER", "ADMIN")
+                
+                // Admin endpoints - ADMIN role required
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                
+                // Parent endpoints - PARENT role required
+                .requestMatchers("/api/parents/**").hasAnyRole("PARENT", "ADMIN")
+                
+                // Attendance endpoints - TEACHER and ADMIN can access
+                .requestMatchers("/api/attendance/**").hasAnyRole("TEACHER", "ADMIN")
+                
+                // All other requests require authentication
                 .anyRequest().authenticated()
             );
 

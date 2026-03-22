@@ -5,126 +5,134 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Teacher Dashboard - Attendance Tracker">
     <title>Teacher Dashboard - Attendance Tracker</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="modern-design-system.css">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="advanced-styles.css">
     <style>
-        /* Dashboard Styles */
+        /* Dashboard Layout */
+        body {
+            background-color: var(--bg-secondary);
+        }
+
         .dashboard-container {
             min-height: 100vh;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            padding: 2rem;
+            padding: var(--spacing-lg);
         }
 
         .dashboard-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 2rem;
-            background: rgba(255, 255, 255, 0.95);
-            padding: 1.5rem 2rem;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: var(--spacing-2xl);
+            background: var(--bg-primary);
+            padding: var(--spacing-xl);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-md);
+            gap: var(--spacing-lg);
         }
 
         .dashboard-title {
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.8rem;
-            font-weight: 800;
-            color: #0f172a;
+            font-size: var(--font-size-3xl);
+            font-weight: var(--font-weight-bold);
+            color: var(--text-primary);
+            margin: 0;
         }
 
         .user-info {
             display: flex;
             align-items: center;
-            gap: 1rem;
+            gap: var(--spacing-lg);
         }
 
         .user-name {
-            font-family: 'Inter', sans-serif;
-            color: #475569;
-            font-weight: 600;
+            color: var(--text-secondary);
+            font-weight: var(--font-weight-semibold);
         }
 
         .logout-btn {
-            font-family: 'Inter', sans-serif;
-            padding: 0.6rem 1.2rem;
-            background: #ef4444;
+            padding: var(--spacing-sm) var(--spacing-lg);
+            background-color: var(--danger);
             color: white;
             border: none;
-            border-radius: 8px;
+            border-radius: var(--radius-md);
             cursor: pointer;
-            font-weight: 600;
-            transition: all 0.3s ease;
+            font-weight: var(--font-weight-medium);
+            transition: all var(--transition-fast);
         }
 
         .logout-btn:hover {
-            background: #dc2626;
+            background-color: #dc2626;
             transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
         }
 
         .dashboard-content {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
+            gap: var(--spacing-xl);
         }
 
         .dashboard-card {
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 15px;
-            padding: 2rem;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s ease;
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-base);
+            border: 1px solid var(--border-color);
         }
 
         .dashboard-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
         }
 
         .card-title {
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.3rem;
-            font-weight: 700;
-            color: #0f172a;
-            margin-bottom: 1rem;
+            font-size: var(--font-size-xl);
+            font-weight: var(--font-weight-bold);
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-md);
+            margin-top: 0;
         }
 
         .card-content {
-            font-family: 'Inter', sans-serif;
-            color: #64748b;
+            color: var(--text-secondary);
             line-height: 1.6;
         }
 
         .action-btn {
-            font-family: 'Inter', sans-serif;
-            padding: 0.8rem 1.5rem;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: var(--spacing-sm) var(--spacing-lg);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
             color: white;
             border: none;
-            border-radius: 8px;
+            border-radius: var(--radius-md);
             cursor: pointer;
-            font-weight: 600;
-            margin-top: 1rem;
-            transition: all 0.3s ease;
+            font-weight: var(--font-weight-medium);
+            margin-top: var(--spacing-md);
+            transition: all var(--transition-fast);
+            width: 100%;
         }
 
         .action-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+            box-shadow: var(--shadow-md);
+        }
+
+        .action-btn:active {
+            transform: translateY(0);
         }
 
         @media (max-width: 768px) {
             .dashboard-header {
                 flex-direction: column;
-                gap: 1rem;
                 text-align: center;
             }
 
             .dashboard-content {
                 grid-template-columns: 1fr;
+            }
+
+            .dashboard-title {
+                font-size: var(--font-size-2xl);
             }
         }
     </style>
@@ -196,6 +204,12 @@
         </div>
     </div>
 
+    <!-- Load API integration modules -->
+    <script src="api/ApiClient.js"></script>
+    <script src="api/AuthService.js"></script>
+    <script src="api/TeacherService.js"></script>
+    <script src="api/UIHelper.js"></script>
+    <script src="api/DashboardIntegration.js"></script>
     <!-- Load authentication modules -->
     <script src="auth/utils/uuid.js"></script>
     <script src="auth/utils/PasswordHasher.js"></script>
@@ -205,6 +219,11 @@
     <script src="auth/AuthManager.js"></script>
 
     <script>
+        // Initialize dashboard with API data
+        document.addEventListener('DOMContentLoaded', () => {
+            DashboardIntegration.loadTeacherDashboard();
+        });
+
         // Teacher Dashboard JavaScript
         const userNameEl = document.getElementById('userName');
         const logoutBtn = document.getElementById('logoutBtn');
@@ -262,11 +281,25 @@
                 });
                 const students = await response.json();
                 
-                let html = '<table style="width:100%; border-collapse: collapse;"><tr style="background: #f0f0f0;"><th style="border: 1px solid #ddd; padding: 8px;">Name</th><th style="border: 1px solid #ddd; padding: 8px;">Email</th><th style="border: 1px solid #ddd; padding: 8px;">Attendance %</th><th style="border: 1px solid #ddd; padding: 8px;">Status</th></tr>';
+                let html = `<table class="table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Attendance %</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
                 students.forEach(student => {
-                    html += `<tr><td style="border: 1px solid #ddd; padding: 8px;">${student.name}</td><td style="border: 1px solid #ddd; padding: 8px;">${student.email}</td><td style="border: 1px solid #ddd; padding: 8px;">${student.attendance}%</td><td style="border: 1px solid #ddd; padding: 8px;">${student.status}</td></tr>`;
+                    html += `<tr>
+                        <td>${student.name}</td>
+                        <td>${student.email}</td>
+                        <td>${student.attendance}%</td>
+                        <td><span class="badge badge-primary">${student.status}</span></td>
+                    </tr>`;
                 });
-                html += '</table>';
+                html += '</tbody></table>';
                 showModal('Assigned Students', html);
             } catch (error) {
                 alert('Error loading students');
@@ -274,38 +307,44 @@
         });
 
         document.getElementById('markAttendanceBtn').addEventListener('click', () => {
-            let html = `<div style="padding: 20px;">
-                <div style="margin-bottom: 15px;">
-                    <label style="display: block; margin-bottom: 5px;">Select Student:</label>
-                    <select id="studentSelect" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
-                        <option>Arjun Singh</option>
-                        <option>Priya Sharma</option>
-                        <option>Rahul Kumar</option>
-                        <option>Neha Patel</option>
-                        <option>Vikram Desai</option>
-                    </select>
+            let html = `<div style="padding: 0;">
+                <div style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); padding: var(--spacing-lg); border-radius: var(--radius-lg) var(--radius-lg) 0 0; color: white; margin: -2rem -2rem 0 -2rem;">
+                    <h3 style="margin: 0; font-size: var(--font-size-lg);">✓ Mark Attendance</h3>
                 </div>
-                <div style="margin-bottom: 15px;">
-                    <label style="display: block; margin-bottom: 5px;">Status:</label>
-                    <select id="statusSelect" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
-                        <option value="present">Present</option>
-                        <option value="absent">Absent</option>
-                        <option value="late">Late</option>
-                    </select>
+                
+                <div style="padding: var(--spacing-lg);">
+                    <div class="form-group">
+                        <label for="studentSelect">Select Student:</label>
+                        <select id="studentSelect" class="form-control">
+                            <option>Arjun Singh</option>
+                            <option>Priya Sharma</option>
+                            <option>Rahul Kumar</option>
+                            <option>Neha Patel</option>
+                            <option>Vikram Desai</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="statusSelect">Status:</label>
+                        <select id="statusSelect" class="form-control">
+                            <option value="present">Present</option>
+                            <option value="absent">Absent</option>
+                            <option value="late">Late</option>
+                        </select>
+                    </div>
+                    <button onclick="markAttendance()" class="btn btn-primary btn-block">Mark Attendance</button>
                 </div>
-                <button onclick="markAttendance()" style="padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer;">Mark Attendance</button>
             </div>`;
             showModal('Mark Attendance', html);
         });
 
         document.getElementById('generateQrBtn').addEventListener('click', () => {
-            let html = `<div style="padding: 20px; text-align: center;">
-                <p>QR Code for today's class:</p>
-                <div style="background: #f0f0f0; padding: 20px; border-radius: 10px; margin: 20px 0;">
-                    <div style="font-size: 48px;">📱</div>
-                    <p>QR Code will be generated here</p>
+            let html = `<div style="padding: var(--spacing-lg); text-align: center;">
+                <p style="color: var(--text-secondary); margin-bottom: var(--spacing-lg);">QR Code for today's class:</p>
+                <div style="background: var(--bg-secondary); padding: var(--spacing-2xl); border-radius: var(--radius-lg); margin: var(--spacing-lg) 0;">
+                    <div style="font-size: 4rem; margin-bottom: var(--spacing-md);">📱</div>
+                    <p style="color: var(--text-secondary); margin: 0;">QR Code will be generated here</p>
                 </div>
-                <p style="color: #666; font-size: 12px;">Code expires in: <span id="countdown">05:00</span></p>
+                <p style="color: var(--text-tertiary); font-size: var(--font-size-sm);">Code expires in: <span id="countdown" style="font-weight: 600; color: var(--primary);">05:00</span></p>
             </div>`;
             showModal('Generate QR Code', html);
             startCountdown();
@@ -318,12 +357,27 @@
                 });
                 const stats = await response.json();
                 
-                let html = `<div style="padding: 20px;">
-                    <p><strong>Total Students:</strong> ${stats.totalStudents}</p>
-                    <p><strong>Present Today:</strong> ${stats.presentToday}</p>
-                    <p><strong>Absent Today:</strong> ${stats.absentToday}</p>
-                    <p><strong>Average Attendance:</strong> ${stats.averageAttendance}%</p>
-                    <p><strong>Classes Held:</strong> ${stats.classesHeld}</p>
+                let html = `<div style="padding: var(--spacing-lg); display: grid; gap: var(--spacing-lg);">
+                    <div style="padding: var(--spacing-lg); background: var(--bg-secondary); border-radius: var(--radius-lg); border-left: 4px solid var(--primary);">
+                        <p style="margin: 0; font-size: var(--font-size-sm); color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Total Students</p>
+                        <p style="margin: var(--spacing-sm) 0 0 0; font-size: var(--font-size-2xl); color: var(--primary); font-weight: 700;">${stats.totalStudents}</p>
+                    </div>
+                    <div style="padding: var(--spacing-lg); background: var(--bg-secondary); border-radius: var(--radius-lg); border-left: 4px solid var(--success);">
+                        <p style="margin: 0; font-size: var(--font-size-sm); color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Present Today</p>
+                        <p style="margin: var(--spacing-sm) 0 0 0; font-size: var(--font-size-2xl); color: var(--success); font-weight: 700;">${stats.presentToday}</p>
+                    </div>
+                    <div style="padding: var(--spacing-lg); background: var(--bg-secondary); border-radius: var(--radius-lg); border-left: 4px solid var(--danger);">
+                        <p style="margin: 0; font-size: var(--font-size-sm); color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Absent Today</p>
+                        <p style="margin: var(--spacing-sm) 0 0 0; font-size: var(--font-size-2xl); color: var(--danger); font-weight: 700;">${stats.absentToday}</p>
+                    </div>
+                    <div style="padding: var(--spacing-lg); background: var(--bg-secondary); border-radius: var(--radius-lg); border-left: 4px solid var(--info);">
+                        <p style="margin: 0; font-size: var(--font-size-sm); color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Average Attendance</p>
+                        <p style="margin: var(--spacing-sm) 0 0 0; font-size: var(--font-size-2xl); color: var(--info); font-weight: 700;">${stats.averageAttendance}%</p>
+                    </div>
+                    <div style="padding: var(--spacing-lg); background: var(--bg-secondary); border-radius: var(--radius-lg); border-left: 4px solid var(--primary);">
+                        <p style="margin: 0; font-size: var(--font-size-sm); color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Classes Held</p>
+                        <p style="margin: var(--spacing-sm) 0 0 0; font-size: var(--font-size-2xl); color: var(--primary); font-weight: 700;">${stats.classesHeld}</p>
+                    </div>
                 </div>`;
                 showModal('Attendance Records', html);
             } catch (error) {
@@ -332,9 +386,9 @@
         });
 
         document.getElementById('exportReportBtn').addEventListener('click', () => {
-            let html = `<div style="padding: 20px;">
-                <p>Report will be exported as PDF</p>
-                <button onclick="alert('Report exported successfully!')" style="padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer;">Download PDF</button>
+            let html = `<div style="padding: var(--spacing-lg); text-align: center;">
+                <p style="color: var(--text-secondary); margin-bottom: var(--spacing-lg);">Report will be exported as PDF</p>
+                <button onclick="alert('Report exported successfully!'); this.closest('.modal-overlay').remove();" class="btn btn-primary">Download PDF</button>
             </div>`;
             showModal('Export Report', html);
         });
@@ -346,11 +400,31 @@
                 });
                 const user = await response.json();
                 
-                let html = `<div style="padding: 20px;">
-                    <p><strong>Username:</strong> ${user.username}</p>
-                    <p><strong>Email:</strong> ${user.email}</p>
-                    <p><strong>Role:</strong> ${user.role}</p>
-                    <p><strong>Status:</strong> ${user.approved ? 'Approved' : 'Pending Approval'}</p>
+                let html = `<div style="padding: 0;">
+                    <div style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); padding: var(--spacing-lg); border-radius: var(--radius-lg) var(--radius-lg) 0 0; color: white; margin: -2rem -2rem 0 -2rem;">
+                        <h3 style="margin: 0; font-size: var(--font-size-lg);">👤 My Profile</h3>
+                    </div>
+                    
+                    <div style="padding: var(--spacing-lg); display: grid; gap: var(--spacing-lg);">
+                        <div style="padding: var(--spacing-lg); background: var(--bg-secondary); border-radius: var(--radius-lg); border-left: 4px solid var(--primary);">
+                            <p style="margin: 0; font-size: var(--font-size-sm); color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Username</p>
+                            <p style="margin: var(--spacing-sm) 0 0 0; font-size: var(--font-size-lg); color: var(--text-primary); font-weight: 500;">${user.username}</p>
+                        </div>
+                        <div style="padding: var(--spacing-lg); background: var(--bg-secondary); border-radius: var(--radius-lg); border-left: 4px solid var(--primary);">
+                            <p style="margin: 0; font-size: var(--font-size-sm); color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Email</p>
+                            <p style="margin: var(--spacing-sm) 0 0 0; font-size: var(--font-size-lg); color: var(--text-primary); font-weight: 500;">${user.email}</p>
+                        </div>
+                        <div style="padding: var(--spacing-lg); background: var(--bg-secondary); border-radius: var(--radius-lg); border-left: 4px solid var(--primary);">
+                            <p style="margin: 0; font-size: var(--font-size-sm); color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Role</p>
+                            <p style="margin: var(--spacing-sm) 0 0 0; font-size: var(--font-size-lg); color: var(--text-primary); font-weight: 500;">${user.role}</p>
+                        </div>
+                        <div style="padding: var(--spacing-lg); background: ${user.approved ? 'var(--success-light)' : 'var(--warning-light)'}; border-radius: var(--radius-lg); border-left: 4px solid ${user.approved ? 'var(--success)' : 'var(--warning)'};">
+                            <p style="margin: 0; font-size: var(--font-size-sm); color: ${user.approved ? '#047857' : '#92400e'}; text-transform: uppercase; font-weight: 600;">Status</p>
+                            <p style="margin: var(--spacing-sm) 0 0 0; font-size: var(--font-size-lg); color: ${user.approved ? '#047857' : '#92400e'}; font-weight: 500;">
+                                ${user.approved ? '✓ Approved' : '⏳ Pending Approval'}
+                            </p>
+                        </div>
+                    </div>
                 </div>`;
                 showModal('My Profile', html);
             } catch (error) {
@@ -360,11 +434,15 @@
 
         function showModal(title, content) {
             const modal = document.createElement('div');
-            modal.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000;';
-            modal.innerHTML = `<div style="background: white; padding: 30px; border-radius: 10px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto;">
-                <h2 style="margin-top: 0;">${title}</h2>
-                <div>${content}</div>
-                <button onclick="this.parentElement.parentElement.remove()" style="margin-top: 20px; padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer;">Close</button>
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `<div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">${title}</h2>
+                </div>
+                <div class="modal-body">${content}</div>
+                <div class="modal-footer">
+                    <button onclick="this.closest('.modal-overlay').remove()" class="btn btn-primary">Close</button>
+                </div>
             </div>`;
             document.body.appendChild(modal);
         }
@@ -373,7 +451,7 @@
             const student = document.getElementById('studentSelect').value;
             const status = document.getElementById('statusSelect').value;
             alert(`Marked ${student} as ${status}`);
-            document.querySelector('[onclick="this.parentElement.parentElement.remove()"]').click();
+            document.querySelector('.modal-overlay').remove();
         }
 
         function startCountdown() {

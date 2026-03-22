@@ -124,64 +124,69 @@
         </div>
     </div>
 
+    <script src="api/ApiClient.js"></script>
+    <script src="api/AuthService.js"></script>
+    <script src="api/UIHelper.js"></script>
     <script>
-        const API_BASE = 'http://localhost:8080/api';
-        const form = document.getElementById('loginForm');
-        const messageDiv = document.getElementById('message');
-        const submitBtn = document.getElementById('submitBtn');
+        console.log('[Login] Page loaded');
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('[Login] DOM ready');
+            
+            const form = document.getElementById('loginForm');
+            const messageDiv = document.getElementById('message');
+            const submitBtn = document.getElementById('submitBtn');
 
-        form.addEventListener('submit', async function(e) {
-            e.preventDefault();
+            if (!form || !messageDiv || !submitBtn) {
+                console.error('[Login] Form elements not found');
+                return;
+            }
 
-            const username = document.getElementById('username').value;
-            const password = document.getElementById('password').value;
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                console.log('[Login] Form submitted');
 
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'Logging in...';
+                const email = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
 
-            try {
-                const response = await fetch(`${API_BASE}/auth/login`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        username: username,
-                        password: password,
-                        role: 'TEACHER'
-                    })
-                });
-
-                const data = await response.json();
-
-                if (data.success) {
-                    // Store token and user info
-                    localStorage.setItem('token', data.token);
-                    localStorage.setItem('user', JSON.stringify(data.user));
-                    localStorage.setItem('role', 'TEACHER');
-                    
-                    showMessage('Login successful! Redirecting...', 'success');
-                    
-                    // Redirect to dashboard
-                    setTimeout(() => {
-                        window.location.href = 'dashboard-teacher.html';
-                    }, 1000);
-                } else {
-                    showMessage(data.message || 'Login failed', 'error');
+                if (!email || !password) {
+                    showMessage('Please enter email and password', 'error');
+                    return;
                 }
-            } catch (error) {
-                console.error('Login error:', error);
-                showMessage('Error connecting to server. Please try again.', 'error');
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.textContent = 'Login';
+
+                UIHelper.setButtonLoading(submitBtn, true);
+
+                try {
+                    console.log('[Login] Calling authService.login()');
+                    const result = await authService.login(email, password, 'TEACHER');
+                    console.log('[Login] Login result:', result);
+
+                    if (result.success) {
+                        showMessage('Login successful! Redirecting...', 'success');
+                        UIHelper.showToast('Login successful!', 'success', 2000);
+                        
+                        setTimeout(() => {
+                            console.log('[Login] Redirecting to dashboard');
+                            window.location.href = 'dashboard-teacher.html';
+                        }, 1500);
+                    } else {
+                        showMessage(result.message || 'Login failed', 'error');
+                        UIHelper.showToast(result.message || 'Login failed', 'error');
+                    }
+                } catch (error) {
+                    console.error('[Login] Catch error:', error);
+                    showMessage('Error: ' + error.message, 'error');
+                    UIHelper.showToast('Error: ' + error.message, 'error');
+                } finally {
+                    UIHelper.setButtonLoading(submitBtn, false);
+                }
+            });
+
+            function showMessage(text, type) {
+                messageDiv.textContent = text;
+                messageDiv.className = `message ${type}`;
             }
         });
-
-        function showMessage(text, type) {
-            messageDiv.textContent = text;
-            messageDiv.className = `message ${type}`;
-        }
     </script>
 </body>
 </html>

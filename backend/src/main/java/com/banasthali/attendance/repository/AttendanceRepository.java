@@ -22,6 +22,10 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
     
     List<Attendance> findBySubjectId(Long subjectId);
     
+    List<Attendance> findBySubjectIdAndAttendanceDateBetween(
+        Long subjectId, LocalDate startDate, LocalDate endDate
+    );
+    
     @Query("SELECT COUNT(a) FROM Attendance a WHERE a.rollNo = :rollNo AND a.status = 'PRESENT'")
     Long countPresentByRollNo(@Param("rollNo") String rollNo);
     
