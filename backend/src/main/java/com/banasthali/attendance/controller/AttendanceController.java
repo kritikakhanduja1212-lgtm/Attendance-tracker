@@ -1,34 +1,62 @@
 package com.banasthali.attendance.controller;
 
+import com.banasthali.attendance.dto.AttendanceStatisticsDTO;
+import com.banasthali.attendance.model.Attendance;
+import com.banasthali.attendance.model.Student;
+import com.banasthali.attendance.repository.AttendanceRepository;
+import com.banasthali.attendance.repository.StudentRepository;
+import com.banasthali.attendance.service.AttendanceService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/attendance")
 @CrossOrigin(origins = "*")
 public class AttendanceController {
 
+    @Autowired
+    private AttendanceRepository attendanceRepository;
+
+    @Autowired
+    private StudentRepository studentRepository;
+
+    @Autowired
+    private AttendanceService attendanceService;
+
     @GetMapping("/student/{studentId}")
     public ResponseEntity<Map<String, Object>> getStudentAttendance(@PathVariable Long studentId) {
+        Student student = studentRepository.findByUser_UserId(studentId).orElse(null);
+        if (student == null) {
+            return ResponseEntity.notFound().build();
+        }
+        List<Attendance> records = attendanceRepository.findByRollNo(student.getRollNo());
+        long total = records.size();
+        long present = records.stream().filter(a -> a.getStatus() == Attendance.AttendanceStatus.PRESENT).count();
+        long absent = records.stream().filter(a -> a.getStatus() == Attendance.AttendanceStatus.ABSENT).count();
+        double percentage = total > 0 ? Math.round((present * 100.0 / total) * 10.0) / 10.0 : 0.0;
+
         Map<String, Object> response = new HashMap<>();
-        response.put("totalClasses", 45);
-        response.put("present", 42);
-        response.put("absent", 3);
-        response.put("percentage", 93.3);
-        response.put("status", "Good");
+        response.put("totalClasses", total);
+        response.put("present", present);
+        response.put("absent", absent);
+        response.put("percentage", percentage);
+        response.put("status", percentage >= 75 ? "Good" : "Warning");
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/schedule")
-    public ResponseEntity<List<Map<String, Object>>> getSchedule() {
+    public ResponseEntity<List<Map<String, Object>>> getSchedule(Authentication auth) {
+        // Returns a generic weekly schedule - can be extended per student/subject
         List<Map<String, Object>> schedule = new ArrayList<>();
-        
         String[] days = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday"};
-        String[] subjects = {"Mathematics", "Physics", "Chemistry", "English", "History"};
-        String[] times = {"09:00-10:00", "10:00-11:00", "11:00-12:00", "12:00-01:00", "01:00-02:00"};
-        
+        String[] subjects = {"Mathematics", "Physics", "Chemistry", "English", "Computer Science"};
+        String[] times = {"09:00-10:00", "10:00-11:00", "11:00-12:00", "12:00-01:00", "02:00-03:00"};
         for (int i = 0; i < 5; i++) {
             Map<String, Object> slot = new HashMap<>();
             slot.put("day", days[i]);
@@ -37,95 +65,111 @@ public class AttendanceController {
             slot.put("room", "Room " + (101 + i));
             schedule.add(slot);
         }
-        
         return ResponseEntity.ok(schedule);
     }
 
     @GetMapping("/leaderboard")
     public ResponseEntity<List<Map<String, Object>>> getLeaderboard() {
+        List<Student> students = studentRepository.findAll();
         List<Map<String, Object>> leaderboard = new ArrayList<>();
-        
-        String[] names = {"Arjun Singh", "Priya Sharma", "Rahul Kumar", "Neha Patel", "Vikram Desai"};
-        int[] percentages = {98, 96, 94, 92, 90};
-        
-        for (int i = 0; i < 5; i++) {
+
+        for (Student s : students) {
+            List<Attendance> records = attendanceRepository.findByRollNo(s.getRollNo());
+            long total = records.size();
+            long present = records.stream().filter(a -> a.getStatus() == Attendance.AttendanceStatus.PRESENT).count();
+            double pct = total > 0 ? Math.round((present * 100.0 / total) * 10.0) / 10.0 : 0.0;
             Map<String, Object> entry = new HashMap<>();
-            entry.put("rank", i + 1);
-            entry.put("name", names[i]);
-            entry.put("percentage", percentages[i]);
-            entry.put("classes", 45);
+            entry.put("name", s.getName());
+            entry.put("rollNo", s.getRollNo());
+            entry.put("percentage", pct);
+            entry.put("classes", total);
             leaderboard.add(entry);
         }
-        
-        return ResponseEntity.ok(leaderboard);
+
+        leaderboard.sort((a, b) -> Double.compare((double) b.get("percentage"), (double) a.get("percentage")));
+        for (int i = 0; i < leaderboard.size(); i++) {
+            leaderboard.get(i).put("rank", i + 1);
+        }
+
+        return ResponseEntity.ok(leaderboard.stream().limit(10).collect(Collectors.toList()));
     }
 
     @GetMapping("/notifications")
-    public ResponseEntity<List<Map<String, Object>>> getNotifications() {
-        List<Map<String, Object>> notifications = new ArrayList<>();
-        
-        Map<String, Object> notif1 = new HashMap<>();
-        notif1.put("id", 1);
-        notif1.put("message", "You were marked present in Mathematics class");
-        notif1.put("timestamp", "2 hours ago");
-        notif1.put("type", "attendance");
-        notifications.add(notif1);
-        
-        Map<String, Object> notif2 = new HashMap<>();
-        notif2.put("id", 2);
-        notif2.put("message", "Your attendance is below 75% threshold");
-        notif2.put("timestamp", "1 day ago");
-        notif2.put("type", "warning");
-        notifications.add(notif2);
-        
-        Map<String, Object> notif3 = new HashMap<>();
-        notif3.put("id", 3);
-        notif3.put("message", "Class schedule updated for next week");
-        notif3.put("timestamp", "3 days ago");
-        notif3.put("type", "info");
-        notifications.add(notif3);
-        
-        return ResponseEntity.ok(notifications);
+    public ResponseEntity<List<Map<String, Object>>> getNotifications(Authentication auth) {
+        // Returns empty list - real notifications come from NotificationController
+        return ResponseEntity.ok(new ArrayList<>());
     }
 
     @PostMapping("/mark")
-    public ResponseEntity<Map<String, Object>> markAttendance(@RequestBody Map<String, Object> request) {
+    public ResponseEntity<Map<String, Object>> markAttendance(
+            @RequestBody Map<String, Object> request,
+            Authentication auth) {
         Map<String, Object> response = new HashMap<>();
-        response.put("success", true);
-        response.put("message", "Attendance marked successfully");
-        response.put("timestamp", new Date());
+        try {
+            String rollNo = (String) request.get("rollNo");
+            String status = (String) request.getOrDefault("status", "PRESENT");
+            Long subjectId = request.get("subjectId") != null
+                ? Long.parseLong(request.get("subjectId").toString()) : 1L;
+            LocalDate date = request.get("date") != null
+                ? LocalDate.parse((String) request.get("date")) : LocalDate.now();
+
+            // Use AttendanceService which also updates student statistics
+            attendanceService.markAttendance(rollNo, subjectId, date, status, null, null);
+
+            response.put("success", true);
+            response.put("message", "Attendance marked successfully");
+            response.put("rollNo", rollNo);
+            response.put("status", status);
+            response.put("date", date.toString());
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", "Error: " + e.getMessage());
+        }
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/students")
     public ResponseEntity<List<Map<String, Object>>> getStudents() {
-        List<Map<String, Object>> students = new ArrayList<>();
-        
-        String[] names = {"Arjun Singh", "Priya Sharma", "Rahul Kumar", "Neha Patel", "Vikram Desai"};
-        String[] emails = {"arjun@example.com", "priya@example.com", "rahul@example.com", "neha@example.com", "vikram@example.com"};
-        int[] attendance = {98, 96, 94, 92, 90};
-        
-        for (int i = 0; i < 5; i++) {
-            Map<String, Object> student = new HashMap<>();
-            student.put("id", i + 1);
-            student.put("name", names[i]);
-            student.put("email", emails[i]);
-            student.put("attendance", attendance[i]);
-            student.put("status", attendance[i] >= 75 ? "Good" : "Warning");
-            students.add(student);
+        List<Student> students = studentRepository.findAll();
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Student s : students) {
+            Map<String, Object> m = new HashMap<>();
+            m.put("id", s.getRollNo());
+            m.put("name", s.getName());
+            m.put("email", s.getEmail());
+            m.put("rollNo", s.getRollNo());
+            m.put("attendance", s.getAttendancePercentage());
+            m.put("status", s.getAttendancePercentage() != null && s.getAttendancePercentage().doubleValue() >= 75 ? "Good" : "Warning");
+            result.add(m);
         }
-        
-        return ResponseEntity.ok(students);
+        return ResponseEntity.ok(result);
     }
 
     @GetMapping("/statistics")
     public ResponseEntity<Map<String, Object>> getStatistics() {
+        List<Student> students = studentRepository.findAll();
+        long totalStudents = students.size();
+        LocalDate today = LocalDate.now();
+        List<Attendance> todayRecords = attendanceRepository.findByAttendanceDate(today);
+        long presentToday = todayRecords.stream().filter(a -> a.getStatus() == Attendance.AttendanceStatus.PRESENT).count();
+        long absentToday = todayRecords.stream().filter(a -> a.getStatus() == Attendance.AttendanceStatus.ABSENT).count();
+
+        double avgAttendance = students.stream()
+            .filter(s -> s.getAttendancePercentage() != null)
+            .mapToDouble(s -> s.getAttendancePercentage().doubleValue())
+            .average().orElse(0.0);
+
+        long classesHeld = attendanceRepository.count() > 0
+            ? attendanceRepository.findAll().stream()
+                .map(Attendance::getAttendanceDate).distinct().count()
+            : 0;
+
         Map<String, Object> stats = new HashMap<>();
-        stats.put("totalStudents", 150);
-        stats.put("presentToday", 142);
-        stats.put("absentToday", 8);
-        stats.put("averageAttendance", 92.5);
-        stats.put("classesHeld", 45);
+        stats.put("totalStudents", totalStudents);
+        stats.put("presentToday", presentToday);
+        stats.put("absentToday", absentToday);
+        stats.put("averageAttendance", Math.round(avgAttendance * 10.0) / 10.0);
+        stats.put("classesHeld", classesHeld);
         return ResponseEntity.ok(stats);
     }
 }

@@ -270,75 +270,147 @@
         const sessionManager = new SessionManager();
 
         // Check authentication
-        window.addEventListener('load', () => {
-            const user = sessionManager.getSession();
-            if (!user) {
-                // Redirect to login if not authenticated
-                window.location.href = 'index.html';
+        window.addEventListener('load', async () => {
+            const tok = localStorage.getItem('authToken');
+            if (!tok) { window.location.href = 'login-parent.html'; return; }
+
+            try {
+                const profileRes = await fetch('http://localhost:8080/api/auth/profile', {
+                    headers: { 'Authorization': `Bearer ${tok}`, 'Content-Type': 'application/json' }
+                });
+                if (!profileRes.ok) { window.location.href = 'login-parent.html'; return; }
+                const user = await profileRes.json();
+                document.getElementById('parentName').textContent = user.username || 'Parent';
+            } catch(e) {
+                window.location.href = 'login-parent.html';
                 return;
             }
 
-            // Update parent name
-            document.getElementById('parentName').textContent = user.username || 'Parent';
-
-            // Load children data
             loadChildrenData();
-            loadAttendanceData();
             loadNotifications();
         });
 
-        function loadChildrenData() {
-            // Mock data - replace with API call
-            const children = [
-                { id: 1, name: 'Child 1', class: 'Class 10-A' },
-                { id: 2, name: 'Child 2', class: 'Class 8-B' }
-            ];
+        async function loadChildrenData() {
+            const tok = localStorage.getItem('authToken');
+            try {
+                const res = await fetch('http://localhost:8080/api/parents/children', {
+                    headers: { 'Authorization': `Bearer ${tok}`, 'Content-Type': 'application/json' }
+                });
+                if (!res.ok) throw new Error('Failed to load children');
+                const children = await res.json();
+                const childrenList = document.getElementById('childrenList');
 
-            const childrenList = document.getElementById('childrenList');
-            childrenList.innerHTML = children.map(child => `
-                <li onclick="selectChild(${child.id})">
-                    <div class="child-name">${child.name}</div>
-                    <div class="child-class">${child.class}</div>
-                </li>
-            `).join('');
+                if (!children.length) {
+                    childrenList.innerHTML = '<li><div class="child-name" style="color:var(--text-secondary)">No children linked to your account</div></li>';
+                    document.getElementById('totalClasses').textContent = '0';
+                    document.getElementById('presentCount').textContent = '0';
+                    document.getElementById('absentCount').textContent = '0';
+                    document.getElementById('attendancePercent').textContent = '0%';
+                    document.getElementById('thisMonthAttendance').textContent = '0%';
+                    document.getElementById('lastMonthAttendance').textContent = '0%';
+                    document.getElementById('attendanceTrend').textContent = '→';
+                    return;
+                }
+
+                childrenList.innerHTML = children.map(child => `
+                    <li onclick="selectChild('${child.rollNo}')">
+                        <div class="child-name">${child.name}</div>
+                        <div class="child-class">${child.branch || ''} ${child.batch ? '| Batch: ' + child.batch : ''}</div>
+                    </li>
+                `).join('');
+
+                // Load attendance for first child
+                if (children[0]) loadAttendanceData(children[0].rollNo);
+            } catch(e) {
+                document.getElementById('childrenList').innerHTML =
+                    '<li><div class="child-name" style="color:var(--danger)">Error loading children: ' + e.message + '</div></li>';
+            }
         }
 
-        function loadAttendanceData() {
-            // Mock data - replace with API call
-            document.getElementById('totalClasses').textContent = '45';
-            document.getElementById('presentCount').textContent = '42';
-            document.getElementById('absentCount').textContent = '3';
-            document.getElementById('attendancePercent').textContent = '93%';
-            document.getElementById('thisMonthAttendance').textContent = '95%';
-            document.getElementById('lastMonthAttendance').textContent = '90%';
-            document.getElementById('attendanceTrend').textContent = '↑ +5%';
+        async function loadAttendanceData(rollNo) {
+            const tok = localStorage.getItem('authToken');
+            try {
+                const now = new Date();
+                const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+                const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString().split('T')[0];
+                const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0).toISOString().split('T')[0];
+                const today = now.toISOString().split('T')[0];
+
+                // Get all-time stats
+                const statsRes = await fetch(`http://localhost:8080/api/students/attendance/statistics?rollNo=${rollNo}`, {
+                    headers: { 'Authorization': `Bearer ${tok}`, 'Content-Type': 'application/json' }
+                });
+                if (statsRes.ok) {
+                    const stats = await statsRes.json();
+                    document.getElementById('totalClasses').textContent = stats.totalClasses || 0;
+                    document.getElementById('presentCount').textContent = stats.presentCount || stats.present || 0;
+                    document.getElementById('absentCount').textContent = stats.absentCount || stats.absent || 0;
+                    const pct = stats.attendancePercentage || stats.percentage || 0;
+                    document.getElementById('attendancePercent').textContent = pct + '%';
+                }
+
+                // This month
+                const thisMonthRes = await fetch(`http://localhost:8080/api/parents/children/${rollNo}/attendance?startDate=${thisMonthStart}&endDate=${today}`, {
+                    headers: { 'Authorization': `Bearer ${tok}`, 'Content-Type': 'application/json' }
+                });
+                if (thisMonthRes.ok) {
+                    const records = await thisMonthRes.json();
+                    const present = records.filter(r => r.status === 'PRESENT').length;
+                    const thisPct = records.length > 0 ? Math.round(present * 100 / records.length) : 0;
+                    document.getElementById('thisMonthAttendance').textContent = thisPct + '%';
+
+                    // Last month
+                    const lastMonthRes = await fetch(`http://localhost:8080/api/parents/children/${rollNo}/attendance?startDate=${lastMonthStart}&endDate=${lastMonthEnd}`, {
+                        headers: { 'Authorization': `Bearer ${tok}`, 'Content-Type': 'application/json' }
+                    });
+                    if (lastMonthRes.ok) {
+                        const lastRecords = await lastMonthRes.json();
+                        const lastPresent = lastRecords.filter(r => r.status === 'PRESENT').length;
+                        const lastPct = lastRecords.length > 0 ? Math.round(lastPresent * 100 / lastRecords.length) : 0;
+                        document.getElementById('lastMonthAttendance').textContent = lastPct + '%';
+                        const diff = thisPct - lastPct;
+                        document.getElementById('attendanceTrend').textContent =
+                            diff > 0 ? `↑ +${diff}%` : diff < 0 ? `↓ ${diff}%` : '→ No change';
+                    }
+                }
+            } catch(e) {
+                console.error('Error loading attendance:', e);
+            }
         }
 
-        function loadNotifications() {
-            // Mock data - replace with API call
-            const notifications = [
-                'Child marked present today',
-                'Monthly attendance report ready',
-                'Upcoming parent-teacher meeting'
-            ];
-
-            const notificationsList = document.getElementById('notificationsList');
-            notificationsList.innerHTML = notifications.map(notif => `
-                <div style="padding: var(--spacing-md) 0; border-bottom: 1px solid var(--border-color);">
-                    <p style="color: var(--text-secondary); margin: 0;">${notif}</p>
-                </div>
-            `).join('');
+        async function loadNotifications() {
+            const tok = localStorage.getItem('authToken');
+            try {
+                const res = await fetch('http://localhost:8080/api/parents/notifications', {
+                    headers: { 'Authorization': `Bearer ${tok}`, 'Content-Type': 'application/json' }
+                });
+                const notificationsList = document.getElementById('notificationsList');
+                if (res.ok) {
+                    const notifications = await res.json();
+                    if (!notifications.length) {
+                        notificationsList.innerHTML = '<p style="color:#94a3b8">No notifications yet</p>';
+                    } else {
+                        notificationsList.innerHTML = notifications.map(n => `
+                            <div style="padding:var(--spacing-md) 0;border-bottom:1px solid var(--border-color)">
+                                <p style="color:var(--text-secondary);margin:0">${n.message || n.subject}</p>
+                            </div>`).join('');
+                    }
+                } else {
+                    notificationsList.innerHTML = '<p style="color:#94a3b8">No notifications yet</p>';
+                }
+            } catch(e) {
+                document.getElementById('notificationsList').innerHTML = '<p style="color:#94a3b8">No notifications yet</p>';
+            }
         }
 
-        function selectChild(childId) {
-            alert(`Selected child ${childId}`);
-            // Load child-specific data
+        function selectChild(rollNo) {
+            loadAttendanceData(rollNo);
         }
 
         // Logout
         document.getElementById('logoutBtn').addEventListener('click', () => {
             authManager.logout();
-            window.location.href = 'index.html';
+            window.location.href = 'login-parent.html';
         });
     </script>
 </body>

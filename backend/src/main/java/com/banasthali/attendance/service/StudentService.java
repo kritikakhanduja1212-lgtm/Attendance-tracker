@@ -65,6 +65,25 @@ public class StudentService {
         return performance;
     }
 
+    public List<Map<String, Object>> getLeaderboard() {
+        List<Student> students = studentRepository.findAll();
+        List<Map<String, Object>> leaderboard = new java.util.ArrayList<>();
+        for (Student s : students) {
+            Map<String, Object> entry = new java.util.HashMap<>();
+            entry.put("name", s.getName());
+            entry.put("rollNo", s.getRollNo());
+            double pct = s.getAttendancePercentage() != null ? s.getAttendancePercentage().doubleValue() : 0.0;
+            entry.put("percentage", pct);
+            entry.put("classes", s.getTotalClasses() != null ? s.getTotalClasses() : 0);
+            leaderboard.add(entry);
+        }
+        leaderboard.sort((a, b) -> Double.compare((double) b.get("percentage"), (double) a.get("percentage")));
+        for (int i = 0; i < leaderboard.size(); i++) {
+            leaderboard.get(i).put("rank", i + 1);
+        }
+        return leaderboard.stream().limit(10).collect(java.util.stream.Collectors.toList());
+    }
+
     public AttendanceStatisticsDTO getStudentAttendanceStatistics(String rollNo) {
         return attendanceService.getStatistics(rollNo);
     }

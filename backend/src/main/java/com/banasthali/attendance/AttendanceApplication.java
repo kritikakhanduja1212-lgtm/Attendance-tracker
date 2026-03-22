@@ -1,7 +1,9 @@
 package com.banasthali.attendance;
 
 import com.banasthali.attendance.model.User;
+import com.banasthali.attendance.model.Student;
 import com.banasthali.attendance.repository.UserRepository;
+import com.banasthali.attendance.repository.StudentRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -22,11 +24,11 @@ public class AttendanceApplication {
     }
 
     @Bean
-    public CommandLineRunner initializeTestData(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public CommandLineRunner initializeTestData(UserRepository userRepository, StudentRepository studentRepository, PasswordEncoder passwordEncoder) {
         return args -> {
-            // Check if test data already exists
+            User savedStudent = null;
+
             if (userRepository.findByEmail("admin@test.com").isEmpty()) {
-                // Create test admin user
                 User admin = new User();
                 admin.setUsername("admin");
                 admin.setEmail("admin@test.com");
@@ -39,7 +41,6 @@ public class AttendanceApplication {
             }
 
             if (userRepository.findByEmail("student@test.com").isEmpty()) {
-                // Create test student user
                 User student = new User();
                 student.setUsername("student1");
                 student.setEmail("student@test.com");
@@ -47,12 +48,31 @@ public class AttendanceApplication {
                 student.setRole(User.Role.STUDENT);
                 student.setIsApproved(true);
                 student.setIsActive(true);
-                userRepository.save(student);
+                savedStudent = userRepository.save(student);
                 System.out.println("✓ Test Student user created: student@test.com / student123");
+            } else {
+                savedStudent = userRepository.findByEmail("student@test.com").get();
+            }
+
+            // Create Student record if not exists
+            if (savedStudent != null && studentRepository.findByUser_UserId(savedStudent.getUserId()).isEmpty()) {
+                Student studentRecord = new Student();
+                studentRecord.setRollNo("STU001");
+                studentRecord.setUser(savedStudent);
+                studentRecord.setName("Test Student");
+                studentRecord.setEmail("student@test.com");
+                studentRecord.setBranch("Computer Science");
+                studentRecord.setBatch("2024");
+                studentRecord.setSemester(3);
+                studentRecord.setPhone("9999999999");
+                studentRecord.setTotalClasses(0);
+                studentRecord.setClassesAttended(0);
+                studentRecord.setAttendancePercentage(java.math.BigDecimal.ZERO);
+                studentRepository.save(studentRecord);
+                System.out.println("✓ Test Student record created: Roll No STU001");
             }
 
             if (userRepository.findByEmail("teacher@test.com").isEmpty()) {
-                // Create test teacher user
                 User teacher = new User();
                 teacher.setUsername("teacher1");
                 teacher.setEmail("teacher@test.com");
@@ -65,7 +85,6 @@ public class AttendanceApplication {
             }
 
             if (userRepository.findByEmail("parent@test.com").isEmpty()) {
-                // Create test parent user
                 User parent = new User();
                 parent.setUsername("parent1");
                 parent.setEmail("parent@test.com");

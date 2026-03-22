@@ -3,6 +3,8 @@ package com.banasthali.attendance.controller;
 import com.banasthali.attendance.dto.AttendanceDTO;
 import com.banasthali.attendance.dto.LeaveRequestDTO;
 import com.banasthali.attendance.dto.QRCodeDTO;
+import com.banasthali.attendance.model.User;
+import com.banasthali.attendance.repository.UserRepository;
 import com.banasthali.attendance.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -37,6 +39,16 @@ public class CoreFeaturesController {
     @Autowired
     private ReportGenerationService reportGenerationService;
 
+    @Autowired
+    private UserRepository userRepository;
+
+    private Long getUserId(Authentication auth) {
+        String username = auth.getName();
+        User user = userRepository.findByUsername(username)
+            .orElseThrow(() -> new RuntimeException("User not found: " + username));
+        return user.getUserId();
+    }
+
     // ==================== QR CODE ENDPOINTS ====================
 
     /**
@@ -48,7 +60,7 @@ public class CoreFeaturesController {
             Authentication auth) {
         Long subjectId = Long.parseLong(request.get("subjectId").toString());
         Integer expiryMinutes = (Integer) request.get("expiryMinutes");
-        Long teacherId = Long.parseLong(auth.getName());
+        Long teacherId = getUserId(auth);
 
         QRCodeDTO qrCode = qrCodeGenerationService.generateQRCode(subjectId, teacherId, expiryMinutes);
 
@@ -121,7 +133,7 @@ public class CoreFeaturesController {
         LocalDate date = LocalDate.parse((String) request.get("date"));
         String status = (String) request.get("status");
         String remarks = (String) request.get("remarks");
-        Long teacherId = Long.parseLong(auth.getName());
+        Long teacherId = getUserId(auth);
 
         AttendanceDTO attendance = attendanceMarkingService.markAttendance(
             rollNo, subjectId, date, status, remarks, teacherId
@@ -144,7 +156,7 @@ public class CoreFeaturesController {
         Long subjectId = Long.parseLong(request.get("subjectId").toString());
         LocalDate date = LocalDate.parse((String) request.get("date"));
         List<AttendanceDTO> records = (List<AttendanceDTO>) request.get("records");
-        Long teacherId = Long.parseLong(auth.getName());
+        Long teacherId = getUserId(auth);
 
         int successCount = attendanceMarkingService.markBulkAttendance(subjectId, date, records, teacherId);
 

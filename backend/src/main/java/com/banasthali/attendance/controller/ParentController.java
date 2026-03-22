@@ -8,6 +8,8 @@ import com.banasthali.attendance.model.Parent;
 import com.banasthali.attendance.service.ParentService;
 import com.banasthali.attendance.service.AttendanceService;
 import com.banasthali.attendance.service.NotificationService;
+import com.banasthali.attendance.repository.UserRepository;
+import com.banasthali.attendance.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -32,10 +34,20 @@ public class ParentController {
     @Autowired
     private NotificationService notificationService;
 
+    @Autowired
+    private UserRepository userRepository;
+
+    private Long getUserId(Authentication auth) {
+        String username = auth.getName();
+        User user = userRepository.findByUsername(username)
+            .orElseThrow(() -> new RuntimeException("User not found: " + username));
+        return user.getUserId();
+    }
+
     // GET /api/parents/children - Get children list
     @GetMapping("/children")
     public ResponseEntity<List<StudentDTO>> getChildren(Authentication auth) {
-        Long parentId = Long.parseLong(auth.getName());
+        Long parentId = getUserId(auth);
         List<StudentDTO> children = parentService.getChildren(parentId);
         return ResponseEntity.ok(children);
     }
@@ -47,7 +59,7 @@ public class ParentController {
             @RequestParam(required = false) LocalDate startDate,
             @RequestParam(required = false) LocalDate endDate,
             Authentication auth) {
-        Long parentId = Long.parseLong(auth.getName());
+        Long parentId = getUserId(auth);
         
         // Verify parent has access to this child
         StudentDTO child = parentService.getChildProfile(parentId, id);
@@ -65,7 +77,7 @@ public class ParentController {
     public ResponseEntity<List<NotificationDTO>> getChildNotifications(
             @PathVariable String id,
             Authentication auth) {
-        Long parentId = Long.parseLong(auth.getName());
+        Long parentId = getUserId(auth);
         
         // Verify parent has access to this child
         StudentDTO child = parentService.getChildProfile(parentId, id);
@@ -81,7 +93,7 @@ public class ParentController {
     public ResponseEntity<Map<String, Object>> getChildPerformance(
             @PathVariable String id,
             Authentication auth) {
-        Long parentId = Long.parseLong(auth.getName());
+        Long parentId = getUserId(auth);
         
         // Verify parent has access to this child
         StudentDTO child = parentService.getChildProfile(parentId, id);
@@ -104,7 +116,7 @@ public class ParentController {
     public ResponseEntity<List<Map<String, Object>>> getChildTimetable(
             @PathVariable String id,
             Authentication auth) {
-        Long parentId = Long.parseLong(auth.getName());
+        Long parentId = getUserId(auth);
         
         // Verify parent has access to this child
         StudentDTO child = parentService.getChildProfile(parentId, id);
@@ -126,7 +138,7 @@ public class ParentController {
     // GET /api/parents/profile - Get parent profile
     @GetMapping("/profile")
     public ResponseEntity<Map<String, Object>> getProfile(Authentication auth) {
-        Long parentId = Long.parseLong(auth.getName());
+        Long parentId = getUserId(auth);
         Parent parent = parentService.getParentProfile(parentId);
         
         Map<String, Object> profile = new HashMap<>();
@@ -146,7 +158,7 @@ public class ParentController {
     public ResponseEntity<Map<String, Object>> updateProfile(
             @RequestBody Map<String, Object> request,
             Authentication auth) {
-        Long parentId = Long.parseLong(auth.getName());
+        Long parentId = getUserId(auth);
         
         // Update parent profile
         String name = (String) request.get("name");
@@ -165,7 +177,7 @@ public class ParentController {
     // GET /api/parents/notifications - Get parent notifications
     @GetMapping("/notifications")
     public ResponseEntity<List<NotificationDTO>> getNotifications(Authentication auth) {
-        Long parentId = Long.parseLong(auth.getName());
+        Long parentId = getUserId(auth);
         // Get notifications for the parent user
         List<NotificationDTO> notifications = new java.util.ArrayList<>();
         return ResponseEntity.ok(notifications);

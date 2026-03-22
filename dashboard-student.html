@@ -270,7 +270,7 @@
             
             if (!token) {
                 // Redirect to login if not authenticated
-                window.location.href = 'index.html';
+                window.location.href = 'login-student.html';
                 return;
             }
 
@@ -288,7 +288,7 @@
                     // Token invalid or expired
                     localStorage.removeItem('authToken');
                     localStorage.removeItem('user');
-                    window.location.href = 'index.html';
+                    window.location.href = 'login-student.html';
                     return;
                 }
 
@@ -296,24 +296,37 @@
                 
                 // Display user information
                 userNameEl.textContent = `Welcome, ${user.username}!`;
-                
-                // Set attendance percentage (placeholder)
-                const attendancePercentage = 85;
-                attendancePercentageEl.textContent = `${attendancePercentage}%`;
-                
-                // Show status based on attendance
-                const statusEl = document.createElement('div');
-                if (attendancePercentage >= 75) {
-                    statusEl.className = 'status-badge status-good';
-                    statusEl.textContent = '✓ Good attendance';
-                } else {
-                    statusEl.className = 'status-badge status-danger';
-                    statusEl.textContent = '⚠ Below 75% threshold';
+
+                // Fetch real attendance statistics
+                try {
+                    const statsRes = await fetch(`http://localhost:8080/api/students/attendance/statistics?rollNo=${user.rollNo || ''}`, {
+                        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+                    });
+                    if (statsRes.ok) {
+                        const stats = await statsRes.json();
+                        const pct = stats.attendancePercentage || stats.percentage || 0;
+                        attendancePercentageEl.textContent = `${pct}%`;
+                        const statusEl = document.createElement('div');
+                        if (pct >= 75) {
+                            statusEl.className = 'status-badge status-good';
+                            statusEl.textContent = '✓ Good attendance';
+                        } else if (pct >= 60) {
+                            statusEl.className = 'status-badge status-warning';
+                            statusEl.textContent = '⚠ Needs improvement';
+                        } else {
+                            statusEl.className = 'status-badge status-danger';
+                            statusEl.textContent = '⚠ Below 75% threshold';
+                        }
+                        attendanceStatusEl.appendChild(statusEl);
+                    } else {
+                        attendancePercentageEl.textContent = 'N/A';
+                    }
+                } catch(statsErr) {
+                    attendancePercentageEl.textContent = 'N/A';
                 }
-                attendanceStatusEl.appendChild(statusEl);
             } catch (error) {
                 console.error('Error fetching user profile:', error);
-                window.location.href = 'index.html';
+                window.location.href = 'login-student.html';
             }
         }
 
@@ -321,7 +334,7 @@
         logoutBtn.addEventListener('click', () => {
             localStorage.removeItem('authToken');
             localStorage.removeItem('user');
-            window.location.href = 'index.html';
+            window.location.href = 'login-student.html';
         });
 
         // Handle button clicks
@@ -370,7 +383,7 @@
         document.getElementById('viewTimetableBtn').addEventListener('click', async () => {
             try {
                 const token = localStorage.getItem('authToken');
-                const response = await fetch('http://localhost:8080/api/attendance/schedule', {
+                const response = await fetch('http://localhost:8080/api/students/schedule', {
                     method: 'GET',
                     headers: { 
                         'Authorization': `Bearer ${token}`,
@@ -378,20 +391,12 @@
                     }
                 });
 
-                let schedule = [];
-                
-                if (response.ok) {
-                    schedule = await response.json();
-                } else {
-                    // Use mock data if API fails
-                    schedule = [
-                        { day: 'Monday', subject: 'Mathematics', time: '09:00-10:00', room: 'Room 101' },
-                        { day: 'Tuesday', subject: 'Physics', time: '10:00-11:00', room: 'Room 102' },
-                        { day: 'Wednesday', subject: 'Chemistry', time: '11:00-12:00', room: 'Room 103' },
-                        { day: 'Thursday', subject: 'English', time: '12:00-01:00', room: 'Room 104' },
-                        { day: 'Friday', subject: 'History', time: '01:00-02:00', room: 'Room 105' }
-                    ];
+                if (!response.ok) {
+                    alert('Failed to load timetable. Please try again.');
+                    return;
                 }
+
+                const schedule = await response.json();
                 
                 let html = `<div style="padding: 0;">
                     <div style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); padding: var(--spacing-lg); border-radius: var(--radius-lg) var(--radius-lg) 0 0; color: white; margin: -2rem -2rem 0 -2rem;">
@@ -451,7 +456,7 @@
         document.getElementById('viewLeaderboardBtn').addEventListener('click', async () => {
             try {
                 const token = localStorage.getItem('authToken');
-                const response = await fetch('http://localhost:8080/api/attendance/leaderboard', {
+                const response = await fetch('http://localhost:8080/api/students/leaderboard', {
                     method: 'GET',
                     headers: { 
                         'Authorization': `Bearer ${token}`,
@@ -459,20 +464,12 @@
                     }
                 });
 
-                let leaderboard = [];
-                
-                if (response.ok) {
-                    leaderboard = await response.json();
-                } else {
-                    // Use mock data if API fails
-                    leaderboard = [
-                        { rank: 1, name: 'Arjun Singh', percentage: 98, classes: 45 },
-                        { rank: 2, name: 'Priya Sharma', percentage: 96, classes: 45 },
-                        { rank: 3, name: 'Rahul Kumar', percentage: 94, classes: 45 },
-                        { rank: 4, name: 'Neha Patel', percentage: 92, classes: 45 },
-                        { rank: 5, name: 'Vikram Desai', percentage: 90, classes: 45 }
-                    ];
+                if (!response.ok) {
+                    alert('Failed to load leaderboard. Please try again.');
+                    return;
                 }
+
+                const leaderboard = await response.json();
                 
                 let html = `<div style="padding: 0;">
                     <div style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); padding: var(--spacing-lg); border-radius: var(--radius-lg) var(--radius-lg) 0 0; color: white; margin: -2rem -2rem 0 -2rem;">

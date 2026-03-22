@@ -85,8 +85,11 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest request) {
-        // Find user by email
+        // Find user by email first, then fall back to username
         Optional<User> userOpt = userRepository.findByEmail(request.getEmail());
+        if (userOpt.isEmpty()) {
+            userOpt = userRepository.findByUsername(request.getEmail());
+        }
         
         if (userOpt.isEmpty()) {
             return new AuthResponse(false, "Invalid email or password", null, null);

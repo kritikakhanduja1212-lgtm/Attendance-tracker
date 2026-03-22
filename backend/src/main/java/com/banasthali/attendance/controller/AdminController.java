@@ -108,14 +108,54 @@ public class AdminController {
         return ResponseEntity.ok(response);
     }
 
-    // GET /api/admin/teachers - Get all teachers
-    @GetMapping("/teachers")
-    public ResponseEntity<List<TeacherDTO>> getAllTeachers() {
-        List<TeacherDTO> teachers = adminService.getAllTeachers();
-        return ResponseEntity.ok(teachers);
+    // PUT /api/admin/users/{id}/activate - Activate user
+    @PutMapping("/users/{id}/activate")
+    public ResponseEntity<Map<String, Object>> activateUser(@PathVariable Long id) {
+        adminService.activateUser(id);
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("message", "User activated successfully");
+        return ResponseEntity.ok(response);
     }
 
-    // POST /api/admin/teachers - Add teacher
+    // GET /api/admin/teachers - Get all teachers
+    @GetMapping("/teachers")
+    public ResponseEntity<List<Map<String, Object>>> getAllTeachersAsMap() {
+        // First try Teacher entities
+        List<TeacherDTO> teacherEntities = adminService.getAllTeachers();
+        if (!teacherEntities.isEmpty()) {
+            List<Map<String, Object>> result = teacherEntities.stream().map(t -> {
+                Map<String, Object> m = new HashMap<>();
+                m.put("teacherId", t.getTeacherId());
+                m.put("userId", t.getUserId());
+                m.put("name", t.getName());
+                m.put("email", t.getEmail());
+                m.put("department", t.getDepartment());
+                m.put("phone", t.getPhone());
+                m.put("qualification", t.getQualification());
+                m.put("experienceYears", t.getExperienceYears());
+                return m;
+            }).collect(java.util.stream.Collectors.toList());
+            return ResponseEntity.ok(result);
+        }
+        // Fallback: return users with TEACHER role
+        List<Map<String, Object>> result = adminService.getAllUsers().stream()
+            .filter(u -> u.getRole() == User.Role.TEACHER)
+            .map(u -> {
+                Map<String, Object> m = new HashMap<>();
+                m.put("userId", u.getUserId());
+                m.put("name", u.getUsername());
+                m.put("email", u.getEmail());
+                m.put("department", "—");
+                m.put("phone", "—");
+                m.put("isActive", u.getIsActive());
+                m.put("isApproved", u.getIsApproved());
+                return m;
+            }).collect(java.util.stream.Collectors.toList());
+        return ResponseEntity.ok(result);
+    }
+
+    // POST /api/admin/teachers - Add teacher (kept for DTO-based creation)
     @PostMapping("/teachers")
     public ResponseEntity<TeacherDTO> addTeacher(@RequestBody TeacherDTO dto) {
         TeacherDTO teacher = adminService.addTeacher(dto, System.currentTimeMillis());
@@ -212,7 +252,13 @@ public class AdminController {
         Map<String, Object> stats = new HashMap<>();
         stats.put("totalUsers", adminService.getTotalUsers());
         stats.put("totalStudents", adminService.getTotalStudents());
-        stats.put("totalTeachers", adminService.getTotalTeachers());
+        // Count Teacher entities + fallback to TEACHER role users
+        int teacherCount = adminService.getTotalTeachers();
+        if (teacherCount == 0) {
+            teacherCount = (int) adminService.getAllUsers().stream()
+                .filter(u -> u.getRole() == User.Role.TEACHER).count();
+        }
+        stats.put("totalTeachers", teacherCount);
         stats.put("pendingApprovals", adminService.getPendingApprovalsCount());
         stats.put("totalClasses", 15);
         stats.put("totalSubjects", 25);
@@ -276,6 +322,19 @@ public class AdminController {
         Map<String, Object> response = new HashMap<>();
         response.put("success", true);
         response.put("message", "Leave request approved successfully");
+        return ResponseEntity.ok(response);
+    }
+
+    // POST /api/admin/leave-requests/{id}/reject - Reject leave request
+    @PostMapping("/leave-requests/{id}/reject")
+    public ResponseEntity<Map<String, Object>> rejectLeaveRequest(
+            @PathVariable Long id,
+            @RequestBody Map<String, String> request) {
+        String remarks = request.get("remarks");
+        leaveRequestService.rejectLeaveRequest(id, remarks);
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("message", "Leave request rejected successfully");
         return ResponseEntity.ok(response);
     }
 }

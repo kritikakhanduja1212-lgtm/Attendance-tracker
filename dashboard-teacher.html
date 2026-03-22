@@ -3,137 +3,48 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Teacher Dashboard - Attendance Tracker">
     <title>Teacher Dashboard - Attendance Tracker</title>
     <link rel="stylesheet" href="modern-design-system.css">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="advanced-styles.css">
     <style>
-        /* Dashboard Layout */
-        body {
-            background-color: var(--bg-secondary);
-        }
-
-        .dashboard-container {
-            min-height: 100vh;
-            padding: var(--spacing-lg);
-        }
-
+        body { background-color: var(--bg-secondary); }
+        .dashboard-container { min-height: 100vh; padding: var(--spacing-lg); }
         .dashboard-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: var(--spacing-2xl);
-            background: var(--bg-primary);
-            padding: var(--spacing-xl);
-            border-radius: var(--radius-xl);
-            box-shadow: var(--shadow-md);
-            gap: var(--spacing-lg);
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: var(--spacing-2xl); background: var(--bg-primary);
+            padding: var(--spacing-xl); border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-md); gap: var(--spacing-lg);
         }
-
-        .dashboard-title {
-            font-size: var(--font-size-3xl);
-            font-weight: var(--font-weight-bold);
-            color: var(--text-primary);
-            margin: 0;
-        }
-
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: var(--spacing-lg);
-        }
-
-        .user-name {
-            color: var(--text-secondary);
-            font-weight: var(--font-weight-semibold);
-        }
-
+        .dashboard-title { font-size: var(--font-size-3xl); font-weight: var(--font-weight-bold); color: var(--text-primary); margin: 0; }
+        .user-info { display: flex; align-items: center; gap: var(--spacing-lg); }
+        .user-name { color: var(--text-secondary); font-weight: var(--font-weight-semibold); }
         .logout-btn {
-            padding: var(--spacing-sm) var(--spacing-lg);
-            background-color: var(--danger);
-            color: white;
-            border: none;
-            border-radius: var(--radius-md);
-            cursor: pointer;
-            font-weight: var(--font-weight-medium);
-            transition: all var(--transition-fast);
+            padding: var(--spacing-sm) var(--spacing-lg); background-color: var(--danger);
+            color: white; border: none; border-radius: var(--radius-md); cursor: pointer;
+            font-weight: var(--font-weight-medium); transition: all var(--transition-fast);
         }
-
-        .logout-btn:hover {
-            background-color: #dc2626;
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-md);
-        }
-
-        .dashboard-content {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: var(--spacing-xl);
-        }
-
+        .logout-btn:hover { background-color: #dc2626; transform: translateY(-2px); }
+        .dashboard-content { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--spacing-xl); }
         .dashboard-card {
-            background: var(--bg-primary);
-            border-radius: var(--radius-lg);
-            padding: var(--spacing-xl);
-            box-shadow: var(--shadow-sm);
-            transition: all var(--transition-base);
-            border: 1px solid var(--border-color);
+            background: var(--bg-primary); border-radius: var(--radius-lg); padding: var(--spacing-xl);
+            box-shadow: var(--shadow-sm); transition: all var(--transition-base); border: 1px solid var(--border-color);
         }
-
-        .dashboard-card:hover {
-            transform: translateY(-4px);
-            box-shadow: var(--shadow-lg);
-        }
-
-        .card-title {
-            font-size: var(--font-size-xl);
-            font-weight: var(--font-weight-bold);
-            color: var(--text-primary);
-            margin-bottom: var(--spacing-md);
-            margin-top: 0;
-        }
-
-        .card-content {
-            color: var(--text-secondary);
-            line-height: 1.6;
-        }
-
+        .dashboard-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+        .card-title { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); color: var(--text-primary); margin-bottom: var(--spacing-md); margin-top: 0; }
+        .card-content { color: var(--text-secondary); line-height: 1.6; }
         .action-btn {
             padding: var(--spacing-sm) var(--spacing-lg);
             background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
-            color: white;
-            border: none;
-            border-radius: var(--radius-md);
-            cursor: pointer;
-            font-weight: var(--font-weight-medium);
-            margin-top: var(--spacing-md);
-            transition: all var(--transition-fast);
-            width: 100%;
+            color: white; border: none; border-radius: var(--radius-md); cursor: pointer;
+            font-weight: var(--font-weight-medium); margin-top: var(--spacing-md);
+            transition: all var(--transition-fast); width: 100%;
         }
-
-        .action-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-md);
-        }
-
-        .action-btn:active {
-            transform: translateY(0);
-        }
-
+        .action-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .action-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
         @media (max-width: 768px) {
-            .dashboard-header {
-                flex-direction: column;
-                text-align: center;
-            }
-
-            .dashboard-content {
-                grid-template-columns: 1fr;
-            }
-
-            .dashboard-title {
-                font-size: var(--font-size-2xl);
-            }
+            .dashboard-header { flex-direction: column; text-align: center; }
+            .dashboard-content { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -146,18 +57,14 @@
                 <button class="logout-btn" id="logoutBtn">Logout</button>
             </div>
         </div>
-
         <div class="dashboard-content">
-            <!-- Students List Card -->
             <div class="dashboard-card">
                 <h2 class="card-title">👥 My Students</h2>
                 <div class="card-content">
-                    <p>View and manage students in your class</p>
+                    <p>View students assigned to your class</p>
                     <button class="action-btn" id="viewStudentsBtn">View Students</button>
                 </div>
             </div>
-
-            <!-- Mark Attendance Card -->
             <div class="dashboard-card">
                 <h2 class="card-title">✓ Mark Attendance</h2>
                 <div class="card-content">
@@ -165,8 +72,6 @@
                     <button class="action-btn" id="markAttendanceBtn">Mark Attendance</button>
                 </div>
             </div>
-
-            <!-- Generate QR Code Card -->
             <div class="dashboard-card">
                 <h2 class="card-title">📱 Generate QR Code</h2>
                 <div class="card-content">
@@ -174,43 +79,35 @@
                     <button class="action-btn" id="generateQrBtn">Generate QR</button>
                 </div>
             </div>
-
-            <!-- Attendance Records Card -->
             <div class="dashboard-card">
                 <h2 class="card-title">📊 Attendance Records</h2>
                 <div class="card-content">
-                    <p>View student attendance history</p>
+                    <p>View student attendance statistics</p>
                     <button class="action-btn" id="viewRecordsBtn">View Records</button>
                 </div>
             </div>
-
-            <!-- Filter & Export Card -->
             <div class="dashboard-card">
                 <h2 class="card-title">📥 Export Report</h2>
                 <div class="card-content">
-                    <p>Filter and export attendance reports</p>
+                    <p>Export attendance data as CSV</p>
                     <button class="action-btn" id="exportReportBtn">Export Report</button>
                 </div>
             </div>
-
-            <!-- Profile Card -->
             <div class="dashboard-card">
                 <h2 class="card-title">👤 My Profile</h2>
                 <div class="card-content">
-                    <p>View and manage your profile</p>
+                    <p>View your profile information</p>
                     <button class="action-btn" id="viewProfileBtn">View Profile</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Load API integration modules -->
     <script src="api/ApiClient.js"></script>
     <script src="api/AuthService.js"></script>
     <script src="api/TeacherService.js"></script>
     <script src="api/UIHelper.js"></script>
     <script src="api/DashboardIntegration.js"></script>
-    <!-- Load authentication modules -->
     <script src="auth/utils/uuid.js"></script>
     <script src="auth/utils/PasswordHasher.js"></script>
     <script src="auth/storage/UserStorage.js"></script>
@@ -219,226 +116,30 @@
     <script src="auth/AuthManager.js"></script>
 
     <script>
-        // Initialize dashboard with API data
-        document.addEventListener('DOMContentLoaded', () => {
-            DashboardIntegration.loadTeacherDashboard();
-        });
+        const BASE = 'http://localhost:8080/api';
 
-        // Teacher Dashboard JavaScript
-        const userNameEl = document.getElementById('userName');
-        const logoutBtn = document.getElementById('logoutBtn');
+        function token() { return localStorage.getItem('authToken'); }
 
-        // Check if user is authenticated and fetch profile from API
-        async function checkAuth() {
-            // Get token from localStorage
-            const token = localStorage.getItem('authToken');
-            
-            if (!token) {
-                // Redirect to login if not authenticated
-                window.location.href = 'index.html';
-                return;
-            }
-
-            try {
-                // Fetch user profile from API
-                const response = await fetch('http://localhost:8080/api/auth/profile', {
-                    method: 'GET',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    }
-                });
-
-                if (!response.ok) {
-                    // Token invalid or expired
-                    localStorage.removeItem('authToken');
-                    localStorage.removeItem('user');
-                    window.location.href = 'index.html';
-                    return;
-                }
-
-                const user = await response.json();
-                // Display user information
-                userNameEl.textContent = `Welcome, ${user.username}!`;
-            } catch (error) {
-                console.error('Error fetching user profile:', error);
-                window.location.href = 'index.html';
-            }
+        function authHeaders() {
+            return { 'Authorization': `Bearer ${token()}`, 'Content-Type': 'application/json' };
         }
 
-        // Handle logout
-        logoutBtn.addEventListener('click', () => {
-            localStorage.removeItem('authToken');
-            localStorage.removeItem('user');
-            window.location.href = 'index.html';
-        });
-
-        // Handle button clicks
-        document.getElementById('viewStudentsBtn').addEventListener('click', async () => {
-            try {
-                const response = await fetch('http://localhost:8080/api/attendance/students', {
-                    headers: { 'Authorization': `Bearer ${localStorage.getItem('authToken')}` }
-                });
-                const students = await response.json();
-                
-                let html = `<table class="table">
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Email</th>
-                            <th>Attendance %</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>`;
-                students.forEach(student => {
-                    html += `<tr>
-                        <td>${student.name}</td>
-                        <td>${student.email}</td>
-                        <td>${student.attendance}%</td>
-                        <td><span class="badge badge-primary">${student.status}</span></td>
-                    </tr>`;
-                });
-                html += '</tbody></table>';
-                showModal('Assigned Students', html);
-            } catch (error) {
-                alert('Error loading students');
+        async function apiFetch(url, opts = {}) {
+            const res = await fetch(BASE + url, { headers: authHeaders(), ...opts });
+            if (res.status === 401 || res.status === 403) {
+                localStorage.removeItem('authToken');
+                window.location.href = 'login-teacher.html';
+                throw new Error('Unauthorized');
             }
-        });
-
-        document.getElementById('markAttendanceBtn').addEventListener('click', () => {
-            let html = `<div style="padding: 0;">
-                <div style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); padding: var(--spacing-lg); border-radius: var(--radius-lg) var(--radius-lg) 0 0; color: white; margin: -2rem -2rem 0 -2rem;">
-                    <h3 style="margin: 0; font-size: var(--font-size-lg);">✓ Mark Attendance</h3>
-                </div>
-                
-                <div style="padding: var(--spacing-lg);">
-                    <div class="form-group">
-                        <label for="studentSelect">Select Student:</label>
-                        <select id="studentSelect" class="form-control">
-                            <option>Arjun Singh</option>
-                            <option>Priya Sharma</option>
-                            <option>Rahul Kumar</option>
-                            <option>Neha Patel</option>
-                            <option>Vikram Desai</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="statusSelect">Status:</label>
-                        <select id="statusSelect" class="form-control">
-                            <option value="present">Present</option>
-                            <option value="absent">Absent</option>
-                            <option value="late">Late</option>
-                        </select>
-                    </div>
-                    <button onclick="markAttendance()" class="btn btn-primary btn-block">Mark Attendance</button>
-                </div>
-            </div>`;
-            showModal('Mark Attendance', html);
-        });
-
-        document.getElementById('generateQrBtn').addEventListener('click', () => {
-            let html = `<div style="padding: var(--spacing-lg); text-align: center;">
-                <p style="color: var(--text-secondary); margin-bottom: var(--spacing-lg);">QR Code for today's class:</p>
-                <div style="background: var(--bg-secondary); padding: var(--spacing-2xl); border-radius: var(--radius-lg); margin: var(--spacing-lg) 0;">
-                    <div style="font-size: 4rem; margin-bottom: var(--spacing-md);">📱</div>
-                    <p style="color: var(--text-secondary); margin: 0;">QR Code will be generated here</p>
-                </div>
-                <p style="color: var(--text-tertiary); font-size: var(--font-size-sm);">Code expires in: <span id="countdown" style="font-weight: 600; color: var(--primary);">05:00</span></p>
-            </div>`;
-            showModal('Generate QR Code', html);
-            startCountdown();
-        });
-
-        document.getElementById('viewRecordsBtn').addEventListener('click', async () => {
-            try {
-                const response = await fetch('http://localhost:8080/api/attendance/statistics', {
-                    headers: { 'Authorization': `Bearer ${localStorage.getItem('authToken')}` }
-                });
-                const stats = await response.json();
-                
-                let html = `<div style="padding: var(--spacing-lg); display: grid; gap: var(--spacing-lg);">
-                    <div style="padding: var(--spacing-lg); background: var(--bg-secondary); border-radius: var(--radius-lg); border-left: 4px solid var(--primary);">
-                        <p style="margin: 0; font-size: var(--font-size-sm); color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Total Students</p>
-                        <p style="margin: var(--spacing-sm) 0 0 0; font-size: var(--font-size-2xl); color: var(--primary); font-weight: 700;">${stats.totalStudents}</p>
-                    </div>
-                    <div style="padding: var(--spacing-lg); background: var(--bg-secondary); border-radius: var(--radius-lg); border-left: 4px solid var(--success);">
-                        <p style="margin: 0; font-size: var(--font-size-sm); color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Present Today</p>
-                        <p style="margin: var(--spacing-sm) 0 0 0; font-size: var(--font-size-2xl); color: var(--success); font-weight: 700;">${stats.presentToday}</p>
-                    </div>
-                    <div style="padding: var(--spacing-lg); background: var(--bg-secondary); border-radius: var(--radius-lg); border-left: 4px solid var(--danger);">
-                        <p style="margin: 0; font-size: var(--font-size-sm); color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Absent Today</p>
-                        <p style="margin: var(--spacing-sm) 0 0 0; font-size: var(--font-size-2xl); color: var(--danger); font-weight: 700;">${stats.absentToday}</p>
-                    </div>
-                    <div style="padding: var(--spacing-lg); background: var(--bg-secondary); border-radius: var(--radius-lg); border-left: 4px solid var(--info);">
-                        <p style="margin: 0; font-size: var(--font-size-sm); color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Average Attendance</p>
-                        <p style="margin: var(--spacing-sm) 0 0 0; font-size: var(--font-size-2xl); color: var(--info); font-weight: 700;">${stats.averageAttendance}%</p>
-                    </div>
-                    <div style="padding: var(--spacing-lg); background: var(--bg-secondary); border-radius: var(--radius-lg); border-left: 4px solid var(--primary);">
-                        <p style="margin: 0; font-size: var(--font-size-sm); color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Classes Held</p>
-                        <p style="margin: var(--spacing-sm) 0 0 0; font-size: var(--font-size-2xl); color: var(--primary); font-weight: 700;">${stats.classesHeld}</p>
-                    </div>
-                </div>`;
-                showModal('Attendance Records', html);
-            } catch (error) {
-                alert('Error loading records');
-            }
-        });
-
-        document.getElementById('exportReportBtn').addEventListener('click', () => {
-            let html = `<div style="padding: var(--spacing-lg); text-align: center;">
-                <p style="color: var(--text-secondary); margin-bottom: var(--spacing-lg);">Report will be exported as PDF</p>
-                <button onclick="alert('Report exported successfully!'); this.closest('.modal-overlay').remove();" class="btn btn-primary">Download PDF</button>
-            </div>`;
-            showModal('Export Report', html);
-        });
-
-        document.getElementById('viewProfileBtn').addEventListener('click', async () => {
-            try {
-                const response = await fetch('http://localhost:8080/api/auth/profile', {
-                    headers: { 'Authorization': `Bearer ${localStorage.getItem('authToken')}` }
-                });
-                const user = await response.json();
-                
-                let html = `<div style="padding: 0;">
-                    <div style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); padding: var(--spacing-lg); border-radius: var(--radius-lg) var(--radius-lg) 0 0; color: white; margin: -2rem -2rem 0 -2rem;">
-                        <h3 style="margin: 0; font-size: var(--font-size-lg);">👤 My Profile</h3>
-                    </div>
-                    
-                    <div style="padding: var(--spacing-lg); display: grid; gap: var(--spacing-lg);">
-                        <div style="padding: var(--spacing-lg); background: var(--bg-secondary); border-radius: var(--radius-lg); border-left: 4px solid var(--primary);">
-                            <p style="margin: 0; font-size: var(--font-size-sm); color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Username</p>
-                            <p style="margin: var(--spacing-sm) 0 0 0; font-size: var(--font-size-lg); color: var(--text-primary); font-weight: 500;">${user.username}</p>
-                        </div>
-                        <div style="padding: var(--spacing-lg); background: var(--bg-secondary); border-radius: var(--radius-lg); border-left: 4px solid var(--primary);">
-                            <p style="margin: 0; font-size: var(--font-size-sm); color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Email</p>
-                            <p style="margin: var(--spacing-sm) 0 0 0; font-size: var(--font-size-lg); color: var(--text-primary); font-weight: 500;">${user.email}</p>
-                        </div>
-                        <div style="padding: var(--spacing-lg); background: var(--bg-secondary); border-radius: var(--radius-lg); border-left: 4px solid var(--primary);">
-                            <p style="margin: 0; font-size: var(--font-size-sm); color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Role</p>
-                            <p style="margin: var(--spacing-sm) 0 0 0; font-size: var(--font-size-lg); color: var(--text-primary); font-weight: 500;">${user.role}</p>
-                        </div>
-                        <div style="padding: var(--spacing-lg); background: ${user.approved ? 'var(--success-light)' : 'var(--warning-light)'}; border-radius: var(--radius-lg); border-left: 4px solid ${user.approved ? 'var(--success)' : 'var(--warning)'};">
-                            <p style="margin: 0; font-size: var(--font-size-sm); color: ${user.approved ? '#047857' : '#92400e'}; text-transform: uppercase; font-weight: 600;">Status</p>
-                            <p style="margin: var(--spacing-sm) 0 0 0; font-size: var(--font-size-lg); color: ${user.approved ? '#047857' : '#92400e'}; font-weight: 500;">
-                                ${user.approved ? '✓ Approved' : '⏳ Pending Approval'}
-                            </p>
-                        </div>
-                    </div>
-                </div>`;
-                showModal('My Profile', html);
-            } catch (error) {
-                alert('Error loading profile');
-            }
-        });
+            return res;
+        }
 
         function showModal(title, content) {
+            document.querySelectorAll('.modal-overlay').forEach(m => m.remove());
             const modal = document.createElement('div');
             modal.className = 'modal-overlay';
             modal.innerHTML = `<div class="modal-content">
-                <div class="modal-header">
-                    <h2 class="modal-title">${title}</h2>
-                </div>
+                <div class="modal-header"><h2 class="modal-title">${title}</h2></div>
                 <div class="modal-body">${content}</div>
                 <div class="modal-footer">
                     <button onclick="this.closest('.modal-overlay').remove()" class="btn btn-primary">Close</button>
@@ -447,28 +148,238 @@
             document.body.appendChild(modal);
         }
 
-        function markAttendance() {
-            const student = document.getElementById('studentSelect').value;
-            const status = document.getElementById('statusSelect').value;
-            alert(`Marked ${student} as ${status}`);
-            document.querySelector('.modal-overlay').remove();
+        function setLoading(btn, loading) {
+            btn.disabled = loading;
+            btn.textContent = loading ? 'Loading...' : btn.dataset.label;
         }
 
-        function startCountdown() {
-            let seconds = 300;
-            const interval = setInterval(() => {
-                const mins = Math.floor(seconds / 60);
-                const secs = seconds % 60;
-                const countdown = document.getElementById('countdown');
-                if (countdown) {
-                    countdown.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        // Store button labels
+        document.querySelectorAll('.action-btn').forEach(b => b.dataset.label = b.textContent);
+
+        // Auth check
+        async function checkAuth() {
+            if (!token()) { window.location.href = 'login-teacher.html'; return; }
+            try {
+                const res = await apiFetch('/auth/profile');
+                if (!res.ok) { window.location.href = 'login-teacher.html'; return; }
+                const user = await res.json();
+                document.getElementById('userName').textContent = `Welcome, ${user.username}!`;
+            } catch (e) {
+                if (e.message !== 'Unauthorized') window.location.href = 'login-teacher.html';
+            }
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('user');
+            window.location.href = 'login-teacher.html';
+        });
+
+        // VIEW STUDENTS - real API
+        document.getElementById('viewStudentsBtn').addEventListener('click', async function() {
+            setLoading(this, true);
+            try {
+                const res = await apiFetch('/attendance/students');
+                const students = await res.json();
+                if (!students.length) {
+                    showModal('My Students', '<p style="padding:1rem;color:var(--text-secondary)">No students found. Students need to register first.</p>');
+                    return;
                 }
-                seconds--;
-                if (seconds < 0) clearInterval(interval);
-            }, 1000);
-        }
+                let html = `<div style="overflow-x:auto;padding:1rem">
+                    <table class="table">
+                        <thead><tr><th>#</th><th>Name</th><th>Roll No</th><th>Email</th><th>Attendance %</th><th>Status</th></tr></thead>
+                        <tbody>`;
+                students.forEach((s, i) => {
+                    const pct = s.attendance || 0;
+                    const color = pct >= 75 ? 'var(--success)' : 'var(--danger)';
+                    html += `<tr>
+                        <td>${i+1}</td>
+                        <td>${s.name || '-'}</td>
+                        <td>${s.rollNo || s.id || '-'}</td>
+                        <td>${s.email || '-'}</td>
+                        <td style="color:${color};font-weight:600">${pct}%</td>
+                        <td><span class="badge ${pct >= 75 ? 'badge-success' : 'badge-danger'}">${s.status || (pct >= 75 ? 'Good' : 'Warning')}</span></td>
+                    </tr>`;
+                });
+                html += '</tbody></table></div>';
+                showModal(`My Students (${students.length})`, html);
+            } catch(e) {
+                showModal('Error', `<p style="padding:1rem;color:var(--danger)">${e.message}</p>`);
+            } finally { setLoading(this, false); }
+        });
 
-        // Initialize dashboard
+        // MARK ATTENDANCE - loads real students from DB
+        document.getElementById('markAttendanceBtn').addEventListener('click', async function() {
+            setLoading(this, true);
+            try {
+                const res = await apiFetch('/attendance/students');
+                const students = await res.json();
+                const options = students.map(s =>
+                    `<option value="${s.rollNo || s.id}">${s.name} (${s.rollNo || s.id})</option>`
+                ).join('');
+
+                const today = new Date().toISOString().split('T')[0];
+                const html = `<div style="padding:1rem">
+                    <div class="form-group" style="margin-bottom:1rem">
+                        <label>Student</label>
+                        <select id="attStudentSelect" class="form-control" style="width:100%;padding:0.5rem;margin-top:0.25rem">
+                            ${options || '<option value="">No students found</option>'}
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:1rem">
+                        <label>Date</label>
+                        <input type="date" id="attDate" class="form-control" value="${today}" style="width:100%;padding:0.5rem;margin-top:0.25rem">
+                    </div>
+                    <div class="form-group" style="margin-bottom:1rem">
+                        <label>Status</label>
+                        <select id="attStatus" class="form-control" style="width:100%;padding:0.5rem;margin-top:0.25rem">
+                            <option value="PRESENT">Present</option>
+                            <option value="ABSENT">Absent</option>
+                            <option value="LATE">Late</option>
+                        </select>
+                    </div>
+                    <button onclick="submitAttendance()" class="btn btn-primary" style="width:100%">Mark Attendance</button>
+                    <div id="attResult" style="margin-top:1rem"></div>
+                </div>`;
+                showModal('Mark Attendance', html);
+            } catch(e) {
+                showModal('Error', `<p style="padding:1rem;color:var(--danger)">${e.message}</p>`);
+            } finally { setLoading(this, false); }
+        });
+
+        window.submitAttendance = async function() {
+            const rollNo = document.getElementById('attStudentSelect').value;
+            const date = document.getElementById('attDate').value;
+            const status = document.getElementById('attStatus').value;
+            const resultEl = document.getElementById('attResult');
+
+            if (!rollNo) { resultEl.innerHTML = '<p style="color:var(--danger)">Please select a student</p>'; return; }
+
+            resultEl.innerHTML = '<p style="color:var(--text-secondary)">Saving...</p>';
+            try {
+                const res = await apiFetch('/attendance/mark', {
+                    method: 'POST',
+                    body: JSON.stringify({ rollNo, date, status, subjectId: 1 })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    resultEl.innerHTML = `<p style="color:var(--success)">✓ Attendance marked: ${rollNo} → ${status} on ${date}</p>`;
+                } else {
+                    resultEl.innerHTML = `<p style="color:var(--danger)">✗ ${data.message}</p>`;
+                }
+            } catch(e) {
+                resultEl.innerHTML = `<p style="color:var(--danger)">Error: ${e.message}</p>`;
+            }
+        };
+
+        // GENERATE QR - real API call
+        document.getElementById('generateQrBtn').addEventListener('click', async function() {
+            setLoading(this, true);
+            try {
+                const res = await apiFetch('/teachers/qrcode/generate', {
+                    method: 'POST',
+                    body: JSON.stringify({ subjectId: 1, expiryMinutes: 15 })
+                });
+                const qr = await res.json();
+                const expiresAt = qr.expiresAt ? new Date(qr.expiresAt).toLocaleTimeString() : 'N/A';
+                const html = `<div style="padding:1rem;text-align:center">
+                    <p style="color:var(--text-secondary);margin-bottom:1rem">QR Code generated successfully</p>
+                    <div style="background:var(--bg-secondary);padding:2rem;border-radius:var(--radius-lg);margin:1rem 0;border:2px dashed var(--primary)">
+                        <div style="font-size:3rem;margin-bottom:0.5rem">📱</div>
+                        <p style="font-family:monospace;font-size:0.75rem;word-break:break-all;color:var(--text-primary);margin:0">${qr.code}</p>
+                    </div>
+                    <div style="display:grid;gap:0.5rem;text-align:left;background:var(--bg-secondary);padding:1rem;border-radius:var(--radius-md)">
+                        <p style="margin:0"><strong>QR ID:</strong> ${qr.id || qr.qrId}</p>
+                        <p style="margin:0"><strong>Subject ID:</strong> ${qr.subjectId}</p>
+                        <p style="margin:0"><strong>Expires At:</strong> ${expiresAt}</p>
+                        <p style="margin:0"><strong>Valid:</strong> <span style="color:var(--success)">✓ Active</span></p>
+                    </div>
+                    <p style="color:var(--text-tertiary);font-size:0.8rem;margin-top:1rem">Share this code with students to mark attendance</p>
+                </div>`;
+                showModal('QR Code Generated', html);
+            } catch(e) {
+                showModal('Error', `<p style="padding:1rem;color:var(--danger)">Failed to generate QR: ${e.message}</p>`);
+            } finally { setLoading(this, false); }
+        });
+
+        // VIEW RECORDS - real stats from DB
+        document.getElementById('viewRecordsBtn').addEventListener('click', async function() {
+            setLoading(this, true);
+            try {
+                const res = await apiFetch('/attendance/statistics');
+                const stats = await res.json();
+                const html = `<div style="padding:1rem;display:grid;gap:1rem">
+                    ${[
+                        ['Total Students', stats.totalStudents, 'var(--primary)'],
+                        ['Present Today', stats.presentToday, 'var(--success)'],
+                        ['Absent Today', stats.absentToday, 'var(--danger)'],
+                        ['Avg Attendance', (stats.averageAttendance || 0) + '%', 'var(--info)'],
+                        ['Classes Held', stats.classesHeld, 'var(--primary)']
+                    ].map(([label, val, color]) => `
+                        <div style="padding:1rem;background:var(--bg-secondary);border-radius:var(--radius-lg);border-left:4px solid ${color}">
+                            <p style="margin:0;font-size:0.75rem;color:var(--text-secondary);text-transform:uppercase;font-weight:600">${label}</p>
+                            <p style="margin:0.25rem 0 0;font-size:1.5rem;color:${color};font-weight:700">${val}</p>
+                        </div>`).join('')}
+                </div>`;
+                showModal('Attendance Records', html);
+            } catch(e) {
+                showModal('Error', `<p style="padding:1rem;color:var(--danger)">${e.message}</p>`);
+            } finally { setLoading(this, false); }
+        });
+
+        // EXPORT REPORT - generates CSV from real data
+        document.getElementById('exportReportBtn').addEventListener('click', async function() {
+            setLoading(this, true);
+            try {
+                const res = await apiFetch('/attendance/students');
+                const students = await res.json();
+                if (!students.length) {
+                    showModal('Export', '<p style="padding:1rem">No data to export yet.</p>');
+                    return;
+                }
+                // Build CSV
+                const headers = ['Roll No', 'Name', 'Email', 'Attendance %', 'Status'];
+                const rows = students.map(s => [
+                    s.rollNo || s.id, s.name, s.email, s.attendance || 0, s.status || ''
+                ]);
+                const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `attendance_report_${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showModal('Export', '<p style="padding:1rem;color:var(--success)">✓ Report downloaded successfully!</p>');
+            } catch(e) {
+                showModal('Error', `<p style="padding:1rem;color:var(--danger)">${e.message}</p>`);
+            } finally { setLoading(this, false); }
+        });
+
+        // VIEW PROFILE - real API
+        document.getElementById('viewProfileBtn').addEventListener('click', async function() {
+            setLoading(this, true);
+            try {
+                const res = await apiFetch('/auth/profile');
+                const user = await res.json();
+                const html = `<div style="padding:1rem;display:grid;gap:1rem">
+                    ${[
+                        ['Username', user.username],
+                        ['Email', user.email],
+                        ['Role', user.role],
+                        ['Status', user.approved ? '✓ Approved' : '⏳ Pending']
+                    ].map(([label, val]) => `
+                        <div style="padding:1rem;background:var(--bg-secondary);border-radius:var(--radius-lg);border-left:4px solid var(--primary)">
+                            <p style="margin:0;font-size:0.75rem;color:var(--text-secondary);text-transform:uppercase;font-weight:600">${label}</p>
+                            <p style="margin:0.25rem 0 0;font-size:1rem;color:var(--text-primary);font-weight:500">${val}</p>
+                        </div>`).join('')}
+                </div>`;
+                showModal('My Profile', html);
+            } catch(e) {
+                showModal('Error', `<p style="padding:1rem;color:var(--danger)">${e.message}</p>`);
+            } finally { setLoading(this, false); }
+        });
+
         checkAuth();
     </script>
 </body>

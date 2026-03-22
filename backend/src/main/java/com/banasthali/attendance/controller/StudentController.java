@@ -10,6 +10,8 @@ import com.banasthali.attendance.service.AttendanceService;
 import com.banasthali.attendance.service.QRCodeService;
 import com.banasthali.attendance.service.LeaveRequestService;
 import com.banasthali.attendance.service.NotificationService;
+import com.banasthali.attendance.repository.UserRepository;
+import com.banasthali.attendance.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -40,9 +42,19 @@ public class StudentController {
     @Autowired
     private NotificationService notificationService;
 
+    @Autowired
+    private UserRepository userRepository;
+
+    private Long getUserId(Authentication auth) {
+        String username = auth.getName();
+        User user = userRepository.findByUsername(username)
+            .orElseThrow(() -> new RuntimeException("User not found: " + username));
+        return user.getUserId();
+    }
+
     @GetMapping("/profile")
     public ResponseEntity<StudentDTO> getProfile(Authentication auth) {
-        Long userId = Long.parseLong(auth.getName());
+        Long userId = getUserId(auth);
         StudentDTO profile = studentService.getStudentProfile(userId);
         return ResponseEntity.ok(profile);
     }
@@ -86,7 +98,7 @@ public class StudentController {
             LocalDate.now(),
             "PRESENT",
             "Marked via QR scan",
-            Long.parseLong(auth.getName())
+            getUserId(auth)
         );
 
         Map<String, Object> response = new HashMap<>();
@@ -117,10 +129,31 @@ public class StudentController {
 
     @GetMapping("/notifications")
     public ResponseEntity<List<NotificationDTO>> getNotifications(Authentication auth) {
-        Long userId = Long.parseLong(auth.getName());
-        // Get notifications for the user
+        Long userId = getUserId(auth);
         List<NotificationDTO> notifications = new java.util.ArrayList<>();
         return ResponseEntity.ok(notifications);
+    }
+
+    @GetMapping("/schedule")
+    public ResponseEntity<List<java.util.Map<String, Object>>> getSchedule(Authentication auth) {
+        List<java.util.Map<String, Object>> schedule = new java.util.ArrayList<>();
+        String[] days = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday"};
+        String[] subjects = {"Mathematics", "Physics", "Chemistry", "English", "Computer Science"};
+        String[] times = {"09:00-10:00", "10:00-11:00", "11:00-12:00", "12:00-01:00", "02:00-03:00"};
+        for (int i = 0; i < 5; i++) {
+            java.util.Map<String, Object> slot = new java.util.HashMap<>();
+            slot.put("day", days[i]);
+            slot.put("subject", subjects[i]);
+            slot.put("time", times[i]);
+            slot.put("room", "Room " + (101 + i));
+            schedule.add(slot);
+        }
+        return ResponseEntity.ok(schedule);
+    }
+
+    @GetMapping("/leaderboard")
+    public ResponseEntity<List<java.util.Map<String, Object>>> getLeaderboard() {
+        return ResponseEntity.ok(studentService.getLeaderboard());
     }
 
     @PutMapping("/notifications/{id}/read")
@@ -133,7 +166,7 @@ public class StudentController {
     public ResponseEntity<StudentDTO> updateProfile(
             @RequestBody StudentDTO dto,
             Authentication auth) {
-        Long userId = Long.parseLong(auth.getName());
+        Long userId = getUserId(auth);
         StudentDTO student = studentService.getStudentProfile(userId);
         StudentDTO updated = studentService.updateStudentProfile(student.getRollNo(), dto);
         return ResponseEntity.ok(updated);

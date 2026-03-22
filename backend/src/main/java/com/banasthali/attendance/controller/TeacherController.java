@@ -10,6 +10,8 @@ import com.banasthali.attendance.service.StudentService;
 import com.banasthali.attendance.service.AttendanceService;
 import com.banasthali.attendance.service.QRCodeService;
 import com.banasthali.attendance.service.LeaveRequestService;
+import com.banasthali.attendance.repository.UserRepository;
+import com.banasthali.attendance.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -40,10 +42,20 @@ public class TeacherController {
     @Autowired
     private LeaveRequestService leaveRequestService;
 
+    @Autowired
+    private UserRepository userRepository;
+
+    private Long getUserId(Authentication auth) {
+        String username = auth.getName();
+        User user = userRepository.findByUsername(username)
+            .orElseThrow(() -> new RuntimeException("User not found: " + username));
+        return user.getUserId();
+    }
+
     // GET /api/teachers/students - Get assigned students
     @GetMapping("/students")
     public ResponseEntity<List<StudentDTO>> getAssignedStudents(Authentication auth) {
-        Long teacherId = Long.parseLong(auth.getName());
+        Long teacherId = getUserId(auth);
         List<StudentDTO> students = studentService.getStudentsByTeacher(teacherId);
         return ResponseEntity.ok(students);
     }
@@ -58,7 +70,7 @@ public class TeacherController {
         LocalDate date = LocalDate.parse((String) request.get("date"));
         String status = (String) request.get("status");
         String remarks = (String) request.get("remarks");
-        Long teacherId = Long.parseLong(auth.getName());
+        Long teacherId = getUserId(auth);
 
         AttendanceDTO attendance = attendanceService.markAttendance(
             rollNo, subjectId, date, status, remarks, teacherId
@@ -72,7 +84,7 @@ public class TeacherController {
             @RequestBody Map<String, Object> request,
             Authentication auth) {
         List<Map<String, Object>> records = (List<Map<String, Object>>) request.get("records");
-        Long teacherId = Long.parseLong(auth.getName());
+        Long teacherId = getUserId(auth);
 
         int successCount = 0;
         for (Map<String, Object> record : records) {
@@ -105,7 +117,7 @@ public class TeacherController {
             Authentication auth) {
         Long subjectId = Long.parseLong(request.get("subjectId").toString());
         Integer expiryMinutes = (Integer) request.get("expiryMinutes");
-        Long teacherId = Long.parseLong(auth.getName());
+        Long teacherId = getUserId(auth);
 
         QRCodeDTO qrCode = qrCodeService.generateQRCode(subjectId, teacherId, expiryMinutes);
         return ResponseEntity.ok(qrCode);
@@ -178,7 +190,7 @@ public class TeacherController {
     // GET /api/teachers/profile - Get teacher profile
     @GetMapping("/profile")
     public ResponseEntity<TeacherDTO> getProfile(Authentication auth) {
-        Long teacherId = Long.parseLong(auth.getName());
+        Long teacherId = getUserId(auth);
         TeacherDTO profile = teacherService.getTeacherProfile(teacherId);
         return ResponseEntity.ok(profile);
     }
@@ -188,7 +200,7 @@ public class TeacherController {
     public ResponseEntity<TeacherDTO> updateProfile(
             @RequestBody TeacherDTO dto,
             Authentication auth) {
-        Long teacherId = Long.parseLong(auth.getName());
+        Long teacherId = getUserId(auth);
         TeacherDTO updated = teacherService.updateTeacherProfile(teacherId, dto);
         return ResponseEntity.ok(updated);
     }
@@ -196,7 +208,7 @@ public class TeacherController {
     // GET /api/teachers/subjects - Get assigned subjects
     @GetMapping("/subjects")
     public ResponseEntity<List<Map<String, Object>>> getAssignedSubjects(Authentication auth) {
-        Long teacherId = Long.parseLong(auth.getName());
+        Long teacherId = getUserId(auth);
         List<Map<String, Object>> subjects = teacherService.getAssignedSubjects(teacherId);
         return ResponseEntity.ok(subjects);
     }
