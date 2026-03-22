@@ -1,6 +1,7 @@
 com/banasthali/attendance/controller/NotificationController.class
 com/banasthali/attendance/service/StudentService.class
 com/banasthali/attendance/config/Auditable.class
+com/banasthali/attendance/security/JwtAuthenticationFilter.class
 com/banasthali/attendance/controller/AuditController.class
 com/banasthali/attendance/model/Attendance.class
 com/banasthali/attendance/AttendanceApplication.class

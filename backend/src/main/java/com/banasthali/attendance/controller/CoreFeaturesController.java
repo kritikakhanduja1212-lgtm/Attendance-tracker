@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/core")
+@RequestMapping("/core")
 @CrossOrigin(origins = "http://localhost:8000")
 public class CoreFeaturesController {
 

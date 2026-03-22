@@ -34,6 +34,7 @@
 /Users/arshpreet/Documents/Attendence-Tracker/backend/src/main/java/com/banasthali/attendance/model/Subject.java
 /Users/arshpreet/Documents/Attendence-Tracker/backend/src/main/java/com/banasthali/attendance/service/EmailNotificationService.java
 /Users/arshpreet/Documents/Attendence-Tracker/backend/src/main/java/com/banasthali/attendance/config/SecurityConfig.java
+/Users/arshpreet/Documents/Attendence-Tracker/backend/src/main/java/com/banasthali/attendance/security/JwtAuthenticationFilter.java
 /Users/arshpreet/Documents/Attendence-Tracker/backend/src/main/java/com/banasthali/attendance/AttendanceApplication.java
 /Users/arshpreet/Documents/Attendence-Tracker/backend/src/main/java/com/banasthali/attendance/repository/ParentRepository.java
 /Users/arshpreet/Documents/Attendence-Tracker/backend/src/main/java/com/banasthali/attendance/controller/CoreFeaturesController.java

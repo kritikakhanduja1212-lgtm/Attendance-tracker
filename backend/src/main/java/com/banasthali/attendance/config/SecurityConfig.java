@@ -1,5 +1,8 @@
 package com.banasthali.attendance.config;
 
+import com.banasthali.attendance.security.JwtAuthenticationFilter;
+import com.banasthali.attendance.security.JwtTokenProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -9,6 +12,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -20,6 +24,9 @@ import java.util.Arrays;
 @EnableMethodSecurity
 public class SecurityConfig {
 
+    @Autowired
+    private JwtTokenProvider jwtTokenProvider;
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -27,6 +34,8 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        JwtAuthenticationFilter jwtFilter = new JwtAuthenticationFilter(jwtTokenProvider);
+
         http
             .cors().and()
             .csrf().disable()
@@ -36,26 +45,22 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 // Public endpoints
                 .requestMatchers("/auth/**").permitAll()
-                .requestMatchers("/api/auth/**").permitAll()
-                
-                // Student endpoints - STUDENT role required
-                .requestMatchers("/api/students/**").hasAnyRole("STUDENT", "ADMIN")
-                
-                // Teacher endpoints - TEACHER role required
-                .requestMatchers("/api/teachers/**").hasAnyRole("TEACHER", "ADMIN")
-                
-                // Admin endpoints - ADMIN role required
-                .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                
-                // Parent endpoints - PARENT role required
-                .requestMatchers("/api/parents/**").hasAnyRole("PARENT", "ADMIN")
-                
-                // Attendance endpoints - TEACHER and ADMIN can access
-                .requestMatchers("/api/attendance/**").hasAnyRole("TEACHER", "ADMIN")
-                
+                .requestMatchers("/h2-console/**").permitAll()
+                .requestMatchers("/error").permitAll()
+                // Student endpoints
+                .requestMatchers("/students/**").hasAnyRole("STUDENT", "ADMIN")
+                // Teacher endpoints
+                .requestMatchers("/teachers/**").hasAnyRole("TEACHER", "ADMIN")
+                // Admin endpoints
+                .requestMatchers("/admin/**").hasRole("ADMIN")
+                // Parent endpoints
+                .requestMatchers("/parents/**").hasAnyRole("PARENT", "ADMIN")
+                // Attendance endpoints
+                .requestMatchers("/attendance/**").hasAnyRole("TEACHER", "ADMIN", "STUDENT")
                 // All other requests require authentication
                 .anyRequest().authenticated()
-            );
+            )
+            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
@@ -63,11 +68,11 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(Arrays.asList("http://localhost:8000", "http://localhost:3000", "http://127.0.0.1:5500", "file://"));
+        configuration.setAllowedOriginPatterns(Arrays.asList("*"));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(Arrays.asList("*"));
         configuration.setAllowCredentials(true);
-        
+
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;

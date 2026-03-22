@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/students")
+@RequestMapping("/students")
 @CrossOrigin(origins = "http://localhost:8000")
 public class StudentController {
 
