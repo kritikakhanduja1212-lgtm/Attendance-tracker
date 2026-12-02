@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Start Attendance System</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+.container{background:white;border-radius:20px;padding:40px;max-width:600px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.3);}
+h1{color:#667eea;font-size:32px;margin-bottom:10px;text-align:center;}
+.subtitle{color:#64748b;text-align:center;margin-bottom:30px;font-size:16px;}
+.status{background:#dcfce7;border:2px solid #22c55e;border-radius:12px;padding:16px;margin-bottom:24px;text-align:center;}
+.status h3{color:#16a34e;margin-bottom:4px;font-size:18px;}
+.status p{color:#15803d;font-size:14px;}
+.btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+.btn{padding:16px 24px;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform 0.2s,box-shadow 0.2s;}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,0.15);}
+.btn-admin{background:#3b82f6;color:white;}
+.btn-teacher{background:#22c55e;color:white;}
+.btn-student{background:#f59e0b;color:white;}
+.btn-parent{background:#8b5cf6;color:white;}
+.credentials{background:#f1f5f9;border-radius:12px;padding:20px;margin-top:24px;}
+.credentials h3{color:#334155;font-size:16px;margin-bottom:12px;}
+.cred-item{background:white;border-radius:8px;padding:12px;margin-bottom:8px;font-size:14px;}
+.cred-item strong{color:#1e293b;}
+.cred-item span{color:#64748b;}
+.footer{text-align:center;margin-top:24px;color:#64748b;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🎓 Attendance Management System</h1>
+  <p class="subtitle">Banasthali Vidyapith</p>
+  
+  <div class="status">
+    <h3>✅ System Ready!</h3>
+    <p>Backend running on port 8080 | Database loaded</p>
+  </div>
+
+  <h3 style="color:#334155;margin-bottom:12px;font-size:18px;">Choose Login Portal:</h3>
+  <div class="btn-grid">
+    <a href="login-admin.html" class="btn btn-admin">🛡️ Admin Login</a>
+    <a href="login-teacher.html" class="btn btn-teacher">👨‍🏫 Teacher Login</a>
+    <a href="login-student.html" class="btn btn-student">🎓 Student Login</a>
+    <a href="login-parent.html" class="btn btn-parent">👨‍👩‍👧 Parent Login</a>
+  </div>
+
+  <div class="credentials">
+    <h3>🔐 Login Credentials:</h3>
+    
+    <div class="cred-item">
+      <strong>Admin:</strong> <span>kritika@banasthali.in / 123456</span>
+    </div>
+    
+    <div class="cred-item">
+      <strong>Admin 2:</strong> <span>Lakshmi@banasthali.in / 123456</span>
+    </div>
+    
+    <div class="cred-item">
+      <strong>Teacher:</strong> <span>teacher@test.com / teacher123</span>
+    </div>
+    
+    <div class="cred-item">
+      <strong>Student:</strong> <span>student@test.com / student123</span>
+    </div>
+    
+    <div class="cred-item">
+      <strong>Parent:</strong> <span>MCA001 or abmca / parent123</span>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>💡 Tip: Use Live Server in VS Code for best experience</p>
+    <p style="margin-top:8px;">Backend: http://localhost:8080/api</p>
+  </div>
+</div>
+
+<script>
+// Check if backend is running
+fetch('http://localhost:8080/api/health')
+  .then(r => console.log('✅ Backend connected'))
+  .catch(e => {
+    const status = document.querySelector('.status');
+    status.style.background = '#fee2e2';
+    status.style.borderColor = '#ef4444';
+    status.querySelector('h3').textContent = '⚠️ Backend Not Responding';
+    status.querySelector('h3').style.color = '#dc2626';
+    status.querySelector('p').textContent = 'Please check if backend is running on port 8080';
+    status.querySelector('p').style.color = '#991b1b';
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quick Login Guide - Admin Credentials</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#1e40af 0%,#3b82f6 100%);min-height:100vh;padding:40px 20px;}
+.container{max-width:900px;margin:0 auto;}
+h1{color:white;text-align:center;font-size:36px;margin-bottom:12px;}
+.subtitle{color:rgba(255,255,255,0.8);text-align:center;font-size:18px;margin-bottom:40px;}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:24px;margin-bottom:30px;}
+.card{background:white;border-radius:16px;padding:28px;box-shadow:0 10px 40px rgba(0,0,0,0.2);}
+.card-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:2px solid #e5e7eb;}
+.card-icon{font-size:32px;}
+.card-title{font-size:22px;font-weight:700;color:#1e293b;}
+.cred-group{margin-bottom:16px;}
+.cred-label{font-size:12px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}
+.cred-value{background:#f1f5f9;padding:12px 16px;border-radius:8px;font-size:16px;font-weight:600;color:#1e293b;font-family:'Courier New',monospace;display:flex;align-items:center;justify-content:space-between;}
+.copy-btn{background:#3b82f6;color:white;border:none;padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer;font-weight:600;}
+.copy-btn:hover{background:#2563eb;}
+.copy-btn:active{transform:scale(0.95);}
+.info-box{background:rgba(255,255,255,0.95);border-radius:12px;padding:24px;margin-bottom:24px;}
+.info-box h3{color:#1e293b;font-size:18px;margin-bottom:12px;}
+.info-box ul{list-style:none;padding:0;}
+.info-box li{padding:8px 0;color:#475569;font-size:15px;}
+.info-box li:before{content:'✅';margin-right:8px;}
+.btn-login{display:inline-block;background:#22c55e;color:white;padding:14px 28px;border-radius:10px;text-decoration:none;font-weight:700;font-size:16px;margin-top:12px;transition:transform 0.2s;}
+.btn-login:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(34,197,94,0.3);}
+.footer{text-align:center;color:rgba(255,255,255,0.9);margin-top:40px;font-size:14px;}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🔐 Admin Login Credentials</h1>
+  <p class="subtitle">Quick Reference Guide - Attendance Management System</p>
+
+  <div class="info-box">
+    <h3>📋 How to Login</h3>
+    <ul>
+      <li>You can use either <strong>Email</strong> or <strong>Username</strong> to login</li>
+      <li>Both admin accounts have the same password: <strong>123456</strong></li>
+      <li>Click any credential below to copy it</li>
+      <li>Open <strong>login-admin.html</strong> to access admin panel</li>
+    </ul>
+  </div>
+
+  <div class="cards">
+    <!-- Admin 1 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">👤</div>
+        <div class="card-title">Admin 1: Kritika</div>
+      </div>
+      
+      <div class="cred-group">
+        <div class="cred-label">Email</div>
+        <div class="cred-value" id="email1">
+          kritika@banasthali.in
+          <button class="copy-btn" onclick="copy('email1')">Copy</button>
+        </div>
+      </div>
+      
+      <div class="cred-group">
+        <div class="cred-label">Username</div>
+        <div class="cred-value" id="user1">
+          kritika
+          <button class="copy-btn" onclick="copy('user1')">Copy</button>
+        </div>
+      </div>
+      
+      <div class="cred-group">
+        <div class="cred-label">Password</div>
+        <div class="cred-value" id="pass1">
+          123456
+          <button class="copy-btn" onclick="copy('pass1')">Copy</button>
+        </div>
+      </div>
+      
+      <a href="login-admin.html" class="btn-login">🚀 Login as Kritika</a>
+    </div>
+
+    <!-- Admin 2 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">👤</div>
+        <div class="card-title">Admin 2: Lakshmi</div>
+      </div>
+      
+      <div class="cred-group">
+        <div class="cred-label">Email</div>
+        <div class="cred-value" id="email2">
+          Lakshmi@banasthali.in
+          <button class="copy-btn" onclick="copy('email2')">Copy</button>
+        </div>
+      </div>
+      
+      <div class="cred-group">
+        <div class="cred-label">Username</div>
+        <div class="cred-value" id="user2">
+          lakshmi
+          <button class="copy-btn" onclick="copy('user2')">Copy</button>
+        </div>
+      </div>
+      
+      <div class="cred-group">
+        <div class="cred-label">Password</div>
+        <div class="cred-value" id="pass2">
+          123456
+          <button class="copy-btn" onclick="copy('pass2')">Copy</button>
+        </div>
+      </div>
+      
+      <a href="login-admin.html" class="btn-login">🚀 Login as Lakshmi</a>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <h3>🎯 Quick Login Examples</h3>
+    <ul>
+      <li><strong>Option 1:</strong> Email: kritika@banasthali.in + Password: 123456</li>
+      <li><strong>Option 2:</strong> Username: kritika + Password: 123456</li>
+      <li><strong>Option 3:</strong> Email: Lakshmi@banasthali.in + Password: 123456</li>
+      <li><strong>Option 4:</strong> Username: lakshmi + Password: 123456</li>
+    </ul>
+  </div>
+
+  <div class="info-box">
+    <h3>⚠️ Important Notes</h3>
+    <ul>
+      <li>Backend must be running on port 8080</li>
+      <li>Email "Lakshmi" has capital L</li>
+      <li>Username "lakshmi" is all lowercase</li>
+      <li>Password is exactly: 123456 (no spaces)</li>
+      <li>Press Enter after typing password to login quickly</li>
+    </ul>
+  </div>
+
+  <div class="footer">
+    <p>💡 Tip: Bookmark this page for quick access to credentials</p>
+    <p style="margin-top:8px;">Backend: http://localhost:8080/api | Frontend: Use Live Server</p>
+  </div>
+</div>
+
+<script>
+function copy(id) {
+  const el = document.getElementById(id);
+  const text = el.textContent.trim().replace('Copy', '').trim();
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = el.querySelector('.copy-btn');
+    const original = btn.textContent;
+    btn.textContent = '✓ Copied!';
+    btn.style.background = '#22c55e';
+    setTimeout(() => {
+      btn.textContent = original;
+      btn.style.background = '#3b82f6';
+    }, 2000);
+  });
+}
+
+// Check backend status
+fetch('http://localhost:8080/api/health')
+  .then(() => {
+    console.log('✅ Backend is running');
+  })
+  .catch(() => {
+    const warning = document.createElement('div');
+    warning.style.cssText = 'position:fixed;top:20px;right:20px;background:#ef4444;color:white;padding:16px 24px;border-radius:12px;font-weight:600;box-shadow:0 8px 20px rgba(0,0,0,0.3);z-index:1000;';
+    warning.textContent = '⚠️ Backend not running on port 8080';
+    document.body.appendChild(warning);
+  });
+</script>
+</body>
+</html>

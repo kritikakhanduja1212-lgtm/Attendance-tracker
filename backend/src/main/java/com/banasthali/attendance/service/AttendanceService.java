@@ -3,8 +3,10 @@ package com.banasthali.attendance.service;
 import com.banasthali.attendance.dto.AttendanceDTO;
 import com.banasthali.attendance.dto.AttendanceStatisticsDTO;
 import com.banasthali.attendance.model.Attendance;
+import com.banasthali.attendance.model.Parent;
 import com.banasthali.attendance.model.Student;
 import com.banasthali.attendance.repository.AttendanceRepository;
+import com.banasthali.attendance.repository.ParentRepository;
 import com.banasthali.attendance.repository.StudentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -25,6 +27,12 @@ public class AttendanceService {
 
     @Autowired
     private StudentRepository studentRepository;
+
+    @Autowired
+    private ParentRepository parentRepository;
+
+    @Autowired
+    private EmailNotificationService emailNotificationService;
 
     @Transactional
     public AttendanceDTO markAttendance(String rollNo, Long subjectId, LocalDate date, 
@@ -117,33 +125,53 @@ public class AttendanceService {
     @Transactional
     private void updateStudentStatistics(String rollNo) {
         Student student = studentRepository.findByRollNo(rollNo).orElse(null);
-        if (student != null) {
-            List<Attendance> records = attendanceRepository.findByRollNo(rollNo);
-            long present = records.stream()
-                .filter(a -> a.getStatus() == Attendance.AttendanceStatus.PRESENT)
-                .count();
+        if (student == null) return;
 
-            student.setTotalClasses(records.size());
-            student.setClassesAttended((int) present);
+        List<Attendance> records = attendanceRepository.findByRollNo(rollNo);
+        long present = records.stream()
+            .filter(a -> a.getStatus() == Attendance.AttendanceStatus.PRESENT)
+            .count();
 
-            BigDecimal percentage = records.size() > 0
-                ? BigDecimal.valueOf((present * 100.0) / records.size()).setScale(2, BigDecimal.ROUND_HALF_UP)
-                : BigDecimal.ZERO;
-            student.setAttendancePercentage(percentage);
+        student.setTotalClasses(records.size());
+        student.setClassesAttended((int) present);
 
-            studentRepository.save(student);
+        BigDecimal percentage = records.size() > 0
+            ? BigDecimal.valueOf((present * 100.0) / records.size()).setScale(2, BigDecimal.ROUND_HALF_UP)
+            : BigDecimal.ZERO;
+        student.setAttendancePercentage(percentage);
+        studentRepository.save(student);
+
+        // Send alert if attendance drops below 75%
+        if (percentage.compareTo(BigDecimal.valueOf(75)) < 0) {
+            double pct = percentage.doubleValue();
+
+            // Alert student
+            if (student.getEmail() != null && !student.getEmail().isBlank()) {
+                emailNotificationService.sendLowAttendanceAlert(
+                    student.getEmail(), student.getName(), pct);
+            }
+
+            // Alert parent
+            parentRepository.findByStudentRollNo(rollNo).ifPresent(parent -> {
+                if (parent.getEmail() != null && !parent.getEmail().isBlank()) {
+                    emailNotificationService.sendLowAttendanceAlertToParent(
+                        parent.getEmail(), parent.getParentName(),
+                        student.getName(), rollNo, pct);
+                }
+            });
         }
     }
 
     private AttendanceDTO convertToDTO(Attendance attendance) {
-        return new AttendanceDTO(
-            attendance.getAttendanceId(),
-            attendance.getRollNo(),
-            attendance.getSubjectId(),
-            attendance.getAttendanceDate(),
-            attendance.getStatus().toString(),
-            attendance.getRemarks(),
-            attendance.getMarkedBy()
-        );
+        AttendanceDTO dto = new AttendanceDTO();
+        dto.setAttendanceId(attendance.getAttendanceId());
+        dto.setRollNo(attendance.getRollNo());
+        dto.setSubjectId(attendance.getSubjectId());
+        dto.setSubjectName(attendance.getRemarks());
+        dto.setAttendanceDate(attendance.getAttendanceDate());
+        dto.setStatus(attendance.getStatus().toString());
+        dto.setRemarks(attendance.getRemarks());
+        dto.setMarkedBy(attendance.getMarkedBy());
+        return dto;
     }
 }

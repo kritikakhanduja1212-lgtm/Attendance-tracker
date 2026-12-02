@@ -22,7 +22,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/parents")
-@CrossOrigin(origins = "http://localhost:8000")
+@CrossOrigin(origins = "*")
 public class ParentController {
 
     @Autowired

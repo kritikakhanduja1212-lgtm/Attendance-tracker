@@ -38,13 +38,31 @@
             backdrop-filter: blur(10px);
         }
         .nav-logo {
-            display: flex; align-items: center; gap: 12px;
+            display: flex; align-items: center; gap: 14px;
             font-size: 20px; font-weight: 800; letter-spacing: -0.5px;
         }
         .nav-logo .logo-icon {
-            width: 40px; height: 40px; background: linear-gradient(135deg, #6366f1, #3b82f6);
-            border-radius: 10px; display: flex; align-items: center; justify-content: center;
-            font-size: 20px;
+            width: 60px; height: 60px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid rgba(255,255,255,0.3);
+            display: flex; align-items: center; justify-content: center;
+            background: white;
+            flex-shrink: 0;
+            box-shadow: 0 0 16px rgba(99,102,241,0.4);
+        }
+        .nav-logo .logo-icon svg {
+            width: 60px; height: 60px;
+        }
+        .nav-logo .logo-text {
+            display: flex; flex-direction: column; line-height: 1.25;
+        }
+        .nav-logo .logo-text .line1 {
+            font-size: 11px; font-weight: 600; color: #94a3b8;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .nav-logo .logo-text .line2 {
+            font-size: 19px; font-weight: 800; color: white; letter-spacing: -0.5px;
         }
         .nav-time { color: #94a3b8; font-size: 14px; }
 
@@ -241,8 +259,59 @@
 <!-- Nav -->
 <nav>
     <div class="nav-logo">
-        <div class="logo-icon">🎓</div>
-        Banasthali Attendance
+        <div class="logo-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="60" height="60">
+              <!-- White background circle -->
+              <circle cx="100" cy="100" r="99" fill="white"/>
+              <!-- Outer dark blue border -->
+              <circle cx="100" cy="100" r="98" fill="none" stroke="#1a237e" stroke-width="4"/>
+              <!-- Inner ring -->
+              <circle cx="100" cy="100" r="88" fill="none" stroke="#1a237e" stroke-width="1.5"/>
+              <!-- Blue inner circle -->
+              <circle cx="100" cy="100" r="72" fill="#bbdefb" stroke="#1a237e" stroke-width="2"/>
+              <!-- Top text path -->
+              <defs>
+                <path id="t1" d="M 14,100 A 86,86 0 0,1 186,100"/>
+                <path id="t2" d="M 20,112 A 82,82 0 0,0 180,112"/>
+              </defs>
+              <!-- Top Hindi text -->
+              <text font-family="'Noto Sans Devanagari',Arial,sans-serif" font-size="13.5" font-weight="bold" fill="#1a237e">
+                <textPath href="#t1" startOffset="5%">वनस्थली विद्यापीठ</textPath>
+              </text>
+              <!-- 19 and 35 -->
+              <text x="10" y="108" font-family="Georgia,serif" font-size="12" font-weight="bold" fill="#1a237e">19</text>
+              <text x="170" y="108" font-family="Georgia,serif" font-size="12" font-weight="bold" fill="#1a237e">35</text>
+              <!-- Bottom Hindi text -->
+              <text font-family="'Noto Sans Devanagari',Arial,sans-serif" font-size="11" font-weight="bold" fill="#1a237e">
+                <textPath href="#t2" startOffset="8%">सा विद्या या विमुक्तये</textPath>
+              </text>
+              <!-- Halo -->
+              <circle cx="100" cy="78" r="18" fill="white"/>
+              <!-- Head -->
+              <ellipse cx="100" cy="78" rx="12" ry="14" fill="#e8eaf6" stroke="#1a237e" stroke-width="1.2"/>
+              <!-- Hair -->
+              <path d="M 89,72 Q 87,88 85,115 Q 93,110 100,111 Q 107,110 115,115 Q 113,88 111,72" fill="#1a237e"/>
+              <!-- Eyes -->
+              <ellipse cx="96" cy="77" rx="2" ry="2.2" fill="#1a237e"/>
+              <ellipse cx="104" cy="77" rx="2" ry="2.2" fill="#1a237e"/>
+              <!-- Smile -->
+              <path d="M 96,84 Q 100,87 104,84" stroke="#1a237e" stroke-width="1" fill="none"/>
+              <!-- Body -->
+              <path d="M 82,112 Q 80,130 78,158 Q 88,153 100,154 Q 112,153 122,158 Q 120,130 118,112 Q 110,107 100,108 Q 90,107 82,112 Z" fill="#1a237e" opacity="0.88"/>
+              <!-- Chest lighter -->
+              <path d="M 87,110 Q 100,105 113,110 Q 110,120 100,122 Q 90,120 87,110 Z" fill="#c5cae9" stroke="#1a237e" stroke-width="0.8"/>
+              <!-- Hands/prayer -->
+              <ellipse cx="100" cy="126" rx="9" ry="5" fill="#e8eaf6" stroke="#1a237e" stroke-width="1"/>
+              <!-- Lamp flame -->
+              <path d="M 98,122 Q 100,116 102,122 Q 100,119 98,122 Z" fill="#ff6f00"/>
+              <!-- Fire at base -->
+              <path d="M 80,156 Q 84,146 88,153 Q 91,143 95,151 Q 98,141 100,149 Q 102,141 105,151 Q 109,143 112,153 Q 116,146 120,156 Z" fill="#1a237e" opacity="0.7"/>
+            </svg>
+        </div>
+        <div class="logo-text">
+            <span class="line1">Banasthali Vidyapith</span>
+            <span class="line2">Attendance</span>
+        </div>
     </div>
     <div class="nav-time" id="navTime"></div>
 </nav>
@@ -272,8 +341,8 @@
         <div class="lbl">Live Data</div>
     </div>
     <div class="stat-item">
-        <div class="num">QR</div>
-        <div class="lbl">Attendance Scan</div>
+        <div class="num">Live</div>
+        <div class="lbl">Real-time Data</div>
     </div>
 </div>
 
@@ -306,10 +375,9 @@
                 <div class="card-arrow">↗</div>
             </div>
             <div class="card-title">Teacher Portal</div>
-            <div class="card-desc">Mark attendance, generate QR codes, manage students and review leave requests.</div>
+            <div class="card-desc">Mark attendance, manage students and review leave requests.</div>
             <div class="card-features">
                 <span class="feature-tag">Mark Attendance</span>
-                <span class="feature-tag">QR Generator</span>
                 <span class="feature-tag">Leave Review</span>
                 <span class="feature-tag">Export CSV</span>
             </div>
@@ -323,9 +391,8 @@
                 <div class="card-arrow">↗</div>
             </div>
             <div class="card-title">Student Portal</div>
-            <div class="card-desc">View your attendance, scan QR codes, check timetable, leaderboard and submit leave requests.</div>
+            <div class="card-desc">View your attendance, check timetable, leaderboard and submit leave requests.</div>
             <div class="card-features">
-                <span class="feature-tag">QR Scanner</span>
                 <span class="feature-tag">Attendance %</span>
                 <span class="feature-tag">Leaderboard</span>
                 <span class="feature-tag">Leave Request</span>

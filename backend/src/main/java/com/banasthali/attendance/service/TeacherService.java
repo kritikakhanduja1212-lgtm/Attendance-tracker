@@ -49,8 +49,6 @@ public class TeacherService {
         teacher.setName(dto.getName());
         teacher.setEmail(dto.getEmail());
         teacher.setDepartment(dto.getDepartment());
-        teacher.setPhone(dto.getPhone());
-        teacher.setQualification(dto.getQualification());
         teacher.setExperienceYears(dto.getExperienceYears());
 
         Teacher saved = teacherRepository.save(teacher);
@@ -64,9 +62,7 @@ public class TeacherService {
 
         if (dto.getName() != null) teacher.setName(dto.getName());
         if (dto.getEmail() != null) teacher.setEmail(dto.getEmail());
-        if (dto.getPhone() != null) teacher.setPhone(dto.getPhone());
         if (dto.getDepartment() != null) teacher.setDepartment(dto.getDepartment());
-        if (dto.getQualification() != null) teacher.setQualification(dto.getQualification());
         if (dto.getExperienceYears() != null) teacher.setExperienceYears(dto.getExperienceYears());
 
         Teacher updated = teacherRepository.save(teacher);
@@ -80,15 +76,14 @@ public class TeacherService {
     }
 
     private TeacherDTO convertToDTO(Teacher teacher) {
-        return new TeacherDTO(
-            teacher.getTeacherId(),
-            teacher.getUser().getUserId(),
-            teacher.getName(),
-            teacher.getEmail(),
-            teacher.getDepartment(),
-            teacher.getPhone(),
-            teacher.getQualification(),
-            teacher.getExperienceYears()
-        );
+        TeacherDTO dto = new TeacherDTO();
+        dto.setTeacherId(teacher.getTeacherId());
+        dto.setUserId(teacher.getUser().getUserId());
+        dto.setName(teacher.getName());
+        dto.setEmail(teacher.getEmail());
+        dto.setDepartment(teacher.getDepartment());
+        dto.setExperienceYears(teacher.getExperienceYears());
+        dto.setIsActive(teacher.getUser().getIsActive());
+        return dto;
     }
 }

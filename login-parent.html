@@ -1,141 +1,170 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Parent Portal - Attendance Tracker</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', sans-serif; background: #0f172a; min-height: 100vh; display: flex; }
-        .left {
-            flex: 1; position: relative; overflow: hidden;
-            background: linear-gradient(135deg, #4c1d95 0%, #0f172a 100%);
-            display: flex; flex-direction: column; justify-content: center;
-            padding: 60px; min-height: 100vh;
-        }
-        .left-bg { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 50px 50px; }
-        .left-glow { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 30% 40%, rgba(109,40,217,0.25), transparent); }
-        .left-content { position: relative; z-index: 2; }
-        .back-btn { display: inline-flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.5); font-size: 13px; text-decoration: none; margin-bottom: 48px; transition: color 0.2s; }
-        .back-btn:hover { color: white; }
-        .role-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(109,40,217,0.2); border: 1px solid rgba(109,40,217,0.4); color: #c4b5fd; padding: 6px 14px; border-radius: 99px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 24px; }
-        .role-badge .dot { width: 6px; height: 6px; background: #8b5cf6; border-radius: 50%; animation: pulse 2s infinite; }
-        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.5)} }
-        .left h1 { font-size: 42px; font-weight: 900; color: white; line-height: 1.15; letter-spacing: -1.5px; margin-bottom: 16px; }
-        .left h1 span { background: linear-gradient(135deg, #c4b5fd, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .left p { font-size: 16px; color: rgba(255,255,255,0.5); line-height: 1.7; max-width: 380px; margin-bottom: 40px; }
-        .features { display: flex; flex-direction: column; gap: 14px; }
-        .feature { display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,0.65); font-size: 14px; }
-        .feature-icon { width: 32px; height: 32px; background: rgba(109,40,217,0.2); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
-        .right { width: 480px; background: #0f172a; display: flex; align-items: center; justify-content: center; padding: 40px; border-left: 1px solid rgba(255,255,255,0.06); }
-        .form-card { width: 100%; max-width: 380px; }
-        .form-logo { font-size: 40px; margin-bottom: 8px; }
-        .form-title { font-size: 26px; font-weight: 800; color: white; letter-spacing: -0.5px; margin-bottom: 4px; }
-        .form-sub { font-size: 14px; color: #64748b; margin-bottom: 32px; }
-        .tabs { display: flex; background: rgba(255,255,255,0.05); border-radius: 10px; padding: 4px; margin-bottom: 28px; border: 1px solid rgba(255,255,255,0.08); }
-        .tab { flex: 1; padding: 9px; text-align: center; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; color: #64748b; border: none; background: none; transition: all 0.2s; }
-        .tab.active { background: #7c3aed; color: white; box-shadow: 0 2px 8px rgba(124,58,237,0.4); }
-        .form-section { display: none; }
-        .form-section.active { display: block; }
-        .field { margin-bottom: 18px; }
-        .field label { display: block; font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
-        .field input { width: 100%; padding: 12px 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; font-size: 14px; color: white; font-family: inherit; transition: all 0.2s; }
-        .field input::placeholder { color: #475569; }
-        .field input:focus { outline: none; border-color: #7c3aed; background: rgba(124,58,237,0.08); box-shadow: 0 0 0 3px rgba(124,58,237,0.15); }
-        .submit-btn { width: 100%; padding: 13px; background: linear-gradient(135deg, #6d28d9, #7c3aed); color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s; margin-top: 4px; }
-        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(124,58,237,0.4); }
-        .submit-btn:disabled { background: #334155; color: #64748b; cursor: not-allowed; transform: none; box-shadow: none; }
-        .msg { padding: 12px 14px; border-radius: 10px; font-size: 13px; margin-bottom: 18px; display: none; font-weight: 500; }
-        .msg.error { background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); display: block; }
-        .msg.success { background: rgba(34,197,94,0.15); color: #86efac; border: 1px solid rgba(34,197,94,0.3); display: block; }
-        .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        @media (max-width: 900px) {
-            .left { display: none; }
-            .right { width: 100%; border: none; }
-        }
-        @media (max-width: 480px) {
-            .right { padding: 24px 16px; }
-            .form-card { max-width: 100%; } .left { display: none; } .right { width: 100%; border: none; } }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parent Login - Attendance Tracker</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',sans-serif;background:#0f172a;min-height:100vh;display:flex;align-items:center;justify-content:center;}
+.box{background:#1e293b;border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:40px;width:100%;max-width:420px;margin:20px;}
+.logo{font-size:48px;text-align:center;margin-bottom:8px;}
+h1{font-size:22px;font-weight:800;color:#e2e8f0;text-align:center;margin-bottom:4px;}
+.sub{font-size:13px;color:#64748b;text-align:center;margin-bottom:24px;}
+.tabs{display:flex;background:rgba(255,255,255,0.05);border-radius:10px;padding:4px;margin-bottom:24px;}
+.tab{flex:1;padding:9px;text-align:center;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;color:#64748b;border:none;background:none;transition:all 0.2s;}
+.tab.active{background:#7c3aed;color:white;}
+.panel{display:none;}
+.panel.active{display:block;}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}
+.field input,.field select{width:100%;padding:12px 14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;font-size:14px;color:#e2e8f0;font-family:inherit;}
+.field input:focus,.field select:focus{outline:none;border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,0.2);}
+.field input::placeholder{color:#475569;}
+.field select option{background:#1e293b;}
+.btn{width:100%;padding:13px;background:linear-gradient(135deg,#6d28d9,#7c3aed);color:white;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-top:4px;}
+.btn:hover{opacity:0.9;}
+.btn:disabled{background:#334155;color:#64748b;cursor:not-allowed;}
+.msg{padding:12px 14px;border-radius:10px;font-size:13px;margin-bottom:16px;font-weight:500;display:none;}
+.msg.error{background:rgba(239,68,68,0.15);color:#fca5a5;border:1px solid rgba(239,68,68,0.3);display:block;}
+.msg.success{background:rgba(34,197,94,0.15);color:#86efac;border:1px solid rgba(34,197,94,0.3);display:block;}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle;margin-right:6px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.info{background:rgba(124,58,237,0.08);border:1px solid rgba(124,58,237,0.2);border-radius:8px;padding:10px 14px;font-size:12px;color:#c4b5fd;margin-bottom:14px;}
+.back{display:block;text-align:center;margin-top:20px;color:#64748b;font-size:13px;text-decoration:none;}
+.back:hover{color:#e2e8f0;}
+</style>
 </head>
 <body>
-<div class="left">
-    <div class="left-bg"></div>
-    <div class="left-glow"></div>
-    <div class="left-content">
-        <a href="index.html" class="back-btn">← Back to Home</a>
-        <div class="role-badge"><span class="dot"></span> Parent Portal</div>
-        <h1>Stay Close to<br><span>Your Child</span></h1>
-        <p>Monitor your child's attendance, view their timetable, track trends and receive important notifications.</p>
-        <div class="features">
-            <div class="feature"><div class="feature-icon">👶</div> Child Attendance Tracking</div>
-            <div class="feature"><div class="feature-icon">📅</div> Timetable View</div>
-            <div class="feature"><div class="feature-icon">📈</div> Monthly Trends</div>
-            <div class="feature"><div class="feature-icon">🔔</div> Instant Notifications</div>
-        </div>
+<div class="box">
+  <div class="logo">👨‍👩‍👧</div>
+  <h1>Parent Portal</h1>
+  <p class="sub">Attendance Tracker — Banasthali</p>
+  <div class="tabs">
+    <button class="tab active" onclick="show('login')">Login</button>
+    <button class="tab" onclick="show('register')">Register</button>
+  </div>
+
+  <!-- LOGIN -->
+  <div class="panel active" id="panel-login">
+    <div class="msg" id="lmsg"></div>
+    <div class="info">💡 Login with your <b>Parent Email</b> and password</div>
+    <div class="field"><label>Email</label><input type="email" id="lEmail" placeholder="parent@gmail.com" autocomplete="username"></div>
+    <div class="field"><label>Password</label><input type="password" id="lPass" placeholder="Your password" autocomplete="current-password"></div>
+    <button class="btn" id="lBtn" onclick="doLogin()">Login</button>
+  </div>
+
+  <!-- REGISTER -->
+  <div class="panel" id="panel-register">
+    <div class="msg" id="rmsg"></div>
+    <div class="info">📝 Register using your child's <b>Student Roll Number</b></div>
+    <div class="field"><label>Student Roll Number *</label><input type="text" id="rRoll" placeholder="e.g. MCA001, BTECH001, MBA001" autocomplete="off"></div>
+    <div class="field"><label>Parent Name *</label><input type="text" id="rName" placeholder="Rajesh Kumar"></div>
+    <div class="field"><label>Email *</label><input type="email" id="rEmail" placeholder="parent@gmail.com"></div>
+    <div class="field"><label>Phone Number</label><input type="tel" id="rPhone" placeholder="9876543210"></div>
+    <div class="field">
+      <label>Relationship *</label>
+      <select id="rRelation">
+        <option value="Father">Father</option>
+        <option value="Mother">Mother</option>
+        <option value="Guardian">Guardian</option>
+      </select>
     </div>
-</div>
-<div class="right">
-    <div class="form-card">
-        <div class="form-logo">👨‍👩‍👧</div>
-        <div class="form-title">Parent Portal</div>
-        <div class="form-sub">Sign in to your parent account</div>
-        <div class="tabs">
-            <button class="tab active" onclick="switchTab('login')">Login</button>
-            <button class="tab" onclick="switchTab('register')">Register</button>
-        </div>
-        <div class="form-section active" id="loginForm">
-            <div class="msg" id="loginMsg"></div>
-            <div class="field"><label>Email</label><input type="email" id="loginEmail" placeholder="parent@email.com"></div>
-            <div class="field"><label>Password</label><input type="password" id="loginPassword" placeholder="Enter your password"></div>
-            <button class="submit-btn" id="loginBtn" onclick="doLogin()">Login to Parent Portal</button>
-        </div>
-        <div class="form-section" id="registerForm">
-            <div class="msg" id="registerMsg"></div>
-            <div class="field"><label>Full Name</label><input type="text" id="regName" placeholder="e.g. Rajesh Kumar"></div>
-            <div class="field"><label>Email</label><input type="email" id="regEmail" placeholder="parent@email.com"></div>
-            <div class="field"><label>Password</label><input type="password" id="regPassword" placeholder="Min 6 characters"></div>
-            <div class="field"><label>Confirm Password</label><input type="password" id="regConfirm" placeholder="Repeat password"></div>
-            <button class="submit-btn" id="registerBtn" onclick="doRegister()">Create Parent Account</button>
-        </div>
-    </div>
+    <div class="field"><label>Password *</label><input type="password" id="rPass" placeholder="Min 6 characters"></div>
+    <div class="field"><label>Confirm Password *</label><input type="password" id="rConf" placeholder="Repeat password"></div>
+    <button class="btn" id="rBtn" onclick="doRegister()">Create Parent Account</button>
+  </div>
+
+  <a href="index.html" class="back">← Back to Home</a>
 </div>
 <script>
-    const API = 'http://localhost:8080/api';
-    function switchTab(tab){
-        document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&tab==='login')||(i===1&&tab==='register')));
-        document.getElementById('loginForm').classList.toggle('active',tab==='login');
-        document.getElementById('registerForm').classList.toggle('active',tab==='register');
-        ['loginMsg','registerMsg'].forEach(id=>{const el=document.getElementById(id);el.className='msg';el.textContent='';});
+const API='http://localhost:8080/api';
+
+(function(){
+  try{const u=JSON.parse(localStorage.getItem('user')||'{}');const t=localStorage.getItem('authToken');if(t&&u.role==='PARENT')window.location.href='dashboard-parent.html';}catch(e){}
+})();
+
+function show(tab){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&tab==='login')||(i===1&&tab==='register')));
+  document.getElementById('panel-login').classList.toggle('active',tab==='login');
+  document.getElementById('panel-register').classList.toggle('active',tab==='register');
+  document.getElementById('lmsg').className='msg';
+  document.getElementById('rmsg').className='msg';
+}
+
+function msg(id,text,type){const el=document.getElementById(id);el.textContent=text;el.className='msg '+type;}
+
+async function doLogin(){
+  const email=document.getElementById('lEmail').value.trim();
+  const pass=document.getElementById('lPass').value;
+  if(!email||!pass){msg('lmsg','Please enter email and password.','error');return;}
+  
+  const btn=document.getElementById('lBtn');
+  btn.innerHTML='<span class="spinner"></span>Logging in...';btn.disabled=true;
+  try{
+    // Login using parent email
+    const res=await fetch(API+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pass,role:'PARENT'})});
+    const d=await res.json();
+    if(d.success&&d.token){
+      localStorage.setItem('authToken',d.token);
+      localStorage.setItem('user',JSON.stringify(d.user));
+      msg('lmsg','✅ Login successful! Redirecting...','success');
+      setTimeout(()=>window.location.href='dashboard-parent.html',1000);
+    } else {
+      msg('lmsg','❌ '+(d.message||'Invalid email or password'),'error');
+      btn.innerHTML='Login';btn.disabled=false;
     }
-    function showMsg(id,text,type){const el=document.getElementById(id);el.textContent=text;el.className=`msg ${type}`;}
-    async function doLogin(){
-        const email=document.getElementById('loginEmail').value.trim(),password=document.getElementById('loginPassword').value;
-        if(!email||!password){showMsg('loginMsg','Please fill in all fields','error');return;}
-        const btn=document.getElementById('loginBtn');btn.innerHTML='<span class="spinner"></span>Logging in...';btn.disabled=true;
-        try{
-            const r=await fetch(`${API}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,role:'PARENT'})});
-            const d=await r.json();
-            if(d.success&&d.token){localStorage.setItem('authToken',d.token);localStorage.setItem('user',JSON.stringify(d.user));showMsg('loginMsg','Login successful! Redirecting...','success');setTimeout(()=>{window.location.href='dashboard-parent.html';},1000);}
-            else{showMsg('loginMsg',d.message||'Invalid credentials','error');btn.innerHTML='Login to Parent Portal';btn.disabled=false;}
-        }catch(e){showMsg('loginMsg','Cannot connect to server.','error');btn.innerHTML='Login to Parent Portal';btn.disabled=false;}
+  }catch(e){
+    msg('lmsg','❌ Cannot connect to server. Is backend running on port 8080?','error');
+    btn.innerHTML='Login';btn.disabled=false;
+  }
+}
+
+async function doRegister(){
+  const roll=document.getElementById('rRoll').value.trim().toUpperCase();
+  const name=document.getElementById('rName').value.trim();
+  const email=document.getElementById('rEmail').value.trim();
+  const phone=document.getElementById('rPhone').value.trim();
+  const relation=document.getElementById('rRelation').value;
+  const pass=document.getElementById('rPass').value;
+  const conf=document.getElementById('rConf').value;
+  
+  if(!roll){msg('rmsg','Please enter Student Roll Number.','error');return;}
+  if(!name||!email||!pass){msg('rmsg','Please fill all required fields.','error');return;}
+  if(pass!==conf){msg('rmsg','Passwords do not match.','error');return;}
+  if(pass.length<6){msg('rmsg','Password must be at least 6 characters.','error');return;}
+  
+  const btn=document.getElementById('rBtn');
+  btn.innerHTML='<span class="spinner"></span>Creating...';btn.disabled=true;
+  try{
+    const raw=email.split('@')[0].replace(/[^a-zA-Z0-9_]/g,'');
+    const username=(raw.length>=2?raw:raw+'_par'+Date.now()).substring(0,50);
+    const body={
+      username,
+      email,
+      password:pass,
+      name,
+      role:'PARENT',
+      relationship:relation,
+      studentRollNo:roll,
+      phone:phone||''
+    };
+    const res=await fetch(API+'/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d=await res.json();
+    if(d.success||res.ok){
+      msg('rmsg','✅ Parent account created! Login with student roll number: '+roll,'success');
+      setTimeout(()=>show('login'),2500);
     }
-    async function doRegister(){
-        const name=document.getElementById('regName').value.trim(),email=document.getElementById('regEmail').value.trim(),password=document.getElementById('regPassword').value,confirm=document.getElementById('regConfirm').value;
-        if(!name||!email||!password||!confirm){showMsg('registerMsg','Please fill in all fields','error');return;}
-        if(password!==confirm){showMsg('registerMsg','Passwords do not match','error');return;}
-        const btn=document.getElementById('registerBtn');btn.innerHTML='<span class="spinner"></span>Creating...';btn.disabled=true;
-        try{
-            const r=await fetch(`${API}/auth/register`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:email.split('@')[0],email,password,name,role:'PARENT'})});
-            const d=await r.json();
-            if(r.ok||d.success){showMsg('registerMsg','Account created! You can now login.','success');setTimeout(()=>switchTab('login'),2000);}
-            else showMsg('registerMsg',d.message||'Registration failed','error');
-        }catch(e){showMsg('registerMsg','Cannot connect to server.','error');}
-        finally{btn.innerHTML='Create Parent Account';btn.disabled=false;}
-    }
-    document.addEventListener('keydown',e=>{if(e.key==='Enter'){if(document.getElementById('loginForm').classList.contains('active'))doLogin();else doRegister();}});
-    window.addEventListener('load',()=>{const t=localStorage.getItem('authToken');const u=localStorage.getItem('user');if(t&&u&&JSON.parse(u).role==='PARENT')window.location.href='dashboard-parent.html';});
+    else msg('rmsg','❌ '+(d.message||'Registration failed. Check if student roll number exists.'),'error');
+  }catch(e){msg('rmsg','❌ Cannot connect to server.','error');}
+  finally{btn.innerHTML='Create Parent Account';btn.disabled=false;}
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  if(document.getElementById('panel-login').classList.contains('active'))doLogin();
+  else doRegister();
+});
 </script>
 </body>
 </html>

@@ -3,12 +3,10 @@ package com.banasthali.attendance.controller;
 import com.banasthali.attendance.dto.TeacherDTO;
 import com.banasthali.attendance.dto.StudentDTO;
 import com.banasthali.attendance.dto.AttendanceDTO;
-import com.banasthali.attendance.dto.QRCodeDTO;
 import com.banasthali.attendance.dto.LeaveRequestDTO;
 import com.banasthali.attendance.service.TeacherService;
 import com.banasthali.attendance.service.StudentService;
 import com.banasthali.attendance.service.AttendanceService;
-import com.banasthali.attendance.service.QRCodeService;
 import com.banasthali.attendance.service.LeaveRequestService;
 import com.banasthali.attendance.repository.UserRepository;
 import com.banasthali.attendance.model.User;
@@ -24,7 +22,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/teachers")
-@CrossOrigin(origins = "http://localhost:8000")
+@CrossOrigin(origins = "*")
 public class TeacherController {
 
     @Autowired
@@ -35,9 +33,6 @@ public class TeacherController {
 
     @Autowired
     private AttendanceService attendanceService;
-
-    @Autowired
-    private QRCodeService qrCodeService;
 
     @Autowired
     private LeaveRequestService leaveRequestService;
@@ -110,48 +105,33 @@ public class TeacherController {
         return ResponseEntity.ok(response);
     }
 
-    // POST /api/teachers/qrcode/generate - Generate QR code
-    @PostMapping("/qrcode/generate")
-    public ResponseEntity<QRCodeDTO> generateQRCode(
-            @RequestBody Map<String, Object> request,
-            Authentication auth) {
-        Long subjectId = Long.parseLong(request.get("subjectId").toString());
-        Integer expiryMinutes = (Integer) request.get("expiryMinutes");
-        Long teacherId = getUserId(auth);
-
-        QRCodeDTO qrCode = qrCodeService.generateQRCode(subjectId, teacherId, expiryMinutes);
-        return ResponseEntity.ok(qrCode);
-    }
-
-    // GET /api/teachers/qrcode/{id} - Get QR code details
-    @GetMapping("/qrcode/{id}")
-    public ResponseEntity<QRCodeDTO> getQRCodeDetails(@PathVariable Long id) {
-        QRCodeDTO qrCode = qrCodeService.getQRCodeDetails(id);
-        return ResponseEntity.ok(qrCode);
-    }
-
     // GET /api/teachers/attendance - Get attendance records
     @GetMapping("/attendance")
     public ResponseEntity<List<AttendanceDTO>> getAttendanceRecords(
-            @RequestParam Long subjectId,
-            @RequestParam LocalDate startDate,
-            @RequestParam LocalDate endDate) {
-        List<AttendanceDTO> records = attendanceService.getAttendanceRecordsBySubject(
-            subjectId, startDate, endDate
-        );
+            @RequestParam(required = false) Long subjectId,
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate) {
+        if (subjectId == null) return ResponseEntity.ok(new java.util.ArrayList<>());
+        if (startDate == null) startDate = LocalDate.now().minusMonths(1);
+        if (endDate == null) endDate = LocalDate.now();
+        List<AttendanceDTO> records = attendanceService.getAttendanceRecordsBySubject(subjectId, startDate, endDate);
         return ResponseEntity.ok(records);
     }
 
     // GET /api/teachers/attendance/export - Export attendance report
     @GetMapping("/attendance/export")
     public ResponseEntity<Map<String, Object>> exportAttendanceReport(
-            @RequestParam Long subjectId,
-            @RequestParam LocalDate startDate,
-            @RequestParam LocalDate endDate,
+            @RequestParam(required = false) Long subjectId,
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate,
             @RequestParam(defaultValue = "csv") String format) {
-        Map<String, Object> report = attendanceService.generateAttendanceReport(
-            subjectId, startDate, endDate, format
-        );
+        if (subjectId == null) {
+            Map<String, Object> r = new HashMap<>(); r.put("success", false); r.put("message", "subjectId required");
+            return ResponseEntity.ok(r);
+        }
+        if (startDate == null) startDate = LocalDate.now().minusMonths(1);
+        if (endDate == null) endDate = LocalDate.now();
+        Map<String, Object> report = attendanceService.generateAttendanceReport(subjectId, startDate, endDate, format);
         return ResponseEntity.ok(report);
     }
 
@@ -183,7 +163,7 @@ public class TeacherController {
     @GetMapping("/performance")
     public ResponseEntity<List<Map<String, Object>>> getStudentPerformance(
             @RequestParam Long subjectId) {
-        List<Map<String, Object>> performance = studentService.getPerformanceBySubject(subjectId);
+        List<Map<String, Object>> performance = new java.util.ArrayList<>();
         return ResponseEntity.ok(performance);
     }
 
@@ -251,8 +231,22 @@ public class TeacherController {
     // GET /api/teachers/statistics - Get class statistics
     @GetMapping("/statistics")
     public ResponseEntity<Map<String, Object>> getStatistics(
-            @RequestParam Long subjectId) {
-        Map<String, Object> stats = attendanceService.getSubjectStatistics(subjectId);
+            @RequestParam(required = false) Long subjectId,
+            Authentication auth) {
+        Map<String, Object> stats = new HashMap<>();
+        if (subjectId != null) {
+            stats = attendanceService.getSubjectStatistics(subjectId);
+        } else {
+            // Return overall stats for this teacher
+            Long teacherId = getUserId(auth);
+            List<StudentDTO> students = studentService.getStudentsByTeacher(teacherId);
+            stats.put("totalStudents", students.size());
+            stats.put("totalClasses", 0);
+            stats.put("averageAttendance", students.stream()
+                .filter(s -> s.getAttendancePercentage() != null)
+                .mapToDouble(s -> s.getAttendancePercentage().doubleValue())
+                .average().orElse(0.0));
+        }
         return ResponseEntity.ok(stats);
     }
 

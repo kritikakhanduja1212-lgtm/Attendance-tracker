@@ -7,7 +7,6 @@ import com.banasthali.attendance.dto.LeaveRequestDTO;
 import com.banasthali.attendance.dto.NotificationDTO;
 import com.banasthali.attendance.service.StudentService;
 import com.banasthali.attendance.service.AttendanceService;
-import com.banasthali.attendance.service.QRCodeService;
 import com.banasthali.attendance.service.LeaveRequestService;
 import com.banasthali.attendance.service.NotificationService;
 import com.banasthali.attendance.repository.UserRepository;
@@ -24,7 +23,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/students")
-@CrossOrigin(origins = "http://localhost:8000")
+@CrossOrigin(origins = "*")
 public class StudentController {
 
     @Autowired
@@ -32,9 +31,6 @@ public class StudentController {
 
     @Autowired
     private AttendanceService attendanceService;
-
-    @Autowired
-    private QRCodeService qrCodeService;
 
     @Autowired
     private LeaveRequestService leaveRequestService;
@@ -61,51 +57,32 @@ public class StudentController {
 
     @GetMapping("/attendance")
     public ResponseEntity<List<AttendanceDTO>> getAttendanceRecords(
-            @RequestParam String rollNo,
-            @RequestParam LocalDate startDate,
-            @RequestParam LocalDate endDate) {
+            @RequestParam(required = false) String rollNo,
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate,
+            Authentication auth) {
+        if (rollNo == null || rollNo.isBlank()) {
+            Long userId = getUserId(auth);
+            StudentDTO student = studentService.getStudentProfile(userId);
+            rollNo = student.getRollNo();
+        }
+        if (startDate == null) startDate = LocalDate.now().minusMonths(1);
+        if (endDate == null) endDate = LocalDate.now();
         List<AttendanceDTO> records = attendanceService.getAttendanceRecords(rollNo, startDate, endDate);
         return ResponseEntity.ok(records);
     }
 
     @GetMapping("/attendance/statistics")
     public ResponseEntity<AttendanceStatisticsDTO> getAttendanceStatistics(
-            @RequestParam String rollNo) {
+            @RequestParam(required = false) String rollNo,
+            Authentication auth) {
+        if (rollNo == null || rollNo.isBlank()) {
+            Long userId = getUserId(auth);
+            StudentDTO student = studentService.getStudentProfile(userId);
+            rollNo = student.getRollNo();
+        }
         AttendanceStatisticsDTO stats = attendanceService.getStatistics(rollNo);
         return ResponseEntity.ok(stats);
-    }
-
-    @PostMapping("/attendance/qr-scan")
-    public ResponseEntity<Map<String, Object>> scanQRCode(
-            @RequestBody Map<String, String> request,
-            Authentication auth) {
-        String qrCode = request.get("qrCode");
-        String rollNo = request.get("rollNo");
-
-        if (!qrCodeService.validateQRCode(qrCode)) {
-            Map<String, Object> response = new HashMap<>();
-            response.put("success", false);
-            response.put("message", "Invalid or expired QR code");
-            return ResponseEntity.badRequest().body(response);
-        }
-
-        qrCodeService.incrementScanCount(qrCode);
-
-        // Mark attendance
-        AttendanceDTO attendance = attendanceService.markAttendance(
-            rollNo,
-            1L, // Default subject ID
-            LocalDate.now(),
-            "PRESENT",
-            "Marked via QR scan",
-            getUserId(auth)
-        );
-
-        Map<String, Object> response = new HashMap<>();
-        response.put("success", true);
-        response.put("message", "Attendance marked successfully");
-        response.put("attendance", attendance);
-        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/leave-request")
@@ -122,7 +99,13 @@ public class StudentController {
 
     @GetMapping("/leave-requests")
     public ResponseEntity<List<LeaveRequestDTO>> getLeaveRequests(
-            @RequestParam String rollNo) {
+            @RequestParam(required = false) String rollNo,
+            Authentication auth) {
+        if (rollNo == null || rollNo.isBlank()) {
+            Long userId = getUserId(auth);
+            StudentDTO student = studentService.getStudentProfile(userId);
+            rollNo = student.getRollNo();
+        }
         List<LeaveRequestDTO> requests = leaveRequestService.getLeaveRequests(rollNo);
         return ResponseEntity.ok(requests);
     }

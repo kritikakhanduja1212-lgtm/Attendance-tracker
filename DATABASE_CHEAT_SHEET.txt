@@ -1,0 +1,123 @@
+═══════════════════════════════════════════════════════════════
+    DATABASE VIEWING - QUICK CHEAT SHEET FOR PRESENTATION
+═══════════════════════════════════════════════════════════════
+
+📊 OPEN DATABASE CONSOLE:
+   URL: http://localhost:8080/api/h2-console
+
+🔑 LOGIN DETAILS:
+   JDBC URL: jdbc:h2:mem:attendance_db
+   Username: SA
+   Password: (leave blank)
+   Click: Connect
+
+═══════════════════════════════════════════════════════════════
+
+📋 QUICK SQL QUERIES TO SHOW:
+
+1️⃣ SHOW ALL USERS (Admin, Teacher, Student, Parent):
+   SELECT * FROM USERS;
+
+2️⃣ SHOW ADMIN ACCOUNTS:
+   SELECT USERNAME, EMAIL, ROLE FROM USERS WHERE ROLE = 'ADMIN';
+
+3️⃣ SHOW ALL STUDENTS:
+   SELECT * FROM STUDENTS;
+
+4️⃣ SHOW ALL TEACHERS:
+   SELECT * FROM TEACHERS;
+
+5️⃣ SHOW ALL PARENTS:
+   SELECT * FROM PARENTS;
+
+6️⃣ SHOW ATTENDANCE RECORDS:
+   SELECT * FROM ATTENDANCE_RECORDS ORDER BY ATTENDANCE_DATE DESC;
+
+7️⃣ SHOW LEAVE REQUESTS:
+   SELECT * FROM LEAVE_REQUESTS;
+
+8️⃣ SHOW STUDENTS WITH LOW ATTENDANCE (<75%):
+   SELECT s.NAME, s.ROLL_NO,
+          COUNT(a.ID) as TOTAL_CLASSES,
+          SUM(CASE WHEN a.STATUS = 'PRESENT' THEN 1 ELSE 0 END) as PRESENT,
+          (SUM(CASE WHEN a.STATUS = 'PRESENT' THEN 1 ELSE 0 END) * 100.0 / COUNT(a.ID)) as ATTENDANCE_PCT
+   FROM STUDENTS s
+   JOIN ATTENDANCE_RECORDS a ON s.ROLL_NO = a.STUDENT_ROLL_NO
+   GROUP BY s.ROLL_NO
+   HAVING ATTENDANCE_PCT < 75;
+
+9️⃣ SHOW PARENT-STUDENT LINKS:
+   SELECT p.NAME as PARENT_NAME, p.STUDENT_ROLL_NO, s.NAME as STUDENT_NAME
+   FROM PARENTS p
+   LEFT JOIN STUDENTS s ON p.STUDENT_ROLL_NO = s.ROLL_NO;
+
+═══════════════════════════════════════════════════════════════
+
+🎯 PRESENTATION ORDER:
+
+1. Open H2 Console → Login
+2. Show USERS table (all accounts)
+3. Show STUDENTS table (student data)
+4. Show ATTENDANCE_RECORDS (tracking)
+5. Show PARENTS table (linking)
+6. Run custom query (low attendance)
+7. Switch to dashboard and show features
+8. Make a change (add attendance)
+9. Go back to database and refresh
+10. Show the new data appeared!
+
+═══════════════════════════════════════════════════════════════
+
+✅ ADMIN LOGIN CREDENTIALS:
+   Email: kritika@banasthali.in
+   Password: 123456
+   
+   Email: Lakshmi@banasthali.in
+   Password: 123456
+
+✅ TEST ACCOUNTS:
+   Student: student@banasthali.in / student123
+   Teacher: teacher@banasthali.in / teacher123
+   Parent: parent@test.com / parent123
+
+═══════════════════════════════════════════════════════════════
+
+💡 TIPS:
+- Keep H2 console open in one tab
+- Keep admin dashboard in another tab
+- Show database first, then dashboard
+- Make changes in dashboard, refresh database to show updates
+- Emphasize: data persistence, relationships, real-time updates
+
+═══════════════════════════════════════════════════════════════
+
+🚀 BEFORE PRESENTATION:
+✓ Double-click START_SERVER.bat
+✓ Wait for "Started AttendanceApplication" message
+✓ Open http://localhost:8080/api/h2-console
+✓ Test login to database
+✓ Open admin dashboard
+✓ Test login as admin
+
+═══════════════════════════════════════════════════════════════
+
+📞 IF SOMETHING GOES WRONG:
+- Server not running? → Double-click START_SERVER.bat
+- Can't access H2? → Check server window is open
+- Wrong password? → Use SA with blank password
+- No tables? → Click Refresh button
+
+═══════════════════════════════════════════════════════════════
+
+✅ CURRENT STATUS:
+   ✓ Server Running on port 8080
+   ✓ Database Active (H2 in-memory)
+   ✓ Admin Accounts Created
+   ✓ Test Data Loaded
+   ✓ All Features Working
+
+═══════════════════════════════════════════════════════════════
+
+GOOD LUCK WITH YOUR PRESENTATION! 🎉
+
+═══════════════════════════════════════════════════════════════

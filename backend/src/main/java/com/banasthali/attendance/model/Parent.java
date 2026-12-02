@@ -30,7 +30,7 @@ public class Parent {
     @Column(nullable = false, length = 100)
     private String parentName;
 
-    @Column(name = "student_roll_no", nullable = false, length = 20)
+    @Column(name = "student_roll_no", nullable = true, length = 20)
     private String studentRollNo;
 
     @Column(length = 100)

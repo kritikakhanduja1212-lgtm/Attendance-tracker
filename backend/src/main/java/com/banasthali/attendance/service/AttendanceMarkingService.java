@@ -223,14 +223,15 @@ public class AttendanceMarkingService {
     }
 
     private AttendanceDTO convertToDTO(Attendance attendance) {
-        return new AttendanceDTO(
-            attendance.getAttendanceId(),
-            attendance.getRollNo(),
-            attendance.getSubjectId(),
-            attendance.getAttendanceDate(),
-            attendance.getStatus().toString(),
-            attendance.getRemarks(),
-            attendance.getMarkedBy()
-        );
+        AttendanceDTO dto = new AttendanceDTO();
+        dto.setAttendanceId(attendance.getAttendanceId());
+        dto.setRollNo(attendance.getRollNo());
+        dto.setSubjectId(attendance.getSubjectId());
+        dto.setSubjectName(attendance.getRemarks()); // remarks stores subject name
+        dto.setAttendanceDate(attendance.getAttendanceDate());
+        dto.setStatus(attendance.getStatus().toString());
+        dto.setRemarks(attendance.getRemarks());
+        dto.setMarkedBy(attendance.getMarkedBy());
+        return dto;
     }
 }

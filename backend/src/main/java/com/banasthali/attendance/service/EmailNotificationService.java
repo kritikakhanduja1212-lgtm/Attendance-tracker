@@ -1,5 +1,9 @@
 package com.banasthali.attendance.service;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -10,6 +14,12 @@ import java.util.Map;
 
 @Service
 public class EmailNotificationService {
+
+    @Autowired(required = false)
+    private JavaMailSender mailSender;
+
+    @Value("${spring.mail.username:}")
+    private String fromEmail;
 
     /**
      * Send email notification for attendance marked
@@ -61,21 +71,6 @@ public class EmailNotificationService {
         emailData.put("body", buildUserApprovalEmailBody(userName, status, reason));
         
         sendEmail(emailData);
-    }
-
-    /**
-     * Send email notification for QR code generated
-     */
-    @Transactional
-    public void sendQRCodeGeneratedEmail(List<String> studentEmails, String subject, String expiryTime) {
-        for (String email : studentEmails) {
-            Map<String, String> emailData = new HashMap<>();
-            emailData.put("to", email);
-            emailData.put("subject", "QR Code Generated for " + subject);
-            emailData.put("body", buildQRCodeEmailBody(subject, expiryTime));
-            
-            sendEmail(emailData);
-        }
     }
 
     /**
@@ -131,24 +126,49 @@ public class EmailNotificationService {
     }
 
     /**
-     * Core email sending method (placeholder for actual email service)
+     * Send low attendance alert to BOTH student and parent
+     */
+    public void sendLowAttendanceAlertToParent(String parentEmail, String parentName,
+                                                String studentName, String rollNo, double percentage) {
+        Map<String, String> emailData = new HashMap<>();
+        emailData.put("to", parentEmail);
+        emailData.put("subject", "⚠️ Low Attendance Alert for " + studentName);
+        emailData.put("body",
+            "Dear " + parentName + ",\n\n" +
+            "This is to inform you that your ward " + studentName + " (Roll No: " + rollNo + ")\n" +
+            "has an attendance of " + String.format("%.2f", percentage) + "%, which is below the required 75%.\n\n" +
+            "Please encourage them to attend classes regularly to avoid academic penalties.\n\n" +
+            "Regards,\nBanasthali Vidyapith – Attendance Management System");
+        sendEmail(emailData);
+    }
+
+    /**
+     * Core email sending method using JavaMailSender
      */
     private void sendEmail(Map<String, String> emailData) {
-        // This is a placeholder implementation
-        // In production, integrate with actual email service (JavaMailSender, SendGrid, etc.)
-        
-        String to = emailData.get("to");
+        String to      = emailData.get("to");
         String subject = emailData.get("subject");
-        String body = emailData.get("body");
-        
-        // Log email sending
-        System.out.println("Email sent to: " + to);
-        System.out.println("Subject: " + subject);
-        System.out.println("Body: " + body);
-        System.out.println("Timestamp: " + LocalDateTime.now());
-        System.out.println("---");
-        
-        // TODO: Implement actual email sending using JavaMailSender or similar
+        String body    = emailData.get("body");
+
+        System.out.println("[EMAIL] To: " + to + " | Subject: " + subject + " | " + LocalDateTime.now());
+
+        if (mailSender == null || fromEmail == null || fromEmail.isBlank()
+                || fromEmail.equals("your-email@gmail.com")) {
+            System.out.println("[EMAIL] Mail not configured – skipping actual send. Body:\n" + body);
+            return;
+        }
+
+        try {
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setFrom(fromEmail);
+            message.setTo(to);
+            message.setSubject(subject);
+            message.setText(body);
+            mailSender.send(message);
+            System.out.println("[EMAIL] Sent successfully to " + to);
+        } catch (Exception e) {
+            System.err.println("[EMAIL] Failed to send to " + to + ": " + e.getMessage());
+        }
     }
 
     // Email body builders
@@ -182,15 +202,6 @@ public class EmailNotificationService {
                "Your account has been " + status + ".\n" +
                (reason != null ? "Reason: " + reason + "\n\n" : "") +
                "You can now login to the system.\n\n" +
-               "Best regards,\n" +
-               "Attendance Management System";
-    }
-
-    private String buildQRCodeEmailBody(String subject, String expiryTime) {
-        return "Dear Student,\n\n" +
-               "A QR code has been generated for " + subject + ".\n" +
-               "Please scan the QR code to mark your attendance.\n" +
-               "The QR code will expire in " + expiryTime + ".\n\n" +
                "Best regards,\n" +
                "Attendance Management System";
     }

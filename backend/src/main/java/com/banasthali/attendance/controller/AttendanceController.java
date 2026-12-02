@@ -112,9 +112,11 @@ public class AttendanceController {
                 ? Long.parseLong(request.get("subjectId").toString()) : 1L;
             LocalDate date = request.get("date") != null
                 ? LocalDate.parse((String) request.get("date")) : LocalDate.now();
+            String subjectName = request.get("subjectName") != null
+                ? (String) request.get("subjectName") : null;
 
             // Use AttendanceService which also updates student statistics
-            attendanceService.markAttendance(rollNo, subjectId, date, status, null, null);
+            attendanceService.markAttendance(rollNo, subjectId, date, status, subjectName, null);
 
             response.put("success", true);
             response.put("message", "Attendance marked successfully");

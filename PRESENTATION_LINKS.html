@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Presentation Quick Links</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+.container{background:white;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,0.3);max-width:900px;width:100%;padding:40px;}
+h1{color:#667eea;text-align:center;margin-bottom:10px;font-size:32px;}
+.subtitle{text-align:center;color:#666;margin-bottom:30px;font-size:14px;}
+.status{background:#d4edda;border:1px solid #c3e6cb;color:#155724;padding:15px;border-radius:10px;margin-bottom:30px;text-align:center;font-weight:600;}
+.section{margin-bottom:30px;}
+.section-title{color:#333;font-size:18px;font-weight:700;margin-bottom:15px;padding-bottom:10px;border-bottom:2px solid #667eea;}
+.link-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px;}
+.link-card{background:#f8f9fa;border:2px solid #e9ecef;border-radius:10px;padding:20px;text-decoration:none;display:block;transition:all 0.3s;}
+.link-card:hover{transform:translateY(-5px);box-shadow:0 10px 20px rgba(0,0,0,0.1);border-color:#667eea;}
+.link-title{color:#667eea;font-weight:700;font-size:16px;margin-bottom:8px;}
+.link-desc{color:#666;font-size:13px;line-height:1.5;}
+.credentials{background:#fff3cd;border:1px solid #ffeaa7;border-radius:10px;padding:20px;margin-top:20px;}
+.cred-title{color:#856404;font-weight:700;margin-bottom:10px;}
+.cred-item{background:white;padding:10px;border-radius:5px;margin-bottom:8px;font-family:monospace;font-size:13px;}
+.db-info{background:#d1ecf1;border:1px solid #bee5eb;border-radius:10px;padding:20px;margin-top:20px;}
+.db-title{color:#0c5460;font-weight:700;margin-bottom:10px;}
+.db-item{background:white;padding:10px;border-radius:5px;margin-bottom:8px;font-family:monospace;font-size:13px;}
+.footer{text-align:center;margin-top:30px;padding-top:20px;border-top:2px solid #e9ecef;color:#666;font-size:14px;}
+.emoji{font-size:24px;margin-right:8px;}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🎓 Attendance Management System</h1>
+  <p class="subtitle">Quick Links for Presentation</p>
+  
+  <div class="status">
+    ✅ Server Running | ✅ Database Active | ✅ All Systems Ready
+  </div>
+
+  <div class="section">
+    <div class="section-title">📊 Database Console</div>
+    <div class="link-grid">
+      <a href="http://localhost:8080/api/h2-console" target="_blank" class="link-card">
+        <div class="link-title">🗄️ H2 Database Console</div>
+        <div class="link-desc">View all database tables, run SQL queries, and see stored data</div>
+      </a>
+    </div>
+    
+    <div class="db-info">
+      <div class="db-title">Database Login Details:</div>
+      <div class="db-item"><strong>JDBC URL:</strong> jdbc:h2:mem:attendance_db</div>
+      <div class="db-item"><strong>Username:</strong> SA</div>
+      <div class="db-item"><strong>Password:</strong> (leave blank)</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🌐 Application Dashboards</div>
+    <div class="link-grid">
+      <a href="index.html" target="_blank" class="link-card">
+        <div class="link-title">🏠 Home Page</div>
+        <div class="link-desc">Main landing page with project overview</div>
+      </a>
+      
+      <a href="login-admin.html" target="_blank" class="link-card">
+        <div class="link-title">👨‍💼 Admin Dashboard</div>
+        <div class="link-desc">Manage users, send notifications, view reports</div>
+      </a>
+      
+      <a href="login-teacher.html" target="_blank" class="link-card">
+        <div class="link-title">👨‍🏫 Teacher Dashboard</div>
+        <div class="link-desc">Mark attendance, view students, export reports</div>
+      </a>
+      
+      <a href="login-student.html" target="_blank" class="link-card">
+        <div class="link-title">👨‍🎓 Student Dashboard</div>
+        <div class="link-desc">View attendance, submit leave requests, check notifications</div>
+      </a>
+      
+      <a href="login-parent.html" target="_blank" class="link-card">
+        <div class="link-title">👨‍👩‍👧 Parent Dashboard</div>
+        <div class="link-desc">Monitor child's attendance, view notifications</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🔑 Login Credentials</div>
+    
+    <div class="credentials">
+      <div class="cred-title">Admin Accounts (Full Access):</div>
+      <div class="cred-item">📧 kritika@banasthali.in | 🔒 123456</div>
+      <div class="cred-item">📧 Lakshmi@banasthali.in | 🔒 123456</div>
+    </div>
+    
+    <div class="credentials">
+      <div class="cred-title">Test Accounts (For Demo):</div>
+      <div class="cred-item">👨‍🎓 Student: student@banasthali.in | 🔒 student123</div>
+      <div class="cred-item">👨‍🏫 Teacher: teacher@banasthali.in | 🔒 teacher123</div>
+      <div class="cred-item">👨‍👩‍👧 Parent: parent@test.com | 🔒 parent123</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📋 Quick SQL Queries for Database</div>
+    <div class="credentials">
+      <div class="cred-title">Copy and paste these in H2 Console:</div>
+      <div class="cred-item">SELECT * FROM USERS;</div>
+      <div class="cred-item">SELECT * FROM STUDENTS;</div>
+      <div class="cred-item">SELECT * FROM TEACHERS;</div>
+      <div class="cred-item">SELECT * FROM PARENTS;</div>
+      <div class="cred-item">SELECT * FROM ATTENDANCE_RECORDS;</div>
+      <div class="cred-item">SELECT * FROM LEAVE_REQUESTS;</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📚 Documentation</div>
+    <div class="link-grid">
+      <a href="DATABASE_VIEWING_GUIDE.md" target="_blank" class="link-card">
+        <div class="link-title">📖 Database Guide</div>
+        <div class="link-desc">Complete guide for viewing and querying database</div>
+      </a>
+      
+      <a href="DATABASE_CHEAT_SHEET.txt" target="_blank" class="link-card">
+        <div class="link-title">📝 Quick Cheat Sheet</div>
+        <div class="link-desc">One-page reference for presentation</div>
+      </a>
+      
+      <a href="README_SIMPLE.md" target="_blank" class="link-card">
+        <div class="link-title">📘 Simple README</div>
+        <div class="link-desc">Project overview and quick start guide</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="footer">
+    <strong>🎯 Presentation Tips:</strong><br>
+    1. Open H2 Console first → Show database tables<br>
+    2. Open Admin Dashboard → Show features<br>
+    3. Make changes in dashboard → Refresh database to show updates<br>
+    4. Emphasize: Data persistence, Real-time updates, Security
+  </div>
+</div>
+</body>
+</html>

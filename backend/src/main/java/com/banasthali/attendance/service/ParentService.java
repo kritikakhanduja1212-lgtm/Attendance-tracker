@@ -68,18 +68,19 @@ public class ParentService {
     }
 
     private StudentDTO convertToDTO(Student student) {
-        return new StudentDTO(
-            student.getRollNo(),
-            student.getUser().getUserId(),
-            student.getName(),
-            student.getEmail(),
-            student.getBranch(),
-            student.getBatch(),
-            student.getSemester(),
-            student.getPhone(),
-            student.getAttendancePercentage(),
-            student.getTotalClasses(),
-            student.getClassesAttended()
-        );
+        StudentDTO dto = new StudentDTO();
+        dto.setRollNo(student.getRollNo());
+        dto.setUserId(student.getUser().getUserId());
+        dto.setName(student.getName());
+        dto.setEmail(student.getEmail());
+        dto.setBranch(student.getBranch());
+        dto.setCourse(student.getCourse());
+        dto.setBatch(student.getBatch());
+        dto.setSemester(student.getSemester());
+        dto.setPhone(student.getPhone());
+        dto.setAttendancePercentage(student.getAttendancePercentage());
+        dto.setTotalClasses(student.getTotalClasses());
+        dto.setClassesAttended(student.getClassesAttended());
+        return dto;
     }
 }

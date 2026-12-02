@@ -68,6 +68,25 @@ class ParentService {
     }
 
     /**
+     * Get child leave requests
+     */
+    async getChildLeaveRequests(rollNo) {
+        try {
+            const response = await this.api.get(`/students/leave-requests?rollNo=${rollNo}`);
+            return {
+                success: true,
+                data: response
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: error.message,
+                data: []
+            };
+        }
+    }
+
+    /**
      * Get child performance
      */
     async getChildPerformance(childId) {

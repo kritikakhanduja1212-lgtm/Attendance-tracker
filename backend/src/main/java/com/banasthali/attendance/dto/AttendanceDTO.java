@@ -13,6 +13,7 @@ public class AttendanceDTO {
     private Long attendanceId;
     private String rollNo;
     private Long subjectId;
+    private String subjectName;
     private LocalDate attendanceDate;
     private String status;
     private String remarks;

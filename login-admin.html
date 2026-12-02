@@ -1,202 +1,86 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Portal - Attendance Tracker</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', sans-serif; background: #0f172a; min-height: 100vh; display: flex; }
-
-        /* Left panel */
-        .left {
-            flex: 1; position: relative; overflow: hidden;
-            background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%);
-            display: flex; flex-direction: column; justify-content: center;
-            padding: 60px; min-height: 100vh;
-        }
-        .left-bg {
-            position: absolute; inset: 0;
-            background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-                              linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-            background-size: 50px 50px;
-        }
-        .left-glow {
-            position: absolute; inset: 0;
-            background: radial-gradient(ellipse 70% 60% at 30% 40%, rgba(37,99,235,0.25), transparent);
-        }
-        .left-content { position: relative; z-index: 2; }
-        .back-btn {
-            display: inline-flex; align-items: center; gap: 8px;
-            color: rgba(255,255,255,0.5); font-size: 13px; text-decoration: none;
-            margin-bottom: 48px; transition: color 0.2s;
-        }
-        .back-btn:hover { color: white; }
-        .role-badge {
-            display: inline-flex; align-items: center; gap: 8px;
-            background: rgba(37,99,235,0.2); border: 1px solid rgba(37,99,235,0.4);
-            color: #93c5fd; padding: 6px 14px; border-radius: 99px;
-            font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
-            margin-bottom: 24px;
-        }
-        .role-badge .dot { width: 6px; height: 6px; background: #3b82f6; border-radius: 50%; animation: pulse 2s infinite; }
-        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.5)} }
-        .left h1 { font-size: 42px; font-weight: 900; color: white; line-height: 1.15; letter-spacing: -1.5px; margin-bottom: 16px; }
-        .left h1 span { background: linear-gradient(135deg, #60a5fa, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .left p { font-size: 16px; color: rgba(255,255,255,0.5); line-height: 1.7; max-width: 380px; margin-bottom: 40px; }
-        .features { display: flex; flex-direction: column; gap: 14px; }
-        .feature { display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,0.65); font-size: 14px; }
-        .feature-icon { width: 32px; height: 32px; background: rgba(37,99,235,0.2); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
-
-        /* Right panel */
-        .right {
-            width: 480px; background: #0f172a; display: flex; align-items: center;
-            justify-content: center; padding: 40px; border-left: 1px solid rgba(255,255,255,0.06);
-        }
-        .form-card { width: 100%; max-width: 380px; }
-        .form-logo { font-size: 40px; margin-bottom: 8px; }
-        .form-title { font-size: 26px; font-weight: 800; color: white; letter-spacing: -0.5px; margin-bottom: 4px; }
-        .form-sub { font-size: 14px; color: #64748b; margin-bottom: 32px; }
-
-        /* Tabs */
-        .tabs { display: flex; background: rgba(255,255,255,0.05); border-radius: 10px; padding: 4px; margin-bottom: 28px; border: 1px solid rgba(255,255,255,0.08); }
-        .tab { flex: 1; padding: 9px; text-align: center; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; color: #64748b; border: none; background: none; transition: all 0.2s; }
-        .tab.active { background: #2563eb; color: white; box-shadow: 0 2px 8px rgba(37,99,235,0.4); }
-
-        .form-section { display: none; }
-        .form-section.active { display: block; }
-
-        /* Inputs */
-        .field { margin-bottom: 18px; }
-        .field label { display: block; font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
-        .field input {
-            width: 100%; padding: 12px 16px;
-            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 10px; font-size: 14px; color: white; font-family: inherit;
-            transition: all 0.2s;
-        }
-        .field input::placeholder { color: #475569; }
-        .field input:focus { outline: none; border-color: #2563eb; background: rgba(37,99,235,0.08); box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
-
-        .submit-btn {
-            width: 100%; padding: 13px; background: linear-gradient(135deg, #1d4ed8, #2563eb);
-            color: white; border: none; border-radius: 10px; font-size: 15px;
-            font-weight: 700; cursor: pointer; transition: all 0.2s; margin-top: 4px;
-            letter-spacing: 0.3px;
-        }
-        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(37,99,235,0.4); }
-        .submit-btn:disabled { background: #334155; color: #64748b; cursor: not-allowed; transform: none; box-shadow: none; }
-
-        .msg { padding: 12px 14px; border-radius: 10px; font-size: 13px; margin-bottom: 18px; display: none; font-weight: 500; }
-        .msg.error { background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); display: block; }
-        .msg.success { background: rgba(34,197,94,0.15); color: #86efac; border: 1px solid rgba(34,197,94,0.3); display: block; }
-
-        .warn-box { background: rgba(234,179,8,0.1); border: 1px solid rgba(234,179,8,0.25); color: #fde68a; padding: 10px 14px; border-radius: 8px; font-size: 12px; margin-bottom: 20px; }
-
-        .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        @media (max-width: 900px) {
-            .left { display: none; }
-            .right { width: 100%; border: none; }
-        }
-        @media (max-width: 480px) {
-            .right { padding: 24px 16px; }
-            .form-card { max-width: 100%; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login - Attendance Tracker</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',sans-serif;background:#0f172a;min-height:100vh;display:flex;align-items:center;justify-content:center;}
+.box{background:#1e293b;border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:40px;width:100%;max-width:420px;margin:20px;}
+.logo{font-size:48px;text-align:center;margin-bottom:8px;}
+h1{font-size:22px;font-weight:800;color:#e2e8f0;text-align:center;margin-bottom:4px;}
+.sub{font-size:13px;color:#64748b;text-align:center;margin-bottom:24px;}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}
+.field input{width:100%;padding:12px 14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;font-size:14px;color:#e2e8f0;font-family:inherit;}
+.field input:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,0.2);}
+.field input::placeholder{color:#475569;}
+.btn{width:100%;padding:13px;background:linear-gradient(135deg,#1e40af,#2563eb);color:white;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-top:4px;}
+.btn:hover{opacity:0.9;}
+.btn:disabled{background:#334155;color:#64748b;cursor:not-allowed;}
+.msg{padding:12px 14px;border-radius:10px;font-size:13px;margin-bottom:16px;font-weight:500;display:none;}
+.msg.error{background:rgba(239,68,68,0.15);color:#fca5a5;border:1px solid rgba(239,68,68,0.3);display:block;}
+.msg.success{background:rgba(34,197,94,0.15);color:#86efac;border:1px solid rgba(34,197,94,0.3);display:block;}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle;margin-right:6px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.warn{background:rgba(234,179,8,0.1);border:1px solid rgba(234,179,8,0.25);color:#fde68a;padding:10px 14px;border-radius:8px;font-size:12px;margin-bottom:18px;}
+.back{display:block;text-align:center;margin-top:20px;color:#64748b;font-size:13px;text-decoration:none;}
+.back:hover{color:#e2e8f0;}
+</style>
 </head>
 <body>
-<div class="left">
-    <div class="left-bg"></div>
-    <div class="left-glow"></div>
-    <div class="left-content">
-        <a href="index.html" class="back-btn">← Back to Home</a>
-        <div class="role-badge"><span class="dot"></span> Admin Portal</div>
-        <h1>Full System<br><span>Control Panel</span></h1>
-        <p>Manage users, teachers, students, attendance policies, reports and everything in between.</p>
-        <div class="features">
-            <div class="feature"><div class="feature-icon">👥</div> User & Role Management</div>
-            <div class="feature"><div class="feature-icon">📊</div> Analytics & Reports</div>
-            <div class="feature"><div class="feature-icon">✅</div> Pending Approvals</div>
-            <div class="feature"><div class="feature-icon">📋</div> Leave Request Control</div>
-        </div>
-    </div>
-</div>
-<div class="right">
-    <div class="form-card">
-        <div class="form-logo">🔐</div>
-        <div class="form-title">Administrator</div>
-        <div class="form-sub">Sign in to your admin account</div>
-        <div class="tabs">
-            <button class="tab active" onclick="switchTab('login')">Login</button>
-            <button class="tab" onclick="switchTab('register')">Register</button>
-        </div>
-        <!-- LOGIN -->
-        <div class="form-section active" id="loginForm">
-            <div class="warn-box">⚠️ Admin access only. Unauthorized access is prohibited.</div>
-            <div class="msg" id="loginMsg"></div>
-            <div class="field"><label>Email</label><input type="email" id="loginEmail" placeholder="admin@school.com"></div>
-            <div class="field"><label>Password</label><input type="password" id="loginPassword" placeholder="Enter your password"></div>
-            <button class="submit-btn" id="loginBtn" onclick="doLogin()">Login to Admin Panel</button>
-        </div>
-        <!-- REGISTER -->
-        <div class="form-section" id="registerForm">
-            <div class="warn-box">⚠️ Admin accounts have full system access. Only register trusted personnel.</div>
-            <div class="msg" id="registerMsg"></div>
-            <div class="field"><label>Full Name</label><input type="text" id="regName" placeholder="e.g. Dr. Sharma"></div>
-            <div class="field"><label>Email</label><input type="email" id="regEmail" placeholder="admin2@school.com"></div>
-            <div class="field"><label>Password</label><input type="password" id="regPassword" placeholder="Min 6 characters"></div>
-            <div class="field"><label>Confirm Password</label><input type="password" id="regConfirm" placeholder="Repeat password"></div>
-            <button class="submit-btn" id="registerBtn" onclick="doRegister()">Create Admin Account</button>
-        </div>
-    </div>
+<div class="box">
+  <div class="logo">🛡️</div>
+  <h1>Admin Panel</h1>
+  <p class="sub">Attendance Tracker — Banasthali</p>
+  <div class="warn">⚠️ Admin access only. Unauthorized access is prohibited.</div>
+
+  <!-- LOGIN ONLY -->
+  <div class="panel active" id="panel-login">
+    <div class="msg" id="lmsg"></div>
+    <div class="field"><label>Username or Email</label><input type="text" id="lEmail" placeholder="username or admin@banasthali.in" autocomplete="username"></div>
+    <div class="field"><label>Password</label><input type="password" id="lPass" placeholder="Your password" autocomplete="current-password"></div>
+    <button class="btn" id="lBtn" onclick="doLogin()">Login to Admin Panel</button>
+  </div>
+
+  <a href="index.html" class="back">← Back to Home</a>
 </div>
 <script>
-    const API = 'http://localhost:8080/api';
-    function switchTab(tab) {
-        document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='register')));
-        document.getElementById('loginForm').classList.toggle('active', tab === 'login');
-        document.getElementById('registerForm').classList.toggle('active', tab === 'register');
-        ['loginMsg','registerMsg'].forEach(id => { const el = document.getElementById(id); el.className = 'msg'; el.textContent = ''; });
+const API='http://localhost:8080/api';
+
+(function(){
+  try{const u=JSON.parse(localStorage.getItem('user')||'{}');const t=localStorage.getItem('authToken');if(t&&u.role==='ADMIN')window.location.href='dashboard-admin.html';}catch(e){}
+})();
+
+async function doLogin(){
+  const email=document.getElementById('lEmail').value.trim();
+  const pass=document.getElementById('lPass').value;
+  const el=document.getElementById('lmsg');
+  if(!email||!pass){el.textContent='Please enter username/email and password.';el.className='msg error';return;}
+  
+  const btn=document.getElementById('lBtn');
+  btn.innerHTML='<span class="spinner"></span>Logging in...';btn.disabled=true;
+  try{
+    const res=await fetch(API+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pass,role:'ADMIN'})});
+    const d=await res.json();
+    if(d.success&&d.token){
+      localStorage.setItem('authToken',d.token);
+      localStorage.setItem('user',JSON.stringify(d.user));
+      el.textContent='✅ Login successful! Redirecting...';el.className='msg success';
+      setTimeout(()=>window.location.href='dashboard-admin.html',1000);
+    } else {
+      el.textContent='❌ '+(d.message||'Invalid credentials');el.className='msg error';
+      btn.innerHTML='Login to Admin Panel';btn.disabled=false;
     }
-    function showMsg(id, text, type) { const el = document.getElementById(id); el.textContent = text; el.className = `msg ${type}`; }
-    async function doLogin() {
-        const email = document.getElementById('loginEmail').value.trim();
-        const password = document.getElementById('loginPassword').value;
-        if (!email || !password) { showMsg('loginMsg','Please fill in all fields','error'); return; }
-        const btn = document.getElementById('loginBtn');
-        btn.innerHTML = '<span class="spinner"></span>Logging in...'; btn.disabled = true;
-        try {
-            const r = await fetch(`${API}/auth/login`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email, password, role:'ADMIN'}) });
-            const d = await r.json();
-            if (d.success && d.token) {
-                localStorage.setItem('authToken', d.token); localStorage.setItem('user', JSON.stringify(d.user));
-                showMsg('loginMsg','Login successful! Redirecting...','success');
-                setTimeout(() => { window.location.href = 'dashboard-admin.html'; }, 1000);
-            } else { showMsg('loginMsg', d.message || 'Invalid credentials', 'error'); btn.innerHTML = 'Login to Admin Panel'; btn.disabled = false; }
-        } catch(e) { showMsg('loginMsg','Cannot connect to server. Is the backend running?','error'); btn.innerHTML = 'Login to Admin Panel'; btn.disabled = false; }
-    }
-    async function doRegister() {
-        const name = document.getElementById('regName').value.trim();
-        const email = document.getElementById('regEmail').value.trim();
-        const password = document.getElementById('regPassword').value;
-        const confirm = document.getElementById('regConfirm').value;
-        if (!name||!email||!password||!confirm) { showMsg('registerMsg','Please fill in all fields','error'); return; }
-        if (password !== confirm) { showMsg('registerMsg','Passwords do not match','error'); return; }
-        if (password.length < 6) { showMsg('registerMsg','Password must be at least 6 characters','error'); return; }
-        const btn = document.getElementById('registerBtn');
-        btn.innerHTML = '<span class="spinner"></span>Creating account...'; btn.disabled = true;
-        try {
-            const r = await fetch(`${API}/auth/register`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username:email.split('@')[0], email, password, name, role:'ADMIN'}) });
-            const d = await r.json();
-            if (r.ok || d.success) { showMsg('registerMsg','Admin account created! You can now login.','success'); setTimeout(() => switchTab('login'), 2000); }
-            else showMsg('registerMsg', d.message || 'Registration failed', 'error');
-        } catch(e) { showMsg('registerMsg','Cannot connect to server.','error'); }
-        finally { btn.innerHTML = 'Create Admin Account'; btn.disabled = false; }
-    }
-    document.addEventListener('keydown', e => { if (e.key==='Enter') { if (document.getElementById('loginForm').classList.contains('active')) doLogin(); else doRegister(); } });
-    window.addEventListener('load', () => { const t=localStorage.getItem('authToken'); const u=localStorage.getItem('user'); if(t&&u&&JSON.parse(u).role==='ADMIN') window.location.href='dashboard-admin.html'; });
+  }catch(e){
+    el.textContent='❌ Cannot connect to server. Is backend running on port 8080?';el.className='msg error';
+    btn.innerHTML='Login to Admin Panel';btn.disabled=false;
+  }
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
 </script>
 </body>
 </html>
+

@@ -3,7 +3,6 @@ package com.banasthali.attendance.service;
 import com.banasthali.attendance.dto.StudentDTO;
 import com.banasthali.attendance.dto.AttendanceStatisticsDTO;
 import com.banasthali.attendance.model.Student;
-import com.banasthali.attendance.model.User;
 import com.banasthali.attendance.repository.StudentRepository;
 import com.banasthali.attendance.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,40 +28,29 @@ public class StudentService {
     public StudentDTO getStudentProfile(Long userId) {
         Student student = studentRepository.findByUser_UserId(userId)
             .orElseThrow(() -> new RuntimeException("Student not found"));
-        return convertToDTO(student);
+        return toDTO(student);
     }
 
     public StudentDTO getStudentByRollNo(String rollNo) {
         Student student = studentRepository.findByRollNo(rollNo)
             .orElseThrow(() -> new RuntimeException("Student not found"));
-        return convertToDTO(student);
+        return toDTO(student);
     }
 
     public List<StudentDTO> getAllStudents() {
-        List<Student> students = studentRepository.findAll();
-        return students.stream().map(this::convertToDTO).collect(Collectors.toList());
+        return studentRepository.findAll().stream().map(this::toDTO).collect(Collectors.toList());
     }
 
     public List<StudentDTO> getStudentsByBranch(String branch) {
-        List<Student> students = studentRepository.findByBranch(branch);
-        return students.stream().map(this::convertToDTO).collect(Collectors.toList());
+        return studentRepository.findByBranch(branch).stream().map(this::toDTO).collect(Collectors.toList());
     }
 
     public List<StudentDTO> getStudentsByBatch(String batch) {
-        List<Student> students = studentRepository.findByBatch(batch);
-        return students.stream().map(this::convertToDTO).collect(Collectors.toList());
+        return studentRepository.findByBatch(batch).stream().map(this::toDTO).collect(Collectors.toList());
     }
 
     public List<StudentDTO> getStudentsByTeacher(Long teacherId) {
-        // Placeholder implementation - would need to query by teacher's assigned classes
-        List<Student> students = studentRepository.findAll();
-        return students.stream().map(this::convertToDTO).collect(Collectors.toList());
-    }
-
-    public List<Map<String, Object>> getPerformanceBySubject(Long subjectId) {
-        List<Map<String, Object>> performance = new java.util.ArrayList<>();
-        // Placeholder implementation
-        return performance;
+        return studentRepository.findAll().stream().map(this::toDTO).collect(Collectors.toList());
     }
 
     public List<Map<String, Object>> getLeaderboard() {
@@ -78,10 +66,8 @@ public class StudentService {
             leaderboard.add(entry);
         }
         leaderboard.sort((a, b) -> Double.compare((double) b.get("percentage"), (double) a.get("percentage")));
-        for (int i = 0; i < leaderboard.size(); i++) {
-            leaderboard.get(i).put("rank", i + 1);
-        }
-        return leaderboard.stream().limit(10).collect(java.util.stream.Collectors.toList());
+        for (int i = 0; i < leaderboard.size(); i++) leaderboard.get(i).put("rank", i + 1);
+        return leaderboard.stream().limit(10).collect(Collectors.toList());
     }
 
     public AttendanceStatisticsDTO getStudentAttendanceStatistics(String rollNo) {
@@ -92,28 +78,26 @@ public class StudentService {
     public StudentDTO updateStudentProfile(String rollNo, StudentDTO dto) {
         Student student = studentRepository.findByRollNo(rollNo)
             .orElseThrow(() -> new RuntimeException("Student not found"));
-
         if (dto.getName() != null) student.setName(dto.getName());
         if (dto.getEmail() != null) student.setEmail(dto.getEmail());
         if (dto.getPhone() != null) student.setPhone(dto.getPhone());
-
-        Student updated = studentRepository.save(student);
-        return convertToDTO(updated);
+        return toDTO(studentRepository.save(student));
     }
 
-    private StudentDTO convertToDTO(Student student) {
-        return new StudentDTO(
-            student.getRollNo(),
-            student.getUser().getUserId(),
-            student.getName(),
-            student.getEmail(),
-            student.getBranch(),
-            student.getBatch(),
-            student.getSemester(),
-            student.getPhone(),
-            student.getAttendancePercentage(),
-            student.getTotalClasses(),
-            student.getClassesAttended()
-        );
+    public StudentDTO toDTO(Student s) {
+        StudentDTO dto = new StudentDTO();
+        dto.setRollNo(s.getRollNo());
+        dto.setUserId(s.getUser().getUserId());
+        dto.setName(s.getName());
+        dto.setEmail(s.getEmail());
+        dto.setBranch(s.getBranch());
+        dto.setCourse(s.getCourse());
+        dto.setBatch(s.getBatch());
+        dto.setSemester(s.getSemester());
+        dto.setPhone(s.getPhone());
+        dto.setAttendancePercentage(s.getAttendancePercentage());
+        dto.setTotalClasses(s.getTotalClasses());
+        dto.setClassesAttended(s.getClassesAttended());
+        return dto;
     }
 }

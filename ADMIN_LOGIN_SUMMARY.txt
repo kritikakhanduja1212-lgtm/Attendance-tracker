@@ -1,0 +1,59 @@
+================================================================================
+                    ADMIN LOGIN CREDENTIALS
+                 Attendance Management System
+================================================================================
+
+ADMIN ACCOUNT 1: KRITIKA
+------------------------
+Email:    kritika@banasthali.in
+Username: kritika
+Password: 123456
+
+ADMIN ACCOUNT 2: LAKSHMI
+------------------------
+Email:    Lakshmi@banasthali.in
+Username: lakshmi
+Password: 123456
+
+================================================================================
+
+HOW TO LOGIN:
+-------------
+1. Open: login-admin.html
+2. Enter: Email OR Username
+3. Enter: Password (123456)
+4. Click: "Login to Admin Panel"
+
+EXAMPLES:
+---------
+✓ kritika@banasthali.in + 123456
+✓ kritika + 123456
+✓ Lakshmi@banasthali.in + 123456
+✓ lakshmi + 123456
+
+IMPORTANT NOTES:
+----------------
+• You can use EITHER email OR username to login
+• Both accounts have the same password: 123456
+• Email "Lakshmi" has capital L
+• Username "lakshmi" is all lowercase
+• Backend must be running on port 8080
+• No admin registration - login only
+
+FILES CREATED:
+--------------
+✓ ADMIN_CREDENTIALS.md - Complete documentation
+✓ QUICK_LOGIN_GUIDE.html - Visual credentials with copy buttons
+✓ ADMIN_LOGIN_SUMMARY.txt - This quick reference
+
+QUICK ACCESS:
+-------------
+Open QUICK_LOGIN_GUIDE.html in browser for:
+• Visual credential cards
+• Copy buttons for easy copying
+• Direct login links
+• Backend status check
+
+================================================================================
+                        YOU'RE ALL SET!
+================================================================================

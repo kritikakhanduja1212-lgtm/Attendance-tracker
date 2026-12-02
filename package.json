@@ -5,7 +5,14 @@
   "scripts": {
     "test": "jest",
     "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "backend": "\"C:\\Program Files\\Java\\jdk-17\\bin\\java.exe\" -Dfile.encoding=UTF-8 -jar backend/target/attendance-management-1.0.0.jar",
+    "home": "start chrome \"file:///C:/Users/kriti/OneDrive/文件/GitHub/Attendance-tracker/index.html\"",
+    "admin": "start chrome \"file:///C:/Users/kriti/OneDrive/文件/GitHub/Attendance-tracker/dashboard-admin.html\"",
+    "student": "start chrome \"file:///C:/Users/kriti/OneDrive/文件/GitHub/Attendance-tracker/dashboard-student.html\"",
+    "teacher": "start chrome \"file:///C:/Users/kriti/OneDrive/文件/GitHub/Attendance-tracker/dashboard-teacher.html\"",
+    "parent": "start chrome \"file:///C:/Users/kriti/OneDrive/文件/GitHub/Attendance-tracker/dashboard-parent.html\"",
+    "open:all": "start chrome \"file:///C:/Users/kriti/OneDrive/文件/GitHub/Attendance-tracker/index.html\" && start chrome \"file:///C:/Users/kriti/OneDrive/文件/GitHub/Attendance-tracker/dashboard-admin.html\" && start chrome \"file:///C:/Users/kriti/OneDrive/文件/GitHub/Attendance-tracker/dashboard-student.html\" && start chrome \"file:///C:/Users/kriti/OneDrive/文件/GitHub/Attendance-tracker/dashboard-teacher.html\" && start chrome \"file:///C:/Users/kriti/OneDrive/文件/GitHub/Attendance-tracker/dashboard-parent.html\""
   },
   "jest": {
     "testEnvironment": "jsdom",

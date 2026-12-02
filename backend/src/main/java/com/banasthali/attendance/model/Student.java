@@ -33,6 +33,9 @@ public class Student {
     @Column(length = 50)
     private String branch;
 
+    @Column(length = 50)
+    private String course;
+
     @Column(length = 10)
     private String batch;
 

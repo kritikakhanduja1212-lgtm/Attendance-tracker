@@ -1,718 +1,602 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Dashboard - Attendance Tracker</title>
-    <link rel="stylesheet" href="dashboard-theme.css">
-    <style>
-        :root { --accent:#3b82f6; --accent-dim:rgba(59,130,246,0.12); --accent-border:rgba(59,130,246,0.3); --accent-text:#93c5fd; --accent-glow:rgba(59,130,246,0.15); }
-        .logo-dot { background: #3b82f6; }
-        .sidebar { background: linear-gradient(180deg, #0c1a3a 0%, #0f172a 100%); }
-        .spinner { display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite; }
-        @keyframes spin { to { transform:rotate(360deg); } }
-        #toast.show { display:block; }
-        .qr-status-box { background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.25);border-radius:10px;padding:12px 16px;color:#93c5fd;font-size:14px;margin:16px 0; }
-        .qr-success-box { background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.25);border-radius:10px;padding:12px 16px;color:#4ade80;font-size:14px;font-weight:600;margin:16px 0; }
-        .manual-qr-input { flex:1;padding:10px 14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:9px;font-size:13px;color:white; }
-        .manual-qr-input::placeholder { color:#334155; }
-        .schedule-item { display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.05); }
-        .schedule-item:last-child { border-bottom:none; }
-        .att-filter-input { padding:6px 10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;font-size:13px;color:white; }
-        .att-filter-input:focus { outline:none;border-color:var(--accent); }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Dashboard</title>
+<link rel="stylesheet" href="dashboard-theme.css">
+<style>
+:root{--accent:#3b82f6;--accent-dim:rgba(59,130,246,0.12);--accent-border:rgba(59,130,246,0.3);--accent-text:#93c5fd;--accent-glow:rgba(59,130,246,0.15);}
+.logo-dot{background:#3b82f6;}
+.sidebar{background:linear-gradient(180deg,#0c1a3a 0%,#0f172a 100%);}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.att-filter-input{padding:6px 10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;font-size:13px;color:white;}
+.att-filter-input:focus{outline:none;border-color:var(--accent);}
+.form-group textarea{width:100%;padding:10px 14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;font-size:14px;color:#e2e8f0;font-family:inherit;resize:vertical;min-height:80px;}
+.form-group textarea:focus{outline:none;border-color:var(--accent);background:rgba(59,130,246,0.08);}
+.form-group textarea::placeholder{color:#475569;}
+.schedule-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+.schedule-item:last-child{border-bottom:none;}
+.profile-field{background:rgba(255,255,255,0.04);border-radius:10px;padding:12px 16px;border-left:4px solid var(--accent);margin-bottom:10px;}
+.profile-field .label{font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;}
+.profile-field .value{font-size:15px;font-weight:600;color:#e2e8f0;margin-top:4px;}
+.pw-wrap{position:relative;}
+.pw-wrap input{padding-right:40px!important;width:100%;box-sizing:border-box;}
+.pw-eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);cursor:pointer;color:#64748b;font-size:15px;user-select:none;background:none;border:none;}
+.pw-eye:hover{color:#e2e8f0;}
+</style>
 </head>
 <body>
-
-<!-- Sidebar -->
 <div class="sidebar">
-    <div class="sidebar-logo"><span class="logo-dot"></span> 🎓 Student Portal</div>
-    <nav class="sidebar-nav">
-        <div class="nav-item active" onclick="showSection('overview')">
-            <span class="icon">📊</span> Overview
-        </div>
-        <div class="nav-item" onclick="showSection('attendance')">
-            <span class="icon">📋</span> My Attendance
-        </div>
-        <div class="nav-item" onclick="showSection('qrscanner')">
-            <span class="icon">📱</span> Scan QR Code
-        </div>
-        <div class="nav-item" onclick="showSection('timetable')">
-            <span class="icon">📅</span> Timetable
-        </div>
-        <div class="nav-item" onclick="showSection('leaderboard')">
-            <span class="icon">🏆</span> Leaderboard
-        </div>
-        <div class="nav-item" onclick="showSection('leave')">
-            <span class="icon">📝</span> Leave Request
-        </div>
-        <div class="nav-item" onclick="showSection('profile')">
-            <span class="icon">👤</span> My Profile
-        </div>
-    </nav>
-    <div class="sidebar-footer">
-        <div class="user-info-mini">
-            <div class="user-avatar">🎓</div>
-            <div><div class="user-name-mini" id="sidebarName">Student</div><div class="user-role-mini">Student</div></div>
-        </div>
-        <button class="logout-btn" onclick="doLogout()">🚪 Logout</button>
+  <div class="sidebar-logo"><span class="logo-dot"></span> Student Portal</div>
+  <nav class="sidebar-nav">
+    <div class="nav-item active" onclick="showSection('overview')"><span class="icon"></span> Overview</div>
+    <div class="nav-item" onclick="showSection('attendance')"><span class="icon"></span> My Attendance</div>
+    <div class="nav-item" onclick="showSection('timetable')"><span class="icon"></span> Timetable</div>
+    <div class="nav-item" onclick="showSection('leaderboard')"><span class="icon"></span> Leaderboard</div>
+    <div class="nav-item" onclick="showSection('notifications')"><span class="icon"></span> Notifications</div>
+    <div class="nav-item" onclick="showSection('leave')"><span class="icon"></span> Leave Request</div>
+    <div class="nav-item" onclick="showSection('profile')"><span class="icon"></span> My Profile</div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-info-mini">
+      <div class="user-avatar">S</div>
+      <div><div class="user-name-mini" id="sidebarName">Student</div><div class="user-role-mini">Student</div></div>
     </div>
+    <button class="logout-btn" onclick="doLogout()">Logout</button>
+  </div>
+</div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+<div class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="hamburger" id="hamburger" onclick="toggleSidebar()"><span></span><span></span><span></span></div>
+      <div class="topbar-title" id="sectionTitle">Overview</div>
+    </div>
+    <div class="topbar-right">
+      <span class="time-display" id="clockDisplay"></span>
+      <span class="role-badge-top"><span id="userBadge">Student</span></span>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- OVERVIEW -->
+    <div class="section active" id="section-overview">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon blue">%</div><div class="stat-info"><h3 id="statPct">--</h3><p>Attendance %</p></div></div>
+        <div class="stat-card"><div class="stat-icon green">P</div><div class="stat-info"><h3 id="statPresent">--</h3><p>Classes Present</p></div></div>
+        <div class="stat-card"><div class="stat-icon red">A</div><div class="stat-info"><h3 id="statAbsent">--</h3><p>Classes Absent</p></div></div>
+        <div class="stat-card"><div class="stat-icon orange">L</div><div class="stat-info"><h3 id="statLeaves">--</h3><p>Leave Requests</p></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>Attendance Summary</h2><span id="attendanceStatusBadge" class="badge badge-info">Loading...</span></div>
+        <div class="card-body">
+          <div class="progress-bar"><div class="progress-fill good" id="progressFill" style="width:0%"></div></div>
+          <p style="font-size:13px;color:#64748b;margin-top:8px;" id="progressLabel">Calculating...</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>Today's Schedule</h2></div>
+        <div class="card-body" id="todaySchedule"><p style="color:#94a3b8;text-align:center;padding:20px;">Loading schedule...</p></div>
+      </div>
+    </div>
+
+    <!-- ATTENDANCE RECORDS -->
+    <div class="section" id="section-attendance">
+      <!-- Attendance Summary Card -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header"><h2>Attendance Summary</h2></div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;">
+            <div style="background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);border-radius:10px;padding:16px;text-align:center;">
+              <div style="font-size:32px;font-weight:700;color:#60a5fa;" id="totalClasses">--</div>
+              <div style="font-size:13px;color:#94a3b8;margin-top:4px;">Total Classes</div>
+            </div>
+            <div style="background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);border-radius:10px;padding:16px;text-align:center;">
+              <div style="font-size:32px;font-weight:700;color:#4ade80;" id="classesAttended">--</div>
+              <div style="font-size:13px;color:#94a3b8;margin-top:4px;">Classes Attended</div>
+            </div>
+            <div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:10px;padding:16px;text-align:center;">
+              <div style="font-size:32px;font-weight:700;color:#f87171;" id="classesMissed">--</div>
+              <div style="font-size:13px;color:#94a3b8;margin-top:4px;">Classes Missed</div>
+            </div>
+            <div style="background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.3);border-radius:10px;padding:16px;text-align:center;">
+              <div style="font-size:32px;font-weight:700;color:#a78bfa;" id="attendancePercent">--</div>
+              <div style="font-size:13px;color:#94a3b8;margin-top:4px;">Attendance %</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-header">
+          <h2>My Attendance Records</h2>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="date" id="attStartDate" class="att-filter-input">
+            <input type="date" id="attEndDate" class="att-filter-input">
+            <button class="btn btn-primary btn-sm" onclick="loadAttendanceRecords()">Filter</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:0;">
+          <table>
+            <thead><tr><th>Date</th><th>Subject</th><th>Status</th><th>Remarks</th></tr></thead>
+            <tbody id="attendanceTableBody"><tr class="empty-row"><td colspan="4">Loading records...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIMETABLE -->
+    <div class="section" id="section-timetable">
+      <div class="card">
+        <div class="card-header"><h2>My Timetable</h2></div>
+        <div class="card-body" style="padding:0;overflow-x:auto;">
+          <div style="text-align:center;padding:16px 0 8px;border-bottom:1px solid rgba(255,255,255,0.06);">
+            <div style="font-size:15px;font-weight:700;color:#e2e8f0;">BANASTHALI VIDYAPITH</div>
+            <div style="font-size:13px;color:#94a3b8;">Department of Computer Science</div>
+            <div style="font-size:12px;color:#64748b;">Time Table (December 2025 – April/May 2026) &nbsp;|&nbsp; MCA II Semester</div>
+          </div>
+          <table style="min-width:900px;font-size:12px;">
+            <thead>
+              <tr style="background:rgba(59,130,246,0.15);">
+                <th style="width:60px;padding:10px 8px;">Day</th>
+                <th>09:00–10:00</th>
+                <th>10:00–11:00</th>
+                <th>11:00–12:00</th>
+                <th>12:00–01:00</th>
+                <th style="background:rgba(251,146,60,0.1);color:#fdba74;">01:00–02:00</th>
+                <th>02:00–03:00</th>
+                <th>03:00–04:00</th>
+                <th>04:00–05:00</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:700;color:#93c5fd;text-align:center;">Wed</td>
+                <td>—</td>
+                <td><b>CS 302</b> Data Communication and Networks<br><small>AI-110 | Dr. Anoop Kumar Bhola</small></td>
+                <td>
+                  <div style="margin-bottom:6px;padding:4px;background:rgba(59,130,246,0.08);border-radius:6px;"><b>MCA-A1</b><br>CS 436L Web Dev & .NET Framework Lab<br><small>AI-109 | Mr. Christian Sayan</small></div>
+                  <div style="padding:4px;background:rgba(139,92,246,0.08);border-radius:6px;"><b>MCA-A2</b><br>CS 436L Web Dev & .NET Framework Lab<br><small>AI-201 | Ms. Kamaljeet Kaur</small></div>
+                </td>
+                <td>—</td>
+                <td style="background:rgba(251,146,60,0.05);color:#fdba74;font-weight:600;text-align:center;">LUNCH</td>
+                <td><b>CS 213</b> Design and Analysis of Algorithm<br><small>AI-110 | Dr. Vaibhav Vyas</small></td>
+                <td><b>CS 406</b> Compiler Design<br><small>AI-110 | Prof. Manosha Jadia</small></td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;color:#93c5fd;text-align:center;">Thu</td>
+                <td>—</td>
+                <td>—</td>
+                <td>
+                  <div style="margin-bottom:6px;padding:4px;background:rgba(59,130,246,0.08);border-radius:6px;"><b>MCA-A1</b><br>CS 436L Web Dev & .NET Framework Lab<br><small>AI-109 | Mr. Christian Sayan</small></div>
+                  <div style="padding:4px;background:rgba(139,92,246,0.08);border-radius:6px;"><b>MCA-A2</b><br>CS 436L Web Dev & .NET Framework Lab<br><small>AI-201 | Ms. Kamaljeet Kaur</small></div>
+                </td>
+                <td>—</td>
+                <td style="background:rgba(251,146,60,0.05);color:#fdba74;font-weight:600;text-align:center;">LUNCH</td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;color:#93c5fd;text-align:center;">Fri</td>
+                <td>—</td>
+                <td><b>CS 436</b> Web Design and .NET Framework<br><small>AI-110 | Mr. Christian Sayan</small></td>
+                <td>
+                  <div style="margin-bottom:6px;padding:4px;background:rgba(59,130,246,0.08);border-radius:6px;"><b>MCA-A1</b><br>CS 213L Design & Analysis of Algorithms Lab<br><small>AI-109 | Dr. Vaibhav Vyas</small></div>
+                  <div style="padding:4px;background:rgba(139,92,246,0.08);border-radius:6px;"><b>MCA-A2</b><br>CS 436L Web Dev & .NET Framework Lab<br><small>AI-201 | Mr. Christian Sayan</small></div>
+                </td>
+                <td>—</td>
+                <td style="background:rgba(251,146,60,0.05);color:#fdba74;font-weight:600;text-align:center;">LUNCH</td>
+                <td><b>CS 302</b> Data Communication and Networks<br><small>AI-110 | Dr. Anoop Kumar Bhola</small></td>
+                <td>—</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;color:#93c5fd;text-align:center;">Sat</td>
+                <td>—</td>
+                <td>—</td>
+                <td>
+                  <div style="margin-bottom:6px;padding:4px;background:rgba(59,130,246,0.08);border-radius:6px;"><b>MCA-A1</b><br>CS 213L Design & Analysis of Algorithms Lab<br><small>AI-109 | Dr. Vaibhav Vyas</small></div>
+                  <div style="margin-bottom:6px;padding:4px;background:rgba(139,92,246,0.08);border-radius:6px;"><b>MCA-A2</b><br>CS 436L Web Dev & .NET Framework Lab<br><small>AI-201 | Mr. Christian Sayan</small></div>
+                  <div style="padding:4px;background:rgba(34,197,94,0.08);border-radius:6px;"><b>MCA-A1/A2</b><br>CS 213L Design & Analysis of Algorithms Lab<br><small>AI-109 | Dr. Vaibhav Vyas</small></div>
+                </td>
+                <td>—</td>
+                <td style="background:rgba(251,146,60,0.05);color:#fdba74;font-weight:600;text-align:center;">LUNCH</td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;color:#93c5fd;text-align:center;">Sun</td>
+                <td>—</td>
+                <td><b>CS 436</b> Web Design and .NET Framework<br><small>AI-110 | Mr. Christian Sayan</small></td>
+                <td>
+                  <div style="margin-bottom:6px;padding:4px;background:rgba(59,130,246,0.08);border-radius:6px;"><b>CS 406</b> Compiler Design<br><small>AI-110 | Prof. Manosha Jadia</small></div>
+                  <div style="padding:4px;background:rgba(139,92,246,0.08);border-radius:6px;"><b>MCA-A1</b><br>CS 436L Web Dev & .NET Framework Lab<br><small>AI-109 | Ms. Kamaljeet Kaur</small></div>
+                </td>
+                <td>
+                  <div style="margin-bottom:6px;padding:4px;background:rgba(59,130,246,0.08);border-radius:6px;"><b>MCA-A1</b><br>CS 213L Design & Analysis of Algorithms Lab<br><small>AI-109 | Dr. Vaibhav Vyas</small></div>
+                  <div style="padding:4px;background:rgba(139,92,246,0.08);border-radius:6px;"><b>MCA-A2</b><br>CS 436L Web Dev & .NET Framework Lab<br><small>AI-109 | Ms. Kamaljeet Kaur</small></div>
+                </td>
+                <td style="background:rgba(251,146,60,0.05);color:#fdba74;font-weight:600;text-align:center;">LUNCH</td>
+                <td><b>CS 213</b> Design and Analysis of Algorithm<br><small>AI-110 | Dr. Vaibhav Vyas</small></td>
+                <td>—</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;color:#93c5fd;text-align:center;">Mon</td>
+                <td>—</td>
+                <td>—</td>
+                <td>
+                  <div style="margin-bottom:6px;padding:4px;background:rgba(59,130,246,0.08);border-radius:6px;"><b>MCA-A1</b><br>CS 213L Design & Analysis of Algorithms Lab<br><small>AI-109 | Dr. Vaibhav Vyas</small></div>
+                  <div style="padding:4px;background:rgba(139,92,246,0.08);border-radius:6px;"><b>MCA-A2</b><br>CS 436L Web Dev & .NET Framework Lab<br><small>AI-109 | Ms. Kamaljeet Kaur</small></div>
+                </td>
+                <td>—</td>
+                <td style="background:rgba(251,146,60,0.05);color:#fdba74;font-weight:600;text-align:center;">LUNCH</td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="padding:12px 16px;font-size:11px;color:#475569;text-align:center;">
+            MCA-A1 = Batch B1 &nbsp;|&nbsp; MCA-A2 = Batch B2 &nbsp;|&nbsp; L = Lab &nbsp;|&nbsp; AI = Academic Block
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div class="section" id="section-leaderboard">
+      <div class="card">
+        <div class="card-header"><h2>Attendance Leaderboard</h2></div>
+        <div class="card-body" id="leaderboardBody"><p style="color:#94a3b8;text-align:center;padding:20px;">Loading leaderboard...</p></div>
+      </div>
+    </div>
+
+    <!-- LEAVE REQUEST -->
+    <div class="section" id="section-leave">
+      <div class="card" style="max-width:600px;">
+        <div class="card-header"><h2>Submit Leave Request</h2></div>
+        <div class="card-body">
+          <div class="form-group"><label>Reason for Leave</label><textarea id="leaveReason" rows="3" placeholder="Describe your reason..."></textarea></div>
+          <div class="form-row">
+            <div class="form-group"><label>Start Date</label><input type="date" id="leaveStart"></div>
+            <div class="form-group"><label>End Date</label><input type="date" id="leaveEnd"></div>
+          </div>
+          <div class="form-group">
+            <label>Attach Document (optional)</label>
+            <input type="file" id="leaveImage" accept="image/*,.pdf" style="width:100%;padding:10px 14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;font-size:13px;color:#e2e8f0;cursor:pointer;">
+            <p style="font-size:11px;color:#64748b;margin-top:4px;">Accepted: JPG, PNG, PDF (max 5MB)</p>
+          </div>
+          <div id="leaveImagePreview" style="display:none;margin-bottom:12px;">
+            <img id="leavePreviewImg" style="max-width:100%;max-height:200px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);">
+          </div>
+          <button class="btn btn-primary" onclick="submitLeaveRequest()">Submit Request</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>My Leave Requests</h2><button class="btn btn-outline btn-sm" onclick="loadLeaveRequests()">Refresh</button></div>
+        <div class="card-body" style="padding:0;">
+          <table>
+            <thead><tr><th>Start Date</th><th>End Date</th><th>Reason</th><th>Status</th></tr></thead>
+            <tbody id="leaveTableBody"><tr class="empty-row"><td colspan="4">No leave requests yet</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="section" id="section-notifications">
+      <div class="card">
+        <div class="card-header">
+          <h2>Notifications</h2>
+          <button class="btn btn-outline btn-sm" onclick="loadNotifications()">Refresh</button>
+        </div>
+        <div class="card-body" id="notificationsBody">
+          <p style="color:#94a3b8;text-align:center;padding:20px;">Loading notifications...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="section" id="section-profile">
+      <div class="card" style="max-width:500px;">
+        <div class="card-header"><h2>My Profile</h2><button class="btn btn-outline btn-sm" onclick="openModal('editProfileModal')">Edit Profile</button></div>
+        <div class="card-body" id="profileBody"><p style="color:#94a3b8;text-align:center;padding:20px;">Loading profile...</p></div>
+      </div>
+    </div>
+
+  </div>
 </div>
 
-<!-- Sidebar overlay for mobile -->
-<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+<!-- Edit Profile Modal -->
+<div id="editProfileModal" class="modal">
+  <div class="modal-box">
+    <div class="modal-title">Edit Profile <button class="modal-close" onclick="closeModal('editProfileModal')">×</button></div>
+    <form onsubmit="submitEditProfile(event)">
+      <div class="form-group"><label>Username</label><input type="text" id="epUsername"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="epEmail"></div>
+      <div class="form-group"><label>New Password (leave blank to keep current)</label>
+        <div class="pw-wrap"><input type="password" id="epPass" placeholder="New password (optional)"><button type="button" class="pw-eye" onclick="togglePw('epPass',this)">Show</button></div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px;" id="editProfileBtn">Save Profile</button>
+    </form>
+  </div>
+</div>
 
-<!-- Main -->
-<div class="main">
-    <div class="topbar">
-        <div style="display:flex;align-items:center;gap:12px;">
-            <div class="hamburger" id="hamburger" onclick="toggleSidebar()">
-                <span></span><span></span><span></span>
-            </div>
-            <div class="topbar-title" id="sectionTitle">Overview</div>
-        </div>
-        <div class="topbar-right">
-            <span class="time-display" id="clockDisplay"></span>
-            <span class="role-badge-top">🎓 <span id="userBadge">Student</span></span>
-        </div>
-    </div>
-
-    <div class="content">
-
-        <!-- OVERVIEW -->
-        <div class="section active" id="section-overview">
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-icon blue">📊</div>
-                    <div class="stat-info">
-                        <h3 id="statPct">--</h3>
-                        <p>Attendance %</p>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon green">✅</div>
-                    <div class="stat-info">
-                        <h3 id="statPresent">--</h3>
-                        <p>Classes Present</p>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon red">❌</div>
-                    <div class="stat-info">
-                        <h3 id="statAbsent">--</h3>
-                        <p>Classes Absent</p>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon orange">📝</div>
-                    <div class="stat-info">
-                        <h3 id="statLeaves">--</h3>
-                        <p>Leave Requests</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-header">
-                    <h2>📈 Attendance Summary</h2>
-                    <span id="attendanceStatusBadge" class="badge badge-info">Loading...</span>
-                </div>
-                <div class="card-body">
-                    <p style="color:#64748b;font-size:14px;margin-bottom:12px;">Overall attendance progress</p>
-                    <div class="progress-bar">
-                        <div class="progress-fill good" id="progressFill" style="width:0%"></div>
-                    </div>
-                    <p style="font-size:13px;color:#64748b;margin-top:8px;" id="progressLabel">Calculating...</p>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-header">
-                    <h2>📅 Today's Schedule</h2>
-                </div>
-                <div class="card-body" id="todaySchedule">
-                    <p style="color:#94a3b8;text-align:center;padding:20px;">Loading schedule...</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- ATTENDANCE RECORDS -->
-        <div class="section" id="section-attendance">
-            <div class="card">
-                <div class="card-header">
-                    <h2>📋 My Attendance Records</h2>
-                    <div style="display:flex;gap:8px;align-items:center;">
-                        <input type="date" id="attStartDate" class="att-filter-input">
-                        <input type="date" id="attEndDate" class="att-filter-input">
-                        <button class="btn btn-primary btn-sm" onclick="loadAttendanceRecords()">🔍 Filter</button>
-                    </div>
-                </div>
-                <div class="card-body" style="padding:0;">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Date</th>
-                                <th>Subject</th>
-                                <th>Status</th>
-                                <th>Remarks</th>
-                            </tr>
-                        </thead>
-                        <tbody id="attendanceTableBody">
-                            <tr class="empty-row"><td colspan="4">Loading records...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- QR SCANNER -->
-        <div class="section" id="section-qrscanner">
-            <div class="card">
-                <div class="card-header">
-                    <h2>📱 Scan QR Code to Mark Attendance</h2>
-                </div>
-                <div class="card-body" style="text-align:center;">
-                    <video id="qrVideo"></video>
-                    <canvas id="qrCanvas"></canvas>
-                    <div id="qrStatus" class="qr-status-box">
-                        Click "Start Camera" to begin scanning
-                    </div>
-                    <div id="qrSuccess" class="qr-success-box" style="display:none;"></div>
-                    <div style="display:flex;gap:12px;justify-content:center;margin-bottom:24px;">
-                        <button class="btn btn-primary" onclick="startQRScanner()">▶ Start Camera</button>
-                        <button class="btn btn-danger" onclick="stopQRScanner()">⏹ Stop</button>
-                    </div>
-                    <div style="border-top:1px solid rgba(255,255,255,0.06);padding-top:20px;">
-                        <p style="color:#64748b;font-size:13px;margin-bottom:12px;">Or enter QR code manually:</p>
-                        <div style="display:flex;gap:8px;max-width:400px;margin:0 auto;">
-                            <input type="text" id="manualQRInput" class="manual-qr-input" placeholder="Paste QR code value here">
-                            <button class="btn btn-success" onclick="submitManualQR()">Mark</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- TIMETABLE -->
-        <div class="section" id="section-timetable">
-            <div class="card">
-                <div class="card-header">
-                    <h2>📅 Weekly Class Schedule</h2>
-                </div>
-                <div class="card-body" style="padding:0;">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Day</th>
-                                <th>Subject</th>
-                                <th>Time</th>
-                                <th>Room</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="timetableBody">
-                            <tr class="empty-row"><td colspan="5">Loading schedule...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- LEADERBOARD -->
-        <div class="section" id="section-leaderboard">
-            <div class="card">
-                <div class="card-header">
-                    <h2>🏆 Attendance Leaderboard</h2>
-                </div>
-                <div class="card-body" id="leaderboardBody">
-                    <p style="color:#94a3b8;text-align:center;padding:20px;">Loading leaderboard...</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- LEAVE REQUEST -->
-        <div class="section" id="section-leave">
-            <div class="card" style="max-width:600px;">
-                <div class="card-header">
-                    <h2>📝 Submit Leave Request</h2>
-                </div>
-                <div class="card-body">
-                    <div class="form-group">
-                        <label>Reason for Leave</label>
-                        <textarea id="leaveReason" rows="3" placeholder="Describe your reason..."></textarea>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Start Date</label>
-                            <input type="date" id="leaveStart">
-                        </div>
-                        <div class="form-group">
-                            <label>End Date</label>
-                            <input type="date" id="leaveEnd">
-                        </div>
-                    </div>
-                    <button class="btn btn-primary" onclick="submitLeaveRequest()">📤 Submit Request</button>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-header">
-                    <h2>📋 My Leave Requests</h2>
-                    <button class="btn btn-outline btn-sm" onclick="loadLeaveRequests()">🔄 Refresh</button>
-                </div>
-                <div class="card-body" style="padding:0;">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Start Date</th>
-                                <th>End Date</th>
-                                <th>Reason</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="leaveTableBody">
-                            <tr class="empty-row"><td colspan="4">No leave requests yet</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- PROFILE -->
-        <div class="section" id="section-profile">
-            <div class="card" style="max-width:500px;">
-                <div class="card-header">
-                    <h2>👤 My Profile</h2>
-                </div>
-                <div class="card-body" id="profileBody">
-                    <p style="color:#94a3b8;text-align:center;padding:20px;">Loading profile...</p>
-                </div>
-            </div>
-        </div>
-
-    </div><!-- /content -->
-</div><!-- /main -->
-
-<!-- Toast -->
 <div id="toast"></div>
-
-<!-- QR Library -->
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-
 <script>
-const API = 'http://localhost:8080/api';
-let currentUser = null;
-let currentRollNo = null;
-let qrStream = null;
-let qrDetected = false;
+const API='http://localhost:8080/api';
+let currentUser=null,currentRollNo=null;
+function token(){return localStorage.getItem('authToken');}
+function authHeaders(){return{'Authorization':'Bearer '+token(),'Content-Type':'application/json'};}
+function togglePw(id,btn){const i=document.getElementById(id);if(i.type==='password'){i.type='text';btn.textContent='Hide';}else{i.type='password';btn.textContent='Show';}}
+function showToast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.className=type;t.style.display='block';setTimeout(()=>{t.style.display='none';},3500);}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+window.addEventListener('click',e=>{if(e.target.classList.contains('modal'))e.target.classList.remove('open');});
+function doLogout(){localStorage.removeItem('authToken');localStorage.removeItem('user');window.location.href='login-student.html';}
+function updateClock(){document.getElementById('clockDisplay').textContent=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});}
+setInterval(updateClock,1000);updateClock();
 
-function token() { return localStorage.getItem('authToken'); }
-
-function authHeaders() {
-    return { 'Authorization': 'Bearer ' + token(), 'Content-Type': 'application/json' };
+async function apiFetch(url,opts={}){
+  opts.headers={...authHeaders(),...(opts.headers||{})};
+  const res=await fetch(API+url,opts);
+  if(res.status===401||res.status===403){doLogout();return null;}
+  return res;
 }
 
-async function apiFetch(url, opts = {}) {
-    opts.headers = { ...authHeaders(), ...(opts.headers || {}) };
-    const res = await fetch(API + url, opts);
-    if (res.status === 401 || res.status === 403) {
-        doLogout(); return null;
-    }
-    return res;
+const sectionTitles={overview:'Overview',attendance:'My Attendance',timetable:'Timetable',leaderboard:'Leaderboard',notifications:'Notifications',leave:'Leave Request',profile:'My Profile'};
+function showSection(name){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('section-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+name+"'"))n.classList.add('active');});
+  document.getElementById('sectionTitle').textContent=sectionTitles[name]||name;
+  if(name==='attendance')loadAttendanceRecords();
+  if(name==='leaderboard')loadLeaderboard();
+  if(name==='notifications')loadNotifications();
+  if(name==='leave')loadLeaveRequests();
+  if(name==='profile')loadProfile();
 }
 
-function showToast(msg, type = 'success') {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.className = type;
-    t.style.display = 'block';
-    setTimeout(() => { t.style.display = 'none'; }, 3500);
+async function init(){
+  if(!token()){doLogout();return;}
+  try{
+    const res=await apiFetch('/auth/profile');
+    if(!res||!res.ok){doLogout();return;}
+    currentUser=await res.json();
+    document.getElementById('userBadge').textContent=currentUser.username||'Student';
+    document.getElementById('sidebarName').textContent=currentUser.username||'Student';
+    const sp=await apiFetch('/students/profile');
+    if(sp&&sp.ok){const sd=await sp.json();currentRollNo=sd.rollNo;}
+    loadOverview();
+  }catch(e){doLogout();}
 }
 
-function doLogout() {
-    localStorage.removeItem('authToken');
-    localStorage.removeItem('user');
-    window.location.href = 'login-student.html';
+async function loadOverview(){
+  if(currentRollNo){
+    try{
+      const res=await apiFetch('/students/attendance/statistics?rollNo='+currentRollNo);
+      if(res&&res.ok){
+        const s=await res.json();const pct=Math.round(s.attendancePercentage||s.percentage||0);
+        document.getElementById('statPct').textContent=pct+'%';
+        document.getElementById('statPresent').textContent=s.presentCount||s.present||0;
+        document.getElementById('statAbsent').textContent=s.absentCount||s.absent||0;
+        const fill=document.getElementById('progressFill');fill.style.width=pct+'%';
+        fill.className='progress-fill '+(pct>=75?'good':pct>=60?'warning':'danger');
+        document.getElementById('progressLabel').textContent=pct+'% attendance ('+(pct>=75?'Good standing':pct>=60?'Needs improvement':'Below 75% threshold')+')';
+        const badge=document.getElementById('attendanceStatusBadge');
+        badge.textContent=pct>=75?'Good':pct>=60?'Warning':'Critical';
+        badge.className='badge '+(pct>=75?'badge-success':pct>=60?'badge-warning':'badge-danger');
+      }
+    }catch(e){}
+    try{const res=await apiFetch('/students/leave-requests?rollNo='+currentRollNo);if(res&&res.ok){const l=await res.json();document.getElementById('statLeaves').textContent=l.length||0;}}catch(e){}
+  }
+  loadTodaySchedule();
 }
 
-// Clock
-function updateClock() {
-    document.getElementById('clockDisplay').textContent =
-        new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+async function loadTodaySchedule(){
+  const container=document.getElementById('todaySchedule');
+  try{
+    const res=await apiFetch('/students/schedule');
+    if(!res||!res.ok){container.innerHTML='<p style="color:#94a3b8;text-align:center;">No schedule available</p>';return;}
+    const schedule=await res.json();
+    const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const today=days[new Date().getDay()];
+    const todaySlots=schedule.filter(s=>s.day===today);
+    if(!todaySlots.length){container.innerHTML='<p style="color:#94a3b8;text-align:center;padding:16px;">No classes today ('+today+')</p>';return;}
+    container.innerHTML=todaySlots.map(s=>`<div class="schedule-item"><div><p style="font-weight:600;color:#e2e8f0;margin:0;">${s.subject}</p><p style="font-size:12px;color:#64748b;margin:2px 0 0;">${s.room}</p></div><span class="badge badge-info">${s.time}</span></div>`).join('');
+  }catch(e){container.innerHTML='<p style="color:#94a3b8;text-align:center;">Could not load schedule</p>';}
 }
-setInterval(updateClock, 1000);
-updateClock();
 
-// Section navigation
-const sectionTitles = {
-    overview: 'Overview', attendance: 'My Attendance', qrscanner: 'Scan QR Code',
-    timetable: 'Timetable', leaderboard: 'Leaderboard', leave: 'Leave Request', profile: 'My Profile'
-};
+function getDateOffset(days){const d=new Date();d.setDate(d.getDate()+days);return d.toISOString().split('T')[0];}
 
-function showSection(name) {
-    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    document.getElementById('section-' + name).classList.add('active');
-    document.querySelectorAll('.nav-item').forEach(n => {
-        if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + name + "'"))
-            n.classList.add('active');
+async function loadAttendanceRecords(){
+  const tbody=document.getElementById('attendanceTableBody');
+  if(!currentRollNo){tbody.innerHTML='<tr class="empty-row"><td colspan="4">Student record not found</td></tr>';return;}
+  const start=document.getElementById('attStartDate').value||getDateOffset(-30);
+  const end=document.getElementById('attEndDate').value||getDateOffset(0);
+  tbody.innerHTML='<tr class="empty-row"><td colspan="4">Loading...</td></tr>';
+  try{
+    const res=await apiFetch('/students/attendance?rollNo='+currentRollNo+'&startDate='+start+'&endDate='+end);
+    if(!res||!res.ok){tbody.innerHTML='<tr class="empty-row"><td colspan="4">Failed to load records</td></tr>';return;}
+    const records=await res.json();
+    if(!records.length){tbody.innerHTML='<tr class="empty-row"><td colspan="4">No records found for this period</td></tr>';return;}
+    
+    // Calculate summary
+    const totalClasses=records.length;
+    const attended=records.filter(r=>r.status==='PRESENT').length;
+    const missed=totalClasses-attended;
+    const percentage=totalClasses>0?((attended/totalClasses)*100).toFixed(1):0;
+    
+    // Update summary cards
+    document.getElementById('totalClasses').textContent=totalClasses;
+    document.getElementById('classesAttended').textContent=attended;
+    document.getElementById('classesMissed').textContent=missed;
+    document.getElementById('attendancePercent').textContent=percentage+'%';
+    
+    tbody.innerHTML=records.map(r=>`<tr><td>${r.date||r.attendanceDate||''}</td><td>${r.subjectName||r.subject||r.remarks||'N/A'}</td><td><span class="badge ${r.status==='PRESENT'?'badge-success':r.status==='ABSENT'?'badge-danger':'badge-warning'}">${r.status}</span></td><td>${r.remarks&&r.remarks!==r.subjectName?r.remarks:'-'}</td></tr>`).join('');
+  }catch(e){tbody.innerHTML='<tr class="empty-row"><td colspan="4">Error loading records</td></tr>';}
+}
+
+async function loadLeaderboard(){
+  const container=document.getElementById('leaderboardBody');container.innerHTML='<p style="color:#94a3b8;text-align:center;padding:20px;">Loading...</p>';
+  try{
+    const res=await apiFetch('/students/leaderboard');
+    if(!res||!res.ok){container.innerHTML='<p style="color:#94a3b8;text-align:center;">Failed to load</p>';return;}
+    const data=await res.json();
+    if(!data.length){container.innerHTML='<p style="color:#94a3b8;text-align:center;padding:20px;">No data available</p>';return;}
+    const medals=['1st','2nd','3rd'];
+    container.innerHTML=data.map((e,i)=>`<div class="leaderboard-item"><div class="leaderboard-rank">${i<3?medals[i]:'#'+(i+1)}</div><div class="leaderboard-info"><div class="name">${e.name||e.studentName||'Student'}</div><div class="sub">${e.classes||e.totalClasses||0} classes attended</div></div><div class="leaderboard-pct">${e.percentage||e.attendancePercentage||0}%</div></div>`).join('');
+  }catch(e){container.innerHTML='<p style="color:#94a3b8;text-align:center;">Error loading leaderboard</p>';}
+}
+
+async function submitLeaveRequest(){
+  const reason=document.getElementById('leaveReason').value.trim();
+  const start=document.getElementById('leaveStart').value;
+  const end=document.getElementById('leaveEnd').value;
+  if(!reason||!start||!end){showToast('Please fill all fields','error');return;}
+  if(!currentRollNo){showToast('Student record not found','error');return;}
+
+  // Handle image upload as base64
+  const fileInput=document.getElementById('leaveImage');
+  let imageData=null;
+  if(fileInput.files&&fileInput.files[0]){
+    const file=fileInput.files[0];
+    if(file.size>5*1024*1024){showToast('File too large. Max 5MB.','error');return;}
+    imageData=await new Promise(resolve=>{
+      const reader=new FileReader();
+      reader.onload=e=>resolve(e.target.result);
+      reader.readAsDataURL(file);
     });
-    document.getElementById('sectionTitle').textContent = sectionTitles[name] || name;
-    stopQRScanner();
-    if (name === 'attendance') loadAttendanceRecords();
-    if (name === 'timetable') loadTimetable();
-    if (name === 'leaderboard') loadLeaderboard();
-    if (name === 'leave') loadLeaveRequests();
-    if (name === 'profile') loadProfile();
+  }
+
+  try{
+    const res=await apiFetch('/students/leave-request',{method:'POST',body:JSON.stringify({rollNo:currentRollNo,reason,startDate:start,endDate:end,attachmentData:imageData,attachmentName:fileInput.files[0]?.name||null})});
+    if(res&&res.ok){
+      showToast('Leave request submitted!','success');
+      document.getElementById('leaveReason').value='';
+      document.getElementById('leaveStart').value='';
+      document.getElementById('leaveEnd').value='';
+      document.getElementById('leaveImage').value='';
+      document.getElementById('leaveImagePreview').style.display='none';
+      loadLeaveRequests();
+    } else{const err=res?await res.json():null;showToast((err&&err.message)||'Failed to submit','error');}
+  }catch(e){showToast('Error: '+e.message,'error');}
 }
 
-// ---- AUTH CHECK ----
-async function init() {
-    if (!token()) { doLogout(); return; }
-    try {
-        const res = await apiFetch('/auth/profile');
-        if (!res || !res.ok) { doLogout(); return; }
-        currentUser = await res.json();
-        document.getElementById('userBadge').textContent = currentUser.username || 'Student';
-        if (document.getElementById('sidebarName')) document.getElementById('sidebarName').textContent = currentUser.username || 'Student';
-        // Get rollNo from student profile
-        const sp = await apiFetch('/students/profile');
-        if (sp && sp.ok) {
-            const sd = await sp.json();
-            currentRollNo = sd.rollNo;
-        }
-        loadOverview();
-    } catch(e) { doLogout(); }
+// Image preview
+document.addEventListener('DOMContentLoaded',()=>{
+  const fi=document.getElementById('leaveImage');
+  if(fi){fi.addEventListener('change',function(){
+    const file=this.files[0];
+    const preview=document.getElementById('leaveImagePreview');
+    const img=document.getElementById('leavePreviewImg');
+    if(file&&file.type.startsWith('image/')){
+      const reader=new FileReader();
+      reader.onload=e=>{img.src=e.target.result;preview.style.display='block';};
+      reader.readAsDataURL(file);
+    } else {preview.style.display='none';}
+  });}
+});
+
+async function loadLeaveRequests(){
+  const tbody=document.getElementById('leaveTableBody');
+  if(!currentRollNo){tbody.innerHTML='<tr class="empty-row"><td colspan="4">Student record not found</td></tr>';return;}
+  tbody.innerHTML='<tr class="empty-row"><td colspan="4">Loading...</td></tr>';
+  try{
+    const res=await apiFetch('/students/leave-requests?rollNo='+currentRollNo);
+    if(!res||!res.ok){tbody.innerHTML='<tr class="empty-row"><td colspan="4">Failed to load</td></tr>';return;}
+    const data=await res.json();
+    if(!data.length){tbody.innerHTML='<tr class="empty-row"><td colspan="4">No leave requests yet</td></tr>';return;}
+    tbody.innerHTML=data.map(r=>`<tr><td>${r.startDate||''}</td><td>${r.endDate||''}</td><td>${r.reason||''}</td><td><span class="badge ${r.status==='APPROVED'?'badge-success':r.status==='REJECTED'?'badge-danger':'badge-warning'}">${r.status||'PENDING'}</span></td></tr>`).join('');
+  }catch(e){tbody.innerHTML='<tr class="empty-row"><td colspan="4">Error loading requests</td></tr>';}
 }
 
-// ---- OVERVIEW ----
-async function loadOverview() {
-    // Attendance stats
-    if (currentRollNo) {
-        try {
-            const res = await apiFetch('/students/attendance/statistics?rollNo=' + currentRollNo);
-            if (res && res.ok) {
-                const s = await res.json();
-                const pct = Math.round(s.attendancePercentage || s.percentage || 0);
-                document.getElementById('statPct').textContent = pct + '%';
-                document.getElementById('statPresent').textContent = s.presentCount || s.present || 0;
-                document.getElementById('statAbsent').textContent = s.absentCount || s.absent || 0;
-                const fill = document.getElementById('progressFill');
-                fill.style.width = pct + '%';
-                fill.className = 'progress-fill ' + (pct >= 75 ? 'good' : pct >= 60 ? 'warning' : 'danger');
-                document.getElementById('progressLabel').textContent = pct + '% attendance (' + (pct >= 75 ? 'Good standing' : pct >= 60 ? 'Needs improvement' : 'Below 75% threshold') + ')';
-                const badge = document.getElementById('attendanceStatusBadge');
-                badge.textContent = pct >= 75 ? '✓ Good' : pct >= 60 ? '⚠ Warning' : '✗ Critical';
-                badge.className = 'badge ' + (pct >= 75 ? 'badge-success' : pct >= 60 ? 'badge-warning' : 'badge-danger');
-            }
-        } catch(e) {}
+async function loadNotifications(){
+  const container=document.getElementById('notificationsBody');
+  container.innerHTML='<p style="color:#94a3b8;text-align:center;padding:20px;">Loading...</p>';
+  try{
+    const res=await apiFetch('/notifications/student');
+    if(!res||!res.ok){container.innerHTML='<p style="color:#94a3b8;text-align:center;padding:20px;">Failed to load notifications</p>';return;}
+    const data=await res.json();
+    if(!data.length){container.innerHTML='<p style="color:#94a3b8;text-align:center;padding:20px;">No notifications yet</p>';return;}
+    container.innerHTML=data.map(n=>{
+      const priorityColor=n.priority==='HIGH'?'#f59e0b':n.priority==='URGENT'?'#ef4444':'#3b82f6';
+      const priorityBg=n.priority==='HIGH'?'rgba(245,158,11,0.1)':n.priority==='URGENT'?'rgba(239,68,68,0.1)':'rgba(59,130,246,0.1)';
+      return `<div style="padding:16px;border-bottom:1px solid rgba(255,255,255,0.05);background:${priorityBg};border-left:4px solid ${priorityColor};margin-bottom:8px;border-radius:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:6px;">
+          <h4 style="color:#e2e8f0;font-size:15px;font-weight:600;margin:0;">${n.title||'Notification'}</h4>
+          <span style="background:${priorityColor};color:white;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;">${n.priority||'NORMAL'}</span>
+        </div>
+        <p style="color:#94a3b8;font-size:14px;margin:0 0 8px 0;">${n.message||''}</p>
+        <div style="font-size:12px;color:#64748b;">${n.createdAt?new Date(n.createdAt).toLocaleString():'Recently'}</div>
+      </div>`;
+    }).join('');
+  }catch(e){container.innerHTML='<p style="color:#94a3b8;text-align:center;padding:20px;">Error loading notifications</p>';}
+}
+
+async function loadProfile(){
+  const container=document.getElementById('profileBody');
+  try{
+    const res=await apiFetch('/auth/profile');
+    if(!res||!res.ok){container.innerHTML='<p style="color:#94a3b8;text-align:center;">Failed to load profile</p>';return;}
+    const u=await res.json();
+    let studentInfo='';
+    if(currentRollNo){
+      const sp=await apiFetch('/students/profile');
+      if(sp&&sp.ok){
+        const sd=await sp.json();
+        studentInfo=`
+          <div class="profile-field"><div class="label">Roll Number</div><div class="value">${sd.rollNo||'-'}</div></div>
+          <div class="profile-field"><div class="label">Course</div><div class="value">${sd.course||sd.program||'-'}</div></div>
+          <div class="profile-field"><div class="label">Branch</div><div class="value">${sd.branch||'-'}</div></div>
+          <div class="profile-field"><div class="label">Semester</div><div class="value">${sd.semester?sd.semester+' Semester':'-'}</div></div>
+          <div class="profile-field"><div class="label">Batch</div><div class="value">${sd.batch||'-'}</div></div>`;
+      }
     }
-    // Leave count
-    if (currentRollNo) {
-        try {
-            const res = await apiFetch('/students/leave-requests?rollNo=' + currentRollNo);
-            if (res && res.ok) {
-                const leaves = await res.json();
-                document.getElementById('statLeaves').textContent = leaves.length || 0;
-            }
-        } catch(e) {}
-    }
-    // Today's schedule
-    loadTodaySchedule();
+    container.innerHTML=`
+      <div style="text-align:center;margin-bottom:24px;"><div style="font-size:56px;margin-bottom:8px;">S</div><h3 style="font-size:20px;font-weight:700;color:#e2e8f0;">${u.username}</h3><span class="badge badge-info" style="margin-top:6px;">${u.role}</span></div>
+      <div class="profile-field"><div class="label">Email</div><div class="value">${u.email||'-'}</div></div>
+      <div class="profile-field"><div class="label">Username</div><div class="value">${u.username||'-'}</div></div>
+      ${studentInfo}
+      <div class="profile-field" style="border-left-color:${u.isApproved?'#22c55e':'#f59e0b'};"><div class="label">Account Status</div><div class="value" style="color:${u.isApproved?'#4ade80':'#fbbf24'};">${u.isApproved?'Approved':'Pending Approval'}</div></div>`;
+  }catch(e){container.innerHTML='<p style="color:#94a3b8;text-align:center;">Error loading profile</p>';}
 }
 
-async function loadTodaySchedule() {
-    const container = document.getElementById('todaySchedule');
-    try {
-        const res = await apiFetch('/students/schedule');
-        if (!res || !res.ok) { container.innerHTML = '<p style="color:#94a3b8;text-align:center;">No schedule available</p>'; return; }
-        const schedule = await res.json();
-        const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-        const today = days[new Date().getDay()];
-        const todaySlots = schedule.filter(s => s.day === today);
-        if (!todaySlots.length) {
-            container.innerHTML = '<p style="color:#94a3b8;text-align:center;padding:16px;">No classes today (' + today + ')</p>';
-            return;
-        }
-        container.innerHTML = todaySlots.map(s =>
-            `<div class="schedule-item">
-                <div><p style="font-weight:600;color:#e2e8f0;margin:0;">${s.subject}</p>
-                <p style="font-size:12px;color:#64748b;margin:2px 0 0;">${s.room}</p></div>
-                <span class="badge badge-info">${s.time}</span>
-            </div>`
-        ).join('');
-    } catch(e) {
-        container.innerHTML = '<p style="color:#94a3b8;text-align:center;">Could not load schedule</p>';
-    }
+function openEditProfileModal(){
+  apiFetch('/auth/profile').then(r=>r.json()).then(u=>{
+    document.getElementById('epUsername').value=u.username||'';
+    document.getElementById('epEmail').value=u.email||'';
+    openModal('editProfileModal');
+  });
 }
 
-// ---- ATTENDANCE RECORDS ----
-async function loadAttendanceRecords() {
-    const tbody = document.getElementById('attendanceTableBody');
-    if (!currentRollNo) {
-        tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Student record not found</td></tr>';
-        return;
-    }
-    const start = document.getElementById('attStartDate').value || getDateOffset(-30);
-    const end = document.getElementById('attEndDate').value || getDateOffset(0);
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Loading...</td></tr>';
-    try {
-        const res = await apiFetch(`/students/attendance?rollNo=${currentRollNo}&startDate=${start}&endDate=${end}`);
-        if (!res || !res.ok) { tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Failed to load records</td></tr>'; return; }
-        const records = await res.json();
-        if (!records.length) { tbody.innerHTML = '<tr class="empty-row"><td colspan="4">No records found for this period</td></tr>'; return; }
-        tbody.innerHTML = records.map(r => `
-            <tr>
-                <td>${r.date || r.attendanceDate || ''}</td>
-                <td>${r.subjectName || r.subject || 'N/A'}</td>
-                <td><span class="badge ${r.status === 'PRESENT' ? 'badge-success' : r.status === 'ABSENT' ? 'badge-danger' : 'badge-warning'}">${r.status}</span></td>
-                <td>${r.remarks || '-'}</td>
-            </tr>`).join('');
-    } catch(e) {
-        tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Error loading records</td></tr>';
-    }
+async function submitEditProfile(e){
+  e.preventDefault();
+  const btn=document.getElementById('editProfileBtn');btn.innerHTML='<span class="spinner"></span> Saving...';btn.disabled=true;
+  try{
+    const body={username:document.getElementById('epUsername').value,email:document.getElementById('epEmail').value};
+    const pw=document.getElementById('epPass').value;if(pw)body.password=pw;
+    const r=await apiFetch('/auth/profile',{method:'PUT',body:JSON.stringify(body)});
+    if(r&&r.ok){showToast('Profile updated','success');closeModal('editProfileModal');loadProfile();}
+    else showToast('Failed to update profile','error');
+  }catch(err){showToast('Error: '+err.message,'error');}
+  finally{btn.innerHTML='Save Profile';btn.disabled=false;}
 }
 
-function getDateOffset(days) {
-    const d = new Date();
-    d.setDate(d.getDate() + days);
-    return d.toISOString().split('T')[0];
-}
-
-// ---- QR SCANNER ----
-async function startQRScanner() {
-    const video = document.getElementById('qrVideo');
-    const status = document.getElementById('qrStatus');
-    qrDetected = false;
-    document.getElementById('qrSuccess').style.display = 'none';
-    try {
-        qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-        video.srcObject = qrStream;
-        video.setAttribute('playsinline', true);
-        video.play();
-        status.textContent = '🔍 Scanning... Point camera at QR code';
-        status.style.background = ''; status.style.color = '';
-        status.className = 'qr-status-box';
-        scanFrame();
-    } catch(e) {
-        status.textContent = '❌ Camera access denied. Use manual entry below.';
-        status.style.background = ''; status.style.color = '';
-        status.className = 'qr-status-box'; status.style.borderColor = 'rgba(239,68,68,0.3)'; status.style.color = '#fca5a5';
-    }
-}
-
-function stopQRScanner() {
-    if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; }
-    const video = document.getElementById('qrVideo');
-    if (video) video.srcObject = null;
-}
-
-function scanFrame() {
-    if (!qrStream || qrDetected) return;
-    const video = document.getElementById('qrVideo');
-    const canvas = document.getElementById('qrCanvas');
-    if (video.readyState === video.HAVE_ENOUGH_DATA) {
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        if (typeof jsQR !== 'undefined') {
-            const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            const code = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
-            if (code) { qrDetected = true; markAttendanceQR(code.data); return; }
-        }
-    }
-    requestAnimationFrame(scanFrame);
-}
-
-async function markAttendanceQR(qrCode) {
-    stopQRScanner();
-    const status = document.getElementById('qrStatus');
-    status.textContent = '⏳ Marking attendance...';
-    status.style.background = '#eff6ff'; status.style.color = '#1d4ed8';
-    try {
-        const res = await apiFetch('/students/attendance/qr-scan', {
-            method: 'POST',
-            body: JSON.stringify({ qrCode, rollNo: currentRollNo })
-        });
-        const data = res ? await res.json() : null;
-        if (data && data.success) {
-            const el = document.getElementById('qrSuccess');
-            el.textContent = '✅ ' + (data.message || 'Attendance marked successfully!');
-            el.style.display = 'block';
-            status.style.display = 'none';            showToast('Attendance marked!', 'success');
-            loadOverview();
-        } else {
-            status.textContent = '❌ ' + (data ? data.message : 'Failed to mark attendance');
-            status.style.background = ''; status.style.color = '#fca5a5';
-            status.style.borderColor = 'rgba(239,68,68,0.3)';
-        }
-    } catch(e) {
-        status.textContent = '❌ Error: ' + e.message;
-        status.style.background = ''; status.style.color = '#fca5a5';
-        status.style.borderColor = 'rgba(239,68,68,0.3)';
-    }
-}
-
-function submitManualQR() {
-    const val = document.getElementById('manualQRInput').value.trim();
-    if (!val) { showToast('Please enter a QR code value', 'error'); return; }
-    markAttendanceQR(val);
-}
-
-// ---- TIMETABLE ----
-async function loadTimetable() {
-    const tbody = document.getElementById('timetableBody');
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="5">Loading...</td></tr>';
-    try {
-        const res = await apiFetch('/students/schedule');
-        if (!res || !res.ok) { tbody.innerHTML = '<tr class="empty-row"><td colspan="5">Failed to load</td></tr>'; return; }
-        const schedule = await res.json();
-        const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-        const today = days[new Date().getDay()];
-        tbody.innerHTML = schedule.map(s => `
-            <tr>
-                <td><strong>${s.day}</strong></td>
-                <td>${s.subject}</td>
-                <td>${s.time}</td>
-                <td>${s.room}</td>
-                <td><span class="badge ${s.day === today ? 'badge-danger' : 'badge-info'}">${s.day === today ? '🔴 Today' : '📅 Upcoming'}</span></td>
-            </tr>`).join('');
-    } catch(e) {
-        tbody.innerHTML = '<tr class="empty-row"><td colspan="5">Error loading schedule</td></tr>';
-    }
-}
-
-// ---- LEADERBOARD ----
-async function loadLeaderboard() {
-    const container = document.getElementById('leaderboardBody');
-    container.innerHTML = '<p style="color:#94a3b8;text-align:center;padding:20px;">Loading...</p>';
-    try {
-        const res = await apiFetch('/students/leaderboard');
-        if (!res || !res.ok) { container.innerHTML = '<p style="color:#94a3b8;text-align:center;">Failed to load</p>'; return; }
-        const data = await res.json();
-        if (!data.length) { container.innerHTML = '<p style="color:#94a3b8;text-align:center;padding:20px;">No data available</p>'; return; }
-        const medals = ['🥇','🥈','🥉'];
-        container.innerHTML = data.map((e, i) => `
-            <div class="leaderboard-item">
-                <div class="leaderboard-rank">${i < 3 ? medals[i] : '#' + (i+1)}</div>
-                <div class="leaderboard-info">
-                    <div class="name">${e.name || e.studentName || 'Student'}</div>
-                    <div class="sub">${e.classes || e.totalClasses || 0} classes attended</div>
-                </div>
-                <div class="leaderboard-pct">${e.percentage || e.attendancePercentage || 0}%</div>
-            </div>`).join('');
-    } catch(e) {
-        container.innerHTML = '<p style="color:#94a3b8;text-align:center;">Error loading leaderboard</p>';
-    }
-}
-
-// ---- LEAVE REQUEST ----
-async function submitLeaveRequest() {
-    const reason = document.getElementById('leaveReason').value.trim();
-    const start = document.getElementById('leaveStart').value;
-    const end = document.getElementById('leaveEnd').value;
-    if (!reason || !start || !end) { showToast('Please fill all fields', 'error'); return; }
-    if (!currentRollNo) { showToast('Student record not found', 'error'); return; }
-    try {
-        const res = await apiFetch('/students/leave-request', {
-            method: 'POST',
-            body: JSON.stringify({ rollNo: currentRollNo, reason, startDate: start, endDate: end })
-        });
-        if (res && res.ok) {
-            showToast('Leave request submitted!', 'success');
-            document.getElementById('leaveReason').value = '';
-            document.getElementById('leaveStart').value = '';
-            document.getElementById('leaveEnd').value = '';
-            loadLeaveRequests();
-        } else {
-            const err = res ? await res.json() : null;
-            showToast((err && err.message) || 'Failed to submit', 'error');
-        }
-    } catch(e) { showToast('Error: ' + e.message, 'error'); }
-}
-
-async function loadLeaveRequests() {
-    const tbody = document.getElementById('leaveTableBody');
-    if (!currentRollNo) { tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Student record not found</td></tr>'; return; }
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Loading...</td></tr>';
-    try {
-        const res = await apiFetch('/students/leave-requests?rollNo=' + currentRollNo);
-        if (!res || !res.ok) { tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Failed to load</td></tr>'; return; }
-        const data = await res.json();
-        if (!data.length) { tbody.innerHTML = '<tr class="empty-row"><td colspan="4">No leave requests yet</td></tr>'; return; }
-        tbody.innerHTML = data.map(r => `
-            <tr>
-                <td>${r.startDate || ''}</td>
-                <td>${r.endDate || ''}</td>
-                <td>${r.reason || ''}</td>
-                <td><span class="badge ${r.status === 'APPROVED' ? 'badge-success' : r.status === 'REJECTED' ? 'badge-danger' : 'badge-warning'}">${r.status || 'PENDING'}</span></td>
-            </tr>`).join('');
-    } catch(e) {
-        tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Error loading requests</td></tr>';
-    }
-}
-
-// ---- PROFILE ----
-async function loadProfile() {
-    const container = document.getElementById('profileBody');
-    try {
-        const res = await apiFetch('/auth/profile');
-        if (!res || !res.ok) { container.innerHTML = '<p style="color:#94a3b8;text-align:center;">Failed to load profile</p>'; return; }
-        const u = await res.json();
-        let studentInfo = '';
-        if (currentRollNo) {
-            const sp = await apiFetch('/students/profile');
-            if (sp && sp.ok) {
-                const sd = await sp.json();
-                studentInfo = `
-                    <div class="profile-field"><div class="label">Roll Number</div><div class="value">${sd.rollNo || '-'}</div></div>
-                    <div class="profile-field"><div class="label">Course</div><div class="value">${sd.course || sd.program || '-'}</div></div>
-                    <div class="profile-field"><div class="label">Year</div><div class="value">${sd.year || sd.currentYear || '-'}</div></div>`;
-            }
-        }
-        container.innerHTML = `
-            <div style="text-align:center;margin-bottom:24px;">
-                <div style="font-size:56px;margin-bottom:8px;">🎓</div>
-                <h3 style="font-size:20px;font-weight:700;color:#e2e8f0;">${u.username}</h3>
-                <span class="badge badge-info" style="margin-top:6px;">${u.role}</span>
-            </div>
-            <div class="profile-field"><div class="label">Email</div><div class="value">${u.email || '-'}</div></div>
-            <div class="profile-field"><div class="label">Username</div><div class="value">${u.username || '-'}</div></div>
-            ${studentInfo}
-            <div class="profile-field" style="border-left-color:${u.approved ? '#22c55e' : '#f59e0b'};">
-                <div class="label">Account Status</div>
-                <div class="value" style="color:${u.approved ? '#4ade80' : '#fbbf24'};">${u.approved ? '✓ Approved' : '⏳ Pending Approval'}</div>
-            </div>`;
-    } catch(e) {
-        container.innerHTML = '<p style="color:#94a3b8;text-align:center;">Error loading profile</p>';
-    }
-}
-
-// Set default date range for attendance filter
-document.getElementById('attStartDate').value = getDateOffset(-30);
-document.getElementById('attEndDate').value = getDateOffset(0);
-
-// Boot
+document.getElementById('attStartDate').value=getDateOffset(-30);
+document.getElementById('attEndDate').value=getDateOffset(0);
 init();
 
-// Mobile sidebar toggle
-function toggleSidebar() {
-    const sidebar = document.querySelector('.sidebar');
-    const overlay = document.getElementById('sidebarOverlay');
-    const hamburger = document.getElementById('hamburger');
-    sidebar.classList.toggle('open');
-    overlay.classList.toggle('open');
-    hamburger.classList.toggle('open');
-}
-function closeSidebar() {
-    document.querySelector('.sidebar').classList.remove('open');
-    document.getElementById('sidebarOverlay').classList.remove('open');
-    document.getElementById('hamburger').classList.remove('open');
-}
-document.querySelectorAll('.nav-item').forEach(item => {
-    item.addEventListener('click', () => { if (window.innerWidth <= 640) closeSidebar(); });
-});
+function toggleSidebar(){const s=document.querySelector('.sidebar'),o=document.getElementById('sidebarOverlay'),h=document.getElementById('hamburger');s.classList.toggle('open');o.classList.toggle('open');h.classList.toggle('open');}
+function closeSidebar(){document.querySelector('.sidebar').classList.remove('open');document.getElementById('sidebarOverlay').classList.remove('open');document.getElementById('hamburger').classList.remove('open');}
+document.querySelectorAll('.nav-item').forEach(item=>{item.addEventListener('click',()=>{if(window.innerWidth<=640)closeSidebar();});});
 </script>
 </body>
 </html>

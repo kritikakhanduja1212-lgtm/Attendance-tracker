@@ -3,23 +3,29 @@ package com.banasthali.attendance.controller;
 import com.banasthali.attendance.dto.StudentDTO;
 import com.banasthali.attendance.dto.TeacherDTO;
 import com.banasthali.attendance.dto.LeaveRequestDTO;
+import com.banasthali.attendance.model.Parent;
+import com.banasthali.attendance.model.Student;
 import com.banasthali.attendance.model.User;
+import com.banasthali.attendance.repository.ParentRepository;
+import com.banasthali.attendance.repository.StudentRepository;
 import com.banasthali.attendance.service.AdminService;
 import com.banasthali.attendance.service.LeaveRequestService;
 import com.banasthali.attendance.service.AttendanceService;
+import com.banasthali.attendance.service.NotificationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/admin")
-@CrossOrigin(origins = "http://localhost:8000")
+@CrossOrigin(origins = "*")
 public class AdminController {
 
     @Autowired
@@ -30,6 +36,15 @@ public class AdminController {
 
     @Autowired
     private AttendanceService attendanceService;
+
+    @Autowired
+    private ParentRepository parentRepository;
+
+    @Autowired
+    private StudentRepository studentRepository;
+
+    @Autowired
+    private NotificationService notificationService;
 
     // GET /api/admin/approvals/pending - Get pending approvals
     @GetMapping("/approvals/pending")
@@ -84,18 +99,32 @@ public class AdminController {
             @PathVariable Long id,
             @RequestBody Map<String, Object> request) {
         Map<String, Object> response = new HashMap<>();
-        response.put("success", true);
-        response.put("message", "User updated successfully");
-        return ResponseEntity.ok(response);
+        try {
+            adminService.updateUser(id, request);
+            response.put("success", true);
+            response.put("message", "User updated successfully");
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", e.getMessage());
+            return ResponseEntity.status(400).body(response);
+        }
     }
 
     // DELETE /api/admin/users/{id} - Delete user
     @DeleteMapping("/users/{id}")
     public ResponseEntity<Map<String, Object>> deleteUser(@PathVariable Long id) {
         Map<String, Object> response = new HashMap<>();
-        response.put("success", true);
-        response.put("message", "User deleted successfully");
-        return ResponseEntity.ok(response);
+        try {
+            adminService.deleteUser(id);
+            response.put("success", true);
+            response.put("message", "User deleted successfully");
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", e.getMessage());
+            return ResponseEntity.status(400).body(response);
+        }
     }
 
     // PUT /api/admin/users/{id}/deactivate - Deactivate user
@@ -131,9 +160,9 @@ public class AdminController {
                 m.put("name", t.getName());
                 m.put("email", t.getEmail());
                 m.put("department", t.getDepartment());
-                m.put("phone", t.getPhone());
-                m.put("qualification", t.getQualification());
                 m.put("experienceYears", t.getExperienceYears());
+                m.put("semester", t.getSemester());
+                m.put("isActive", t.getIsActive() != null ? t.getIsActive() : true);
                 return m;
             }).collect(java.util.stream.Collectors.toList());
             return ResponseEntity.ok(result);
@@ -148,6 +177,7 @@ public class AdminController {
                 m.put("email", u.getEmail());
                 m.put("department", "—");
                 m.put("phone", "—");
+                m.put("semester", "—");
                 m.put("isActive", u.getIsActive());
                 m.put("isApproved", u.getIsApproved());
                 return m;
@@ -174,6 +204,49 @@ public class AdminController {
     public ResponseEntity<StudentDTO> addStudent(@RequestBody StudentDTO dto) {
         StudentDTO student = adminService.addStudent(dto, System.currentTimeMillis());
         return ResponseEntity.ok(student);
+    }
+
+    // GET /api/admin/parents - Get all parents with linked student info
+    @GetMapping("/parents")
+    public ResponseEntity<List<Map<String, Object>>> getAllParents() {
+        List<Parent> parents = parentRepository.findAll();
+        List<Map<String, Object>> result = parents.stream().map(p -> {
+            Map<String, Object> m = new HashMap<>();
+            m.put("parentId", p.getParentId());
+            m.put("userId", p.getUser().getUserId());
+            m.put("name", p.getParentName());
+            m.put("email", p.getEmail() != null ? p.getEmail() : p.getUser().getEmail());
+            m.put("phone", p.getPhone());
+            m.put("studentRollNo", p.getStudentRollNo());
+            m.put("relationship", p.getRelationship());
+            m.put("occupation", p.getOccupation());
+            m.put("isActive", p.getUser().getIsActive());
+            m.put("isApproved", p.getUser().getIsApproved());
+            return m;
+        }).collect(java.util.stream.Collectors.toList());
+        return ResponseEntity.ok(result);
+    }
+
+    // PUT /api/admin/parents/{parentId}/link-student - Link parent to student
+    @PutMapping("/parents/{parentId}/link-student")
+    public ResponseEntity<Map<String, Object>> linkParentToStudent(
+            @PathVariable Long parentId,
+            @RequestBody Map<String, String> request) {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            String rollNo = request.get("studentRollNo");
+            Parent parent = parentRepository.findById(parentId)
+                .orElseThrow(() -> new RuntimeException("Parent not found"));
+            parent.setStudentRollNo(rollNo);
+            parentRepository.save(parent);
+            response.put("success", true);
+            response.put("message", "Parent linked to student " + rollNo);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", e.getMessage());
+            return ResponseEntity.status(400).body(response);
+        }
     }
 
     // GET /api/admin/subjects - Get all subjects
@@ -336,5 +409,110 @@ public class AdminController {
         response.put("success", true);
         response.put("message", "Leave request rejected successfully");
         return ResponseEntity.ok(response);
+    }
+
+    // POST /api/admin/notifications/send - Send notifications to users
+    @PostMapping("/notifications/send")
+    public ResponseEntity<Map<String, Object>> sendNotification(
+            @RequestBody Map<String, Object> request) {
+        String recipientType = (String) request.get("recipientType");
+        String title = (String) request.get("title");
+        String message = (String) request.get("message");
+        String priority = (String) request.get("priority");
+        String rollNo = (String) request.get("rollNo");
+
+        Map<String, Object> response = new HashMap<>();
+        int sentCount = 0;
+
+        try {
+            if ("ALL_STUDENTS".equals(recipientType)) {
+                // Send to all students
+                List<Student> students = studentRepository.findAll();
+                for (Student student : students) {
+                    if (student.getUser() != null) {
+                        notificationService.sendSystemNotification(
+                            student.getUser().getUserId(),
+                            title + ": " + message
+                        );
+                        sentCount++;
+                    }
+                }
+            } else if ("ALL_PARENTS".equals(recipientType)) {
+                // Send to all parents
+                List<Parent> parents = parentRepository.findAll();
+                for (Parent parent : parents) {
+                    if (parent.getUser() != null) {
+                        notificationService.sendSystemNotification(
+                            parent.getUser().getUserId(),
+                            title + ": " + message
+                        );
+                        sentCount++;
+                    }
+                }
+            } else if ("ALL_USERS".equals(recipientType)) {
+                // Send to all students and parents
+                List<Student> students = studentRepository.findAll();
+                for (Student student : students) {
+                    if (student.getUser() != null) {
+                        notificationService.sendSystemNotification(
+                            student.getUser().getUserId(),
+                            title + ": " + message
+                        );
+                        sentCount++;
+                    }
+                }
+                List<Parent> parents = parentRepository.findAll();
+                for (Parent parent : parents) {
+                    if (parent.getUser() != null) {
+                        notificationService.sendSystemNotification(
+                            parent.getUser().getUserId(),
+                            title + ": " + message
+                        );
+                        sentCount++;
+                    }
+                }
+            } else if ("SPECIFIC_STUDENT".equals(recipientType) && rollNo != null) {
+                // Send to specific student
+                Student student = studentRepository.findByRollNo(rollNo).orElse(null);
+                if (student != null && student.getUser() != null) {
+                    notificationService.sendSystemNotification(
+                        student.getUser().getUserId(),
+                        title + ": " + message
+                    );
+                    sentCount = 1;
+                }
+            } else if ("PARENT_OF_STUDENT".equals(recipientType) && rollNo != null) {
+                // Send to parent of specific student
+                Student student = studentRepository.findByRollNo(rollNo).orElse(null);
+                if (student != null) {
+                    List<Parent> parents = parentRepository.findAllByStudentRollNo(rollNo);
+                    for (Parent parent : parents) {
+                        if (parent.getUser() != null) {
+                            notificationService.sendSystemNotification(
+                                parent.getUser().getUserId(),
+                                title + ": " + message
+                            );
+                            sentCount++;
+                        }
+                    }
+                }
+            }
+
+            response.put("success", true);
+            response.put("message", "Notification sent successfully to " + sentCount + " user(s)");
+            response.put("sentCount", sentCount);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", "Error sending notification: " + e.getMessage());
+            return ResponseEntity.status(500).body(response);
+        }
+    }
+
+    // GET /api/admin/notifications/recent - Get recent notifications
+    @GetMapping("/notifications/recent")
+    public ResponseEntity<List<Map<String, Object>>> getRecentNotifications() {
+        // Return empty list for now - can be implemented with notification history
+        return ResponseEntity.ok(new ArrayList<>());
     }
 }

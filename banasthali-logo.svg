@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+  <!-- White outer circle -->
+  <circle cx="150" cy="150" r="148" fill="white" stroke="#1a237e" stroke-width="5"/>
+  <!-- Second border ring -->
+  <circle cx="150" cy="150" r="138" fill="none" stroke="#1a237e" stroke-width="2"/>
+  <!-- Inner blue circle -->
+  <circle cx="150" cy="150" r="108" fill="#bbdefb" stroke="#1a237e" stroke-width="2.5"/>
+
+  <!-- Top Hindi text arc: वनस्थली विद्यापीठ -->
+  <defs>
+    <path id="topText" d="M 30,150 A 120,120 0 0,1 270,150"/>
+    <path id="bottomText" d="M 38,168 A 115,115 0 0,0 262,168"/>
+  </defs>
+
+  <text font-family="'Noto Sans Devanagari','Mangal','Arial Unicode MS',sans-serif"
+        font-size="22" font-weight="bold" fill="#1a237e">
+    <textPath href="#topText" startOffset="5%">वनस्थली विद्यापीठ</textPath>
+  </text>
+
+  <!-- 19 left, 35 right -->
+  <text x="28" y="162" font-family="Georgia,serif" font-size="18" font-weight="bold" fill="#1a237e">19</text>
+  <text x="248" y="162" font-family="Georgia,serif" font-size="18" font-weight="bold" fill="#1a237e">35</text>
+
+  <!-- Bottom Hindi text: सा विद्या या विमुक्तये -->
+  <text font-family="'Noto Sans Devanagari','Mangal','Arial Unicode MS',sans-serif"
+        font-size="18" font-weight="bold" fill="#1a237e">
+    <textPath href="#bottomText" startOffset="6%">सा विद्या या विमुक्तये</textPath>
+  </text>
+
+  <!-- === GODDESS FIGURE === -->
+  <!-- White halo circle behind head -->
+  <circle cx="150" cy="118" r="28" fill="white" stroke="none"/>
+  <!-- Halo ring -->
+  <circle cx="150" cy="118" r="26" fill="none" stroke="white" stroke-width="4"/>
+
+  <!-- Hair (long, flowing down sides) -->
+  <path d="M 132,108 Q 128,130 126,165 Q 135,158 150,160 Q 165,158 174,165 Q 172,130 168,108"
+        fill="#1a237e"/>
+
+  <!-- Face/head -->
+  <ellipse cx="150" cy="115" rx="17" ry="20" fill="#e8eaf6" stroke="#1a237e" stroke-width="1.5"/>
+
+  <!-- Eyes -->
+  <ellipse cx="144" cy="113" rx="2.5" ry="3" fill="#1a237e"/>
+  <ellipse cx="156" cy="113" rx="2.5" ry="3" fill="#1a237e"/>
+  <!-- Eyebrows -->
+  <path d="M 140,108 Q 144,106 148,108" stroke="#1a237e" stroke-width="1.5" fill="none"/>
+  <path d="M 152,108 Q 156,106 160,108" stroke="#1a237e" stroke-width="1.5" fill="none"/>
+  <!-- Nose -->
+  <path d="M 150,115 L 149,120" stroke="#1a237e" stroke-width="1.2" fill="none"/>
+  <!-- Smile -->
+  <path d="M 145,123 Q 150,127 155,123" stroke="#1a237e" stroke-width="1.5" fill="none"/>
+  <!-- Bindi -->
+  <circle cx="150" cy="107" r="2" fill="#1a237e"/>
+
+  <!-- Neck -->
+  <rect x="146" y="133" width="8" height="10" fill="#e8eaf6" stroke="#1a237e" stroke-width="1"/>
+
+  <!-- Body/saree - main dark blue shape -->
+  <path d="M 122,145 Q 118,175 115,215 Q 130,208 150,210 Q 170,208 185,215 Q 182,175 178,145 Q 165,138 150,140 Q 135,138 122,145 Z"
+        fill="#1a237e" opacity="0.9"/>
+
+  <!-- Upper body / chest area lighter -->
+  <path d="M 128,143 Q 150,137 172,143 Q 168,158 150,162 Q 132,158 128,143 Z"
+        fill="#c5cae9" stroke="#1a237e" stroke-width="1"/>
+
+  <!-- Saree drape lines -->
+  <path d="M 128,143 Q 125,160 122,180" stroke="#3949ab" stroke-width="1" fill="none" opacity="0.5"/>
+  <path d="M 172,143 Q 175,160 178,180" stroke="#3949ab" stroke-width="1" fill="none" opacity="0.5"/>
+
+  <!-- Hands joined in prayer (Namaste) -->
+  <ellipse cx="150" cy="168" rx="12" ry="7" fill="#e8eaf6" stroke="#1a237e" stroke-width="1.2"/>
+  <!-- Fingers suggestion -->
+  <path d="M 140,165 L 138,160 M 143,163 L 141,157 M 146,162 L 145,156 M 150,162 L 150,156 M 154,162 L 155,156 M 157,163 L 159,157 M 160,165 L 162,160"
+        stroke="#1a237e" stroke-width="0.8" fill="none"/>
+
+  <!-- Lamp/diya -->
+  <ellipse cx="150" cy="162" rx="5" ry="3" fill="#ffd54f" stroke="#e65100" stroke-width="1"/>
+  <!-- Flame -->
+  <path d="M 148,159 Q 150,152 152,159 Q 150,156 148,159 Z" fill="#ff6f00"/>
+  <path d="M 149,157 Q 150,150 151,157" stroke="#ffcc02" stroke-width="1.5" fill="none"/>
+
+  <!-- Fire/flames at base of figure -->
+  <path d="M 118,212 Q 122,198 127,207 Q 130,195 134,205 Q 137,193 141,203 Q 144,191 148,201 Q 150,189 152,201 Q 156,191 159,203 Q 163,193 166,205 Q 170,195 173,207 Q 178,198 182,212 Z"
+        fill="#1a237e" opacity="0.75"/>
+
+  <!-- Vegetation/grass at very base -->
+  <path d="M 115,218 Q 118,210 122,218 Q 126,210 130,218 Q 134,210 138,218 Q 142,210 146,218 Q 150,210 154,218 Q 158,210 162,218 Q 166,210 170,218 Q 174,210 178,218 Q 182,210 185,218"
+        stroke="#1a237e" stroke-width="2" fill="none" opacity="0.6"/>
+</svg>

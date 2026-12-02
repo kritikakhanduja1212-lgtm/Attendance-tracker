@@ -1,543 +1,587 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teacher Dashboard - Attendance Tracker</title>
-    <link rel="stylesheet" href="dashboard-theme.css">
-    <style>
-        :root { --accent:#22c55e; --accent-dim:rgba(34,197,94,0.12); --accent-border:rgba(34,197,94,0.3); --accent-text:#4ade80; --accent-glow:rgba(34,197,94,0.15); }
-        .logo-dot { background: #22c55e; }
-        .spinner { display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite; }
-        @keyframes spin { to { transform:rotate(360deg); } }
-        #toast.show { display:block; }
-        .qr-box { background:rgba(34,197,94,0.08);border:2px dashed rgba(34,197,94,0.4);border-radius:12px;padding:24px;text-align:center;margin:16px 0; }
-        .qr-code { font-family:monospace;font-size:12px;word-break:break-all;color:#4ade80;background:rgba(255,255,255,0.05);padding:12px;border-radius:8px;margin-top:12px; }
-        .profile-grid { display:grid;gap:12px; }
-        .profile-item { background:rgba(255,255,255,0.04);border-radius:10px;padding:14px 16px;border-left:4px solid var(--accent); }
-        .profile-item .label { font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.5px; }
-        .profile-item .value { font-size:15px;font-weight:600;color:#e2e8f0;margin-top:4px; }
-        /* keep sidebar color override */
-        .sidebar { background: linear-gradient(180deg, #052e16 0%, #0f172a 100%);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Dashboard</title>
+<link rel="stylesheet" href="dashboard-theme.css">
+<style>
+:root{--accent:#22c55e;--accent-dim:rgba(34,197,94,0.12);--accent-border:rgba(34,197,94,0.3);--accent-text:#4ade80;--accent-glow:rgba(34,197,94,0.15);}
+.logo-dot{background:#22c55e;}
+.sidebar{background:linear-gradient(180deg,#052e16 0%,#0f172a 100%);}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.pw-wrap{position:relative;}
+.pw-wrap input{padding-right:40px!important;width:100%;box-sizing:border-box;}
+.pw-eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);cursor:pointer;color:#64748b;font-size:15px;user-select:none;background:none;border:none;}
+.pw-eye:hover{color:#e2e8f0;}
+.profile-item{background:rgba(255,255,255,0.04);border-radius:10px;padding:14px 16px;border-left:4px solid var(--accent);margin-bottom:10px;}
+.profile-item .label{font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;}
+.profile-item .value{font-size:15px;font-weight:600;color:#e2e8f0;margin-top:4px;}
+/* Attendance checkbox table */
+.att-row{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:10px;margin-bottom:6px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);transition:background 0.2s;}
+.att-row.is-present{background:rgba(34,197,94,0.06);border-color:rgba(34,197,94,0.2);}
+.att-row.is-absent{background:rgba(239,68,68,0.06);border-color:rgba(239,68,68,0.2);}
+.att-row .stu-info{flex:1;}
+.att-row .stu-name{font-weight:600;color:#e2e8f0;font-size:14px;}
+.att-row .stu-roll{font-size:12px;color:#64748b;margin-top:2px;}
+.att-toggle{display:flex;align-items:center;gap:12px;}
+.att-status-label{font-size:13px;font-weight:700;min-width:60px;text-align:right;}
+.att-status-label.present{color:#4ade80;}
+.att-status-label.absent{color:#f87171;}
+/* Custom toggle switch */
+.toggle-switch{position:relative;width:52px;height:28px;cursor:pointer;}
+.toggle-switch input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;inset:0;background:#ef4444;border-radius:28px;transition:background 0.2s;}
+.toggle-slider:before{content:'';position:absolute;width:22px;height:22px;left:3px;top:3px;background:white;border-radius:50%;transition:transform 0.2s;box-shadow:0 1px 4px rgba(0,0,0,0.3);}
+.toggle-switch input:checked + .toggle-slider{background:#22c55e;}
+.toggle-switch input:checked + .toggle-slider:before{transform:translateX(24px);}
+.att-emoji{font-size:18px;min-width:24px;text-align:center;}
+</style>
 </head>
 <body>
-
-<!-- Sidebar -->
 <div class="sidebar">
-    <div class="sidebar-logo"><span class="logo-dot"></span> 👨‍🏫 Teacher Panel</div>
-    <nav class="sidebar-nav">
-        <div class="nav-item active" data-section="overview"><span class="icon">🏠</span> Overview</div>
-        <div class="nav-item" data-section="students"><span class="icon">👥</span> My Students</div>
-        <div class="nav-item" data-section="attendance"><span class="icon">✅</span> Mark Attendance</div>
-        <div class="nav-item" data-section="qrcode"><span class="icon">📱</span> QR Code</div>
-        <div class="nav-item" data-section="records"><span class="icon">📊</span> Attendance Records</div>
-        <div class="nav-item" data-section="leaves"><span class="icon">📋</span> Leave Requests</div>
-        <div class="nav-item" data-section="export"><span class="icon">📥</span> Export Report</div>
-        <div class="nav-item" data-section="profile"><span class="icon">👤</span> My Profile</div>
-    </nav>
-    <div class="sidebar-footer">
-        <div class="user-info-mini">
-            <div class="user-avatar">👨‍🏫</div>
-            <div><div class="user-name-mini" id="teacherSidebarName">Teacher</div><div class="user-role-mini">Teacher</div></div>
-        </div>
-        <button class="logout-btn" id="logoutBtn">🚪 Logout</button>
+  <div class="sidebar-logo"><span class="logo-dot"></span> Teacher Panel</div>
+  <nav class="sidebar-nav">
+    <div class="nav-item active" data-section="overview"><span class="icon"></span> Overview</div>
+    <div class="nav-item" data-section="students"><span class="icon"></span> My Students</div>
+    <div class="nav-item" data-section="attendance"><span class="icon"></span> Mark Attendance</div>
+    <div class="nav-item" data-section="records"><span class="icon"></span> Attendance Records</div>
+    <div class="nav-item" data-section="timetable"><span class="icon"></span> Timetable</div>
+    <div class="nav-item" data-section="export"><span class="icon"></span> Export Report</div>
+    <div class="nav-item" data-section="profile"><span class="icon"></span> My Profile</div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-info-mini">
+      <div class="user-avatar">T</div>
+      <div><div class="user-name-mini" id="teacherSidebarName">Teacher</div><div class="user-role-mini">Teacher</div></div>
     </div>
+    <button class="logout-btn" id="logoutBtn">Logout</button>
+  </div>
 </div>
-
-<!-- Sidebar overlay for mobile -->
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
-
-<!-- Main -->
 <div class="main">
-    <div class="topbar">
-        <div style="display:flex;align-items:center;gap:12px;">
-            <div class="hamburger" id="hamburger" onclick="toggleSidebar()">
-                <span></span><span></span><span></span>
-            </div>
-            <div class="topbar-title" id="sectionTitle">Overview</div>
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="hamburger" id="hamburger" onclick="toggleSidebar()"><span></span><span></span><span></span></div>
+      <div class="topbar-title" id="sectionTitle">Overview</div>
+    </div>
+    <div class="topbar-right">
+      <span class="time-display" id="clock"></span>
+      <span class="role-badge-top"><span id="teacherName">Teacher</span></span>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- OVERVIEW -->
+    <div id="overview" class="section active">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon green">S</div><div class="stat-info"><h3 id="statStudents">—</h3><p>Total Students</p></div></div>
+        <div class="stat-card"><div class="stat-icon blue">P</div><div class="stat-info"><h3 id="statPresent">—</h3><p>Present Today</p></div></div>
+        <div class="stat-card"><div class="stat-icon red">A</div><div class="stat-info"><h3 id="statAbsent">—</h3><p>Absent Today</p></div></div>
+        <div class="stat-card"><div class="stat-icon orange">%</div><div class="stat-info"><h3 id="statAvg">—</h3><p>Avg Attendance</p></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>Quick Actions</h2></div>
+        <div class="card-body" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+          <button class="btn btn-primary" style="padding:16px;font-size:14px;justify-content:center;" onclick="navTo('attendance')">Mark Attendance</button>
+          <button class="btn btn-outline" style="padding:16px;font-size:14px;justify-content:center;" onclick="navTo('records')">View Records</button>
+          <button class="btn btn-outline" style="padding:16px;font-size:14px;justify-content:center;" onclick="navTo('export')">Export Report</button>
         </div>
-        <div class="topbar-right">
-            <span class="time-display" id="clock"></span>
-            <span class="role-badge-top">👨‍🏫 <span id="teacherName">Teacher</span></span>
-        </div>
+      </div>
     </div>
 
-    <div class="content">
-
-        <!-- OVERVIEW -->
-        <div id="overview" class="section active">
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-icon green">👥</div>
-                    <div class="stat-info"><h3 id="statStudents">—</h3><p>Total Students</p></div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon blue">✅</div>
-                    <div class="stat-info"><h3 id="statPresent">—</h3><p>Present Today</p></div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon red">❌</div>
-                    <div class="stat-info"><h3 id="statAbsent">—</h3><p>Absent Today</p></div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon orange">📊</div>
-                    <div class="stat-info"><h3 id="statAvg">—</h3><p>Avg Attendance</p></div>
-                </div>
-            </div>
-            <div class="card">
-                <div class="card-header"><h2>Quick Actions</h2></div>
-                <div class="card-body" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
-                    <button class="btn btn-primary" style="padding:16px;font-size:14px;justify-content:center;" onclick="navTo('attendance')">✅ Mark Attendance</button>
-                    <button class="btn btn-outline" style="padding:16px;font-size:14px;justify-content:center;" onclick="navTo('qrcode')">📱 Generate QR</button>
-                    <button class="btn btn-outline" style="padding:16px;font-size:14px;justify-content:center;" onclick="navTo('export')">📥 Export Report</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- MY STUDENTS -->
-        <div id="students" class="section">
-            <div class="card">
-                <div class="card-header"><h2>My Students</h2></div>
-                <table>
-                    <thead><tr><th>#</th><th>Name</th><th>Roll No</th><th>Email</th><th>Branch</th><th>Attendance</th><th>Status</th></tr></thead>
-                    <tbody id="studentsBody"><tr class="empty-row"><td colspan="7">Loading...</td></tr></tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- MARK ATTENDANCE -->
-        <div id="attendance" class="section">
-            <div class="card">
-                <div class="card-header"><h2>Mark Attendance</h2></div>
-                <div class="card-body">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Date</label>
-                            <input type="date" id="attDate">
-                        </div>
-                        <div class="form-group">
-                            <label>Default Status</label>
-                            <select id="attDefaultStatus">
-                                <option value="PRESENT">Present</option>
-                                <option value="ABSENT">Absent</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div id="attendanceList" style="margin-top:8px;"></div>
-                    <button class="btn btn-primary" style="margin-top:16px;" onclick="submitBulkAttendance()" id="submitAttBtn">Submit Attendance</button>
-                    <div id="attResult" style="margin-top:12px;"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- QR CODE -->
-        <div id="qrcode" class="section">
-            <div class="card">
-                <div class="card-header"><h2>Generate QR Code</h2></div>
-                <div class="card-body">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Subject ID</label>
-                            <input type="number" id="qrSubjectId" value="1" min="1">
-                        </div>
-                        <div class="form-group">
-                            <label>Expiry (minutes)</label>
-                            <input type="number" id="qrExpiry" value="15" min="1" max="60">
-                        </div>
-                    </div>
-                    <button class="btn btn-primary" onclick="generateQR()" id="qrBtn">📱 Generate QR Code</button>
-                    <div id="qrResult" style="margin-top:20px;"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ATTENDANCE RECORDS -->
-        <div id="records" class="section">
-            <div class="card">
-                <div class="card-header"><h2>Attendance Records</h2>
-                    <button class="btn btn-outline btn-sm" onclick="loadRecords()">🔄 Refresh</button>
-                </div>
-                <table>
-                    <thead><tr><th>Roll No</th><th>Name</th><th>Total Classes</th><th>Attended</th><th>Attendance %</th><th>Status</th></tr></thead>
-                    <tbody id="recordsBody"><tr class="empty-row"><td colspan="6">Loading...</td></tr></tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- LEAVE REQUESTS -->
-        <div id="leaves" class="section">
-            <div class="card">
-                <div class="card-header"><h2>Leave Requests</h2>
-                    <button class="btn btn-outline btn-sm" onclick="loadLeaves()">🔄 Refresh</button>
-                </div>
-                <table>
-                    <thead><tr><th>Student</th><th>Reason</th><th>From</th><th>To</th><th>Status</th><th>Actions</th></tr></thead>
-                    <tbody id="leavesBody"><tr class="empty-row"><td colspan="6">Loading...</td></tr></tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- EXPORT -->
-        <div id="export" class="section">
-            <div class="card">
-                <div class="card-header"><h2>Export Attendance Report</h2></div>
-                <div class="card-body">
-                    <p style="color:#64748b;font-size:14px;margin-bottom:20px;">Download attendance data as CSV for all your students.</p>
-                    <button class="btn btn-primary" onclick="exportCSV()" id="exportBtn">📥 Download CSV Report</button>
-                    <div id="exportResult" style="margin-top:16px;"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- PROFILE -->
-        <div id="profile" class="section">
-            <div class="card">
-                <div class="card-header"><h2>My Profile</h2></div>
-                <div class="card-body">
-                    <div class="profile-grid" id="profileContent">
-                        <p style="color:#64748b;">Loading profile...</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
+    <!-- MY STUDENTS -->
+    <div id="students" class="section">
+      <div class="card">
+        <div class="card-header"><h2>My Students</h2></div>
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Roll No</th><th>Email</th><th>Branch</th><th>Attendance</th><th>Status</th></tr></thead>
+          <tbody id="studentsBody"><tr class="empty-row"><td colspan="7">Loading...</td></tr></tbody>
+        </table>
+      </div>
     </div>
+
+    <!-- MARK ATTENDANCE -->
+    <div id="attendance" class="section">
+      <div class="card">
+        <div class="card-header"><h2>Mark Attendance</h2></div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Class/Program</label>
+              <select id="attClass" style="width:100%;padding:8px 12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;font-size:13px;color:#e2e8f0;">
+                <option value="">Select Class</option>
+                <option value="MCA">MCA - Master of Computer Applications</option>
+                <option value="MBA">MBA - Master of Business Administration</option>
+                <option value="BBA">BBA - Bachelor of Business Administration</option>
+                <option value="BCA">BCA - Bachelor of Computer Applications</option>
+                <option value="BTECH">B.Tech - Bachelor of Technology</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Semester</label>
+              <select id="attSemester" style="width:100%;padding:8px 12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;font-size:13px;color:#e2e8f0;">
+                <option value="">Select Semester</option>
+                <option value="1">Semester 1</option>
+                <option value="2">Semester 2</option>
+                <option value="3">Semester 3</option>
+                <option value="4">Semester 4</option>
+                <option value="5">Semester 5</option>
+                <option value="6">Semester 6</option>
+                <option value="7">Semester 7</option>
+                <option value="8">Semester 8</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row" style="margin-top:8px;">
+            <div class="form-group">
+              <label>Branch</label>
+              <select id="attBranch" style="width:100%;padding:8px 12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;font-size:13px;color:#e2e8f0;">
+                <option value="">Select Branch</option>
+                <option value="Computer Science">Computer Science</option>
+                <option value="Information Technology">Information Technology</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Mechanical">Mechanical</option>
+                <option value="Civil">Civil</option>
+                <option value="Business Administration">Business Administration</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Subject</label>
+              <select id="attSubject" style="width:100%;padding:8px 12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;font-size:13px;color:#e2e8f0;">
+                <option value="">Select Subject</option>
+                <option value="CS 302">CS 302 - Data Communication and Networks</option>
+                <option value="CS 213">CS 213 - Design and Analysis of Algorithm</option>
+                <option value="CS 406">CS 406 - Compiler Design</option>
+                <option value="CS 436">CS 436 - Web Design and .NET Framework</option>
+                <option value="CS 436L">CS 436L - Web Dev & .NET Framework Lab</option>
+                <option value="CS 213L">CS 213L - Design & Analysis of Algorithms Lab</option>
+                <option value="BBA 101">BBA 101 - Principles of Management</option>
+                <option value="BBA 201">BBA 201 - Marketing Management</option>
+                <option value="MBA 301">MBA 301 - Strategic Management</option>
+                <option value="MBA 401">MBA 401 - Financial Management</option>
+                <option value="BCA 101">BCA 101 - Programming in C</option>
+                <option value="BCA 201">BCA 201 - Data Structures</option>
+                <option value="BTECH 101">BTECH 101 - Engineering Mathematics</option>
+                <option value="BTECH 201">BTECH 201 - Digital Electronics</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row" style="margin-top:8px;">
+            <div class="form-group"><label>Date</label><input type="date" id="attDate"></div>
+          </div>
+          <div class="form-row" style="margin-top:8px;">
+            <div class="form-group" style="display:flex;align-items:flex-end;gap:10px;">
+              <button class="btn btn-outline btn-sm" onclick="markAll(true)">✅ Mark All Present</button>
+              <button class="btn btn-outline btn-sm" onclick="markAll(false)">❌ Mark All Absent</button>
+            </div>
+          </div>
+          <div id="attendanceList" style="margin-top:12px;"></div>
+          <button class="btn btn-primary" style="margin-top:16px;" onclick="submitBulkAttendance()" id="submitAttBtn">Submit Attendance</button>
+          <div id="attResult" style="margin-top:12px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATTENDANCE RECORDS -->
+    <div id="records" class="section">
+      <div class="card">
+        <div class="card-header"><h2>Attendance Records</h2><button class="btn btn-outline btn-sm" onclick="loadRecords()">🔄 Refresh</button></div>
+        <table>
+          <thead><tr><th>Roll No</th><th>Name</th><th>Total Classes</th><th>Attended</th><th>Attendance %</th><th>Status</th></tr></thead>
+          <tbody id="recordsBody"><tr class="empty-row"><td colspan="6">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TIMETABLE -->
+    <div id="timetable" class="section">
+      <div class="card">
+        <div class="card-header"><h2>Class Timetable</h2></div>
+        <div class="card-body" style="padding:0;overflow-x:auto;">
+          <div style="text-align:center;padding:16px 0 8px;border-bottom:1px solid rgba(255,255,255,0.06);">
+            <div style="font-size:15px;font-weight:700;color:#e2e8f0;">BANASTHALI VIDYAPITH</div>
+            <div style="font-size:13px;color:#94a3b8;">Department of Computer Science</div>
+            <div style="font-size:12px;color:#64748b;">Time Table (December 2025 – April/May 2026) &nbsp;|&nbsp; MCA II Semester</div>
+          </div>
+          <table style="min-width:900px;font-size:12px;">
+            <thead>
+              <tr style="background:rgba(34,197,94,0.15);">
+                <th style="width:60px;padding:10px 8px;">Day</th>
+                <th>09:00–10:00</th>
+                <th>10:00–11:00</th>
+                <th>11:00–12:00</th>
+                <th>12:00–01:00</th>
+                <th style="background:rgba(251,146,60,0.1);color:#fdba74;">01:00–02:00</th>
+                <th>02:00–03:00</th>
+                <th>03:00–04:00</th>
+                <th>04:00–05:00</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:700;color:#4ade80;text-align:center;">Wed</td>
+                <td>—</td>
+                <td><b>CS 302</b> Data Communication and Networks<br><small>AI-110 | Dr. Anoop Kumar Bhola</small></td>
+                <td>
+                  <div style="margin-bottom:6px;padding:4px;background:rgba(34,197,94,0.08);border-radius:6px;"><b>MCA-A1</b><br>CS 436L Web Dev & .NET Framework Lab<br><small>AI-109 | Mr. Christian Sayan</small></div>
+                  <div style="padding:4px;background:rgba(16,185,129,0.08);border-radius:6px;"><b>MCA-A2</b><br>CS 436L Web Dev & .NET Framework Lab<br><small>AI-201 | Ms. Kamaljeet Kaur</small></div>
+                </td>
+                <td>—</td>
+                <td style="background:rgba(251,146,60,0.05);color:#fdba74;font-weight:600;text-align:center;">LUNCH</td>
+                <td><b>CS 213</b> Design and Analysis of Algorithm<br><small>AI-110 | Dr. Vaibhav Vyas</small></td>
+                <td><b>CS 406</b> Compiler Design<br><small>AI-110 | Prof. Manosha Jadia</small></td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;color:#4ade80;text-align:center;">Thu</td>
+                <td>—</td>
+                <td>—</td>
+                <td>
+                  <div style="margin-bottom:6px;padding:4px;background:rgba(34,197,94,0.08);border-radius:6px;"><b>MCA-A1</b><br>CS 436L Web Dev & .NET Framework Lab<br><small>AI-109 | Mr. Christian Sayan</small></div>
+                  <div style="padding:4px;background:rgba(16,185,129,0.08);border-radius:6px;"><b>MCA-A2</b><br>CS 436L Web Dev & .NET Framework Lab<br><small>AI-201 | Ms. Kamaljeet Kaur</small></div>
+                </td>
+                <td>—</td>
+                <td style="background:rgba(251,146,60,0.05);color:#fdba74;font-weight:600;text-align:center;">LUNCH</td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;color:#4ade80;text-align:center;">Fri</td>
+                <td>—</td>
+                <td><b>CS 436</b> Web Design and .NET Framework<br><small>AI-110 | Mr. Christian Sayan</small></td>
+                <td>
+                  <div style="margin-bottom:6px;padding:4px;background:rgba(34,197,94,0.08);border-radius:6px;"><b>MCA-A1</b><br>CS 213L Design & Analysis of Algorithms Lab<br><small>AI-109 | Dr. Vaibhav Vyas</small></div>
+                  <div style="padding:4px;background:rgba(16,185,129,0.08);border-radius:6px;"><b>MCA-A2</b><br>CS 436L Web Dev & .NET Framework Lab<br><small>AI-201 | Mr. Christian Sayan</small></div>
+                </td>
+                <td>—</td>
+                <td style="background:rgba(251,146,60,0.05);color:#fdba74;font-weight:600;text-align:center;">LUNCH</td>
+                <td><b>CS 302</b> Data Communication and Networks<br><small>AI-110 | Dr. Anoop Kumar Bhola</small></td>
+                <td>—</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;color:#4ade80;text-align:center;">Sat</td>
+                <td>—</td>
+                <td>—</td>
+                <td>
+                  <div style="margin-bottom:6px;padding:4px;background:rgba(34,197,94,0.08);border-radius:6px;"><b>MCA-A1</b><br>CS 213L Design & Analysis of Algorithms Lab<br><small>AI-109 | Dr. Vaibhav Vyas</small></div>
+                  <div style="margin-bottom:6px;padding:4px;background:rgba(16,185,129,0.08);border-radius:6px;"><b>MCA-A2</b><br>CS 436L Web Dev & .NET Framework Lab<br><small>AI-201 | Mr. Christian Sayan</small></div>
+                  <div style="padding:4px;background:rgba(34,197,94,0.06);border-radius:6px;"><b>MCA-A1/A2</b><br>CS 213L Design & Analysis of Algorithms Lab<br><small>AI-109 | Dr. Vaibhav Vyas</small></div>
+                </td>
+                <td>—</td>
+                <td style="background:rgba(251,146,60,0.05);color:#fdba74;font-weight:600;text-align:center;">LUNCH</td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;color:#4ade80;text-align:center;">Sun</td>
+                <td>—</td>
+                <td><b>CS 436</b> Web Design and .NET Framework<br><small>AI-110 | Mr. Christian Sayan</small></td>
+                <td>
+                  <div style="margin-bottom:6px;padding:4px;background:rgba(34,197,94,0.08);border-radius:6px;"><b>CS 406</b> Compiler Design<br><small>AI-110 | Prof. Manosha Jadia</small></div>
+                  <div style="padding:4px;background:rgba(16,185,129,0.08);border-radius:6px;"><b>MCA-A1</b><br>CS 436L Web Dev & .NET Framework Lab<br><small>AI-109 | Ms. Kamaljeet Kaur</small></div>
+                </td>
+                <td>
+                  <div style="margin-bottom:6px;padding:4px;background:rgba(34,197,94,0.08);border-radius:6px;"><b>MCA-A1</b><br>CS 213L Design & Analysis of Algorithms Lab<br><small>AI-109 | Dr. Vaibhav Vyas</small></div>
+                  <div style="padding:4px;background:rgba(16,185,129,0.08);border-radius:6px;"><b>MCA-A2</b><br>CS 436L Web Dev & .NET Framework Lab<br><small>AI-109 | Ms. Kamaljeet Kaur</small></div>
+                </td>
+                <td style="background:rgba(251,146,60,0.05);color:#fdba74;font-weight:600;text-align:center;">LUNCH</td>
+                <td><b>CS 213</b> Design and Analysis of Algorithm<br><small>AI-110 | Dr. Vaibhav Vyas</small></td>
+                <td>—</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;color:#4ade80;text-align:center;">Mon</td>
+                <td>—</td>
+                <td>—</td>
+                <td>
+                  <div style="margin-bottom:6px;padding:4px;background:rgba(34,197,94,0.08);border-radius:6px;"><b>MCA-A1</b><br>CS 213L Design & Analysis of Algorithms Lab<br><small>AI-109 | Dr. Vaibhav Vyas</small></div>
+                  <div style="padding:4px;background:rgba(16,185,129,0.08);border-radius:6px;"><b>MCA-A2</b><br>CS 436L Web Dev & .NET Framework Lab<br><small>AI-109 | Ms. Kamaljeet Kaur</small></div>
+                </td>
+                <td>—</td>
+                <td style="background:rgba(251,146,60,0.05);color:#fdba74;font-weight:600;text-align:center;">LUNCH</td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="padding:12px 16px;font-size:11px;color:#475569;text-align:center;">
+            MCA-A1 = Batch B1 &nbsp;|&nbsp; MCA-A2 = Batch B2 &nbsp;|&nbsp; L = Lab &nbsp;|&nbsp; AI = Academic Block
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPORT -->
+    <div id="export" class="section">
+      <div class="card">
+        <div class="card-header"><h2>Export Attendance Report</h2></div>
+        <div class="card-body">
+          <p style="color:#64748b;font-size:14px;margin-bottom:20px;">Download attendance data as CSV for all your students.</p>
+          <button class="btn btn-primary" onclick="exportCSV()" id="exportBtn">📥 Download CSV Report</button>
+          <div id="exportResult" style="margin-top:16px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="profile" class="section">
+      <div class="card" style="max-width:500px;">
+        <div class="card-header"><h2>My Profile</h2><button class="btn btn-outline btn-sm" onclick="openModal('editProfileModal')">Edit Profile</button></div>
+        <div class="card-body"><div id="profileContent"><p style="color:#64748b;">Loading profile...</p></div></div>
+      </div>
+    </div>
+
+  </div>
 </div>
 
-<!-- TOAST -->
+<!-- Edit Profile Modal -->
+<div id="editProfileModal" class="modal">
+  <div class="modal-box">
+    <div class="modal-title">Edit Profile <button class="modal-close" onclick="closeModal('editProfileModal')">×</button></div>
+    <form onsubmit="submitEditProfile(event)">
+      <div class="form-group"><label>Username</label><input type="text" id="epUsername"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="epEmail"></div>
+      <div class="form-group"><label>New Password (leave blank to keep current)</label>
+        <div class="pw-wrap"><input type="password" id="epPass" placeholder="New password (optional)"><button type="button" class="pw-eye" onclick="togglePw('epPass',this)">👁</button></div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px;" id="editProfileBtn">Save Profile</button>
+    </form>
+  </div>
+</div>
+
 <div id="toast"></div>
-
 <script>
-const API = 'http://localhost:8080/api';
-const token = () => localStorage.getItem('authToken');
-const headers = () => ({ 'Content-Type': 'application/json', 'Authorization': `Bearer ${token()}` });
+const API='http://localhost:8080/api';
+const token=()=>localStorage.getItem('authToken');
+const hdrs=()=>({'Content-Type':'application/json','Authorization':'Bearer '+token()});
 
-async function apiFetch(url, opts = {}) {
-    const res = await fetch(API + url, { headers: headers(), ...opts });
-    if (res.status === 401 || res.status === 403) {
-        localStorage.removeItem('authToken');
-        window.location.href = 'login-teacher.html';
-        throw new Error('Unauthorized');
-    }
-    return res;
+function togglePw(id,btn){const i=document.getElementById(id);if(i.type==='password'){i.type='text';btn.textContent='🙈';}else{i.type='password';btn.textContent='👁';}}
+function toast(msg,type='success'){const el=document.getElementById('toast');el.textContent=msg;el.className='show '+type;setTimeout(()=>el.className='',3200);}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+window.addEventListener('click',e=>{if(e.target.classList.contains('modal'))e.target.classList.remove('open');});
+
+async function apiFetch(url,opts={}){
+  const res=await fetch(API+url,{headers:hdrs(),...opts});
+  if(res.status===401||res.status===403){localStorage.removeItem('authToken');window.location.href='login-teacher.html';throw new Error('Unauthorized');}
+  return res;
 }
 
-// Auth check
-(async function init() {
-    if (!token()) { window.location.href = 'login-teacher.html'; return; }
-    try {
-        const r = await apiFetch('/auth/profile');
-        if (!r.ok) { window.location.href = 'login-teacher.html'; return; }
-        const u = await r.json();
-        if (u.role !== 'TEACHER') { window.location.href = 'login-teacher.html'; return; }
-        document.getElementById('teacherName').textContent = u.username || 'Teacher';
-        if (document.getElementById('teacherSidebarName')) document.getElementById('teacherSidebarName').textContent = u.username || 'Teacher';
-    } catch(e) { if (e.message !== 'Unauthorized') window.location.href = 'login-teacher.html'; }
-    loadStats();
-    // Set today's date
-    document.getElementById('attDate').value = new Date().toISOString().split('T')[0];
+(async function init(){
+  if(!token()){window.location.href='login-teacher.html';return;}
+  try{
+    const r=await apiFetch('/auth/profile');
+    if(!r.ok){window.location.href='login-teacher.html';return;}
+    const u=await r.json();
+    if(u.role!=='TEACHER'){window.location.href='login-teacher.html';return;}
+    document.getElementById('teacherName').textContent=u.username||'Teacher';
+    document.getElementById('teacherSidebarName').textContent=u.username||'Teacher';
+  }catch(e){if(e.message!=='Unauthorized')window.location.href='login-teacher.html';}
+  loadStats();
+  document.getElementById('attDate').value=new Date().toISOString().split('T')[0];
 })();
 
-// Clock
-setInterval(() => { document.getElementById('clock').textContent = new Date().toLocaleTimeString(); }, 1000);
+setInterval(()=>{document.getElementById('clock').textContent=new Date().toLocaleTimeString();},1000);
 
-// Navigation
-function navTo(sec) {
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-    document.querySelector(`[data-section="${sec}"]`).classList.add('active');
-    document.getElementById(sec).classList.add('active');
-    document.getElementById('sectionTitle').textContent = document.querySelector(`[data-section="${sec}"]`).textContent.trim();
-    loadSection(sec);
+function navTo(sec){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  const ni=document.querySelector('[data-section="'+sec+'"]');
+  if(ni)ni.classList.add('active');
+  document.getElementById(sec).classList.add('active');
+  document.getElementById('sectionTitle').textContent=ni?ni.textContent.trim():sec;
+  loadSection(sec);
 }
 
-document.querySelectorAll('.nav-item').forEach(item => {
-    item.addEventListener('click', () => navTo(item.dataset.section));
-});
+document.querySelectorAll('.nav-item').forEach(item=>{item.addEventListener('click',()=>navTo(item.dataset.section));});
 
-function loadSection(sec) {
-    if (sec === 'students') loadStudents();
-    else if (sec === 'attendance') loadAttendanceForm();
-    else if (sec === 'records') loadRecords();
-    else if (sec === 'leaves') loadLeaves();
-    else if (sec === 'profile') loadProfile();
+function loadSection(sec){
+  if(sec==='students')loadStudents();
+  else if(sec==='attendance')loadAttendanceForm();
+  else if(sec==='records')loadRecords();
+  else if(sec==='profile')loadProfile();
+}
+async function loadStats(){
+  try{const r=await apiFetch('/attendance/statistics');const d=await r.json();document.getElementById('statStudents').textContent=d.totalStudents??'—';document.getElementById('statPresent').textContent=d.presentToday??'—';document.getElementById('statAbsent').textContent=d.absentToday??'—';document.getElementById('statAvg').textContent=d.averageAttendance!=null?d.averageAttendance.toFixed(1)+'%':'—';}catch(e){}
 }
 
-// Stats
-async function loadStats() {
-    try {
-        const r = await apiFetch('/attendance/statistics');
-        const d = await r.json();
-        document.getElementById('statStudents').textContent = d.totalStudents ?? '—';
-        document.getElementById('statPresent').textContent = d.presentToday ?? '—';
-        document.getElementById('statAbsent').textContent = d.absentToday ?? '—';
-        document.getElementById('statAvg').textContent = d.averageAttendance != null ? d.averageAttendance.toFixed(1) + '%' : '—';
-    } catch(e) { console.error('Stats error', e); }
+async function loadStudents(){
+  const tb=document.getElementById('studentsBody');
+  tb.innerHTML='<tr class="empty-row"><td colspan="7">Loading...</td></tr>';
+  try{
+    const r=await apiFetch('/attendance/students');const data=await r.json();
+    if(!data.length){tb.innerHTML='<tr class="empty-row"><td colspan="7">No students found</td></tr>';return;}
+    tb.innerHTML=data.map((s,i)=>{const p=s.attendancePercentage??s.attendance??0;return`<tr>
+      <td>${i+1}</td><td><strong>${s.name||'—'}</strong></td>
+      <td><span class="badge badge-info">${s.rollNo||s.id||'—'}</span></td>
+      <td>${s.email||'—'}</td><td>${s.branch||'—'}</td>
+      <td><span class="badge ${p>=75?'badge-success':p>=60?'badge-warning':'badge-danger'}">${p.toFixed?p.toFixed(1):p}%</span></td>
+      <td><span class="badge ${p>=75?'badge-success':'badge-danger'}">${p>=75?'Good':'Low'}</span></td>
+    </tr>`;}).join('');
+  }catch(e){tb.innerHTML='<tr class="empty-row"><td colspan="7">Error loading students</td></tr>';}
 }
 
-// Students
-async function loadStudents() {
-    const tbody = document.getElementById('studentsBody');
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="7">Loading...</td></tr>';
-    try {
-        const r = await apiFetch('/attendance/students');
-        const data = await r.json();
-        if (!data.length) { tbody.innerHTML = '<tr class="empty-row"><td colspan="7">No students found</td></tr>'; return; }
-        tbody.innerHTML = data.map((s, i) => {
-            const pct = s.attendancePercentage ?? s.attendance ?? 0;
-            return `<tr>
-                <td>${i+1}</td>
-                <td><strong>${s.name || '—'}</strong></td>
-                <td><span class="badge badge-info">${s.rollNo || s.id || '—'}</span></td>
-                <td>${s.email || '—'}</td>
-                <td>${s.branch || '—'}</td>
-                <td><span class="badge ${pct >= 75 ? 'badge-success' : pct >= 60 ? 'badge-warning' : 'badge-danger'}">${pct.toFixed ? pct.toFixed(1) : pct}%</span></td>
-                <td><span class="badge ${pct >= 75 ? 'badge-success' : 'badge-danger'}">${pct >= 75 ? 'Good' : 'Low'}</span></td>
-            </tr>`;
-        }).join('');
-    } catch(e) { tbody.innerHTML = '<tr class="empty-row"><td colspan="7">Error loading students</td></tr>'; }
+async function loadAttendanceForm(){
+  const container=document.getElementById('attendanceList');
+  container.innerHTML='<p style="color:#64748b;font-size:14px;">Loading students...</p>';
+  try{
+    const r=await apiFetch('/attendance/students');
+    const students=await r.json();
+    if(!students.length){container.innerHTML='<p style="color:#94a3b8;text-align:center;padding:20px;">No students found.</p>';return;}
+    container.innerHTML=students.map(s=>`
+      <div class="att-row is-present" id="row_${s.rollNo||s.id}">
+        <div class="stu-info">
+          <div class="stu-name">${s.name||'—'}</div>
+          <div class="stu-roll">Roll No: ${s.rollNo||s.id}</div>
+        </div>
+        <div class="att-toggle">
+          <span class="att-emoji" id="emoji_${s.rollNo||s.id}">✅</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggle_${s.rollNo||s.id}" data-rollno="${s.rollNo||s.id}" checked onchange="handleToggle(this)">
+            <span class="toggle-slider"></span>
+          </label>
+          <span class="att-status-label present" id="label_${s.rollNo||s.id}">Present</span>
+        </div>
+      </div>`).join('');
+  }catch(e){container.innerHTML=`<p style="color:#dc2626;text-align:center;">Error loading students: ${e.message}</p>`;}
 }
 
-// Attendance form
-async function loadAttendanceForm() {
-    const container = document.getElementById('attendanceList');
-    container.innerHTML = '<p style="color:#64748b;font-size:14px;">Loading students...</p>';
-    try {
-        const r = await apiFetch('/attendance/students');
-        const students = await r.json();
-        if (!students.length) { container.innerHTML = '<p style="color:#94a3b8;">No students found.</p>'; return; }
-        container.innerHTML = `
-            <table style="width:100%;border-collapse:collapse;">
-                <thead><tr>
-                    <th>Student</th>
-                    <th>Roll No</th>
-                    <th>Status</th>
-                </tr></thead>
-                <tbody>
-                    ${students.map(s => `
-                    <tr>
-                        <td><strong>${s.name || '—'}</strong></td>
-                        <td>${s.rollNo || s.id}</td>
-                        <td>
-                            <select data-rollno="${s.rollNo || s.id}" class="form-group select" style="padding:6px 10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;font-size:13px;color:white;">
-                                <option value="PRESENT">Present</option>
-                                <option value="ABSENT">Absent</option>
-                                <option value="LATE">Late</option>
-                            </select>
-                        </td>
-                    </tr>`).join('')}
-                </tbody>
-            </table>`;
-    } catch(e) { container.innerHTML = `<p style="color:#dc2626;">Error: ${e.message}</p>`; }
+function handleToggle(cb){
+  const roll=cb.dataset.rollno;
+  const row=document.getElementById('row_'+roll);
+  const label=document.getElementById('label_'+roll);
+  const emoji=document.getElementById('emoji_'+roll);
+  if(cb.checked){
+    row.className='att-row is-present';
+    label.textContent='Present'; label.className='att-status-label present';
+    emoji.textContent='✅';
+  } else {
+    row.className='att-row is-absent';
+    label.textContent='Absent'; label.className='att-status-label absent';
+    emoji.textContent='❌';
+  }
 }
 
-async function submitBulkAttendance() {
-    const date = document.getElementById('attDate').value;
-    if (!date) { toast('Please select a date', 'error'); return; }
-    const selects = document.querySelectorAll('#attendanceList select[data-rollno]');
-    if (!selects.length) { toast('No students to mark', 'error'); return; }
-
-    const btn = document.getElementById('submitAttBtn');
-    btn.innerHTML = '<span class="spinner"></span> Saving...'; btn.disabled = true;
-
-    let success = 0, failed = 0;
-    for (const sel of selects) {
-        try {
-            const r = await apiFetch('/attendance/mark', {
-                method: 'POST',
-                body: JSON.stringify({ rollNo: sel.dataset.rollno, date, status: sel.value, subjectId: 1 })
-            });
-            const d = await r.json();
-            if (d.success) success++; else failed++;
-        } catch(e) { failed++; }
-    }
-
-    btn.innerHTML = 'Submit Attendance'; btn.disabled = false;
-    const result = document.getElementById('attResult');
-    if (failed === 0) {
-        result.innerHTML = `<div style="background:rgba(34,197,94,0.1);color:#4ade80;padding:12px 16px;border-radius:8px;font-size:14px;border:1px solid rgba(34,197,94,0.2);">✓ Attendance saved for ${success} student(s)</div>`;
-        toast(`Attendance marked for ${success} students`, 'success');
-        loadStats();
-    } else {
-        result.innerHTML = `<div style="background:rgba(251,146,60,0.1);color:#fdba74;padding:12px 16px;border-radius:8px;font-size:14px;border:1px solid rgba(251,146,60,0.2);">⚠ ${success} saved, ${failed} failed</div>`;
-    }
+function markAll(present){
+  document.querySelectorAll('#attendanceList input[type=checkbox]').forEach(cb=>{
+    cb.checked=present;
+    handleToggle(cb);
+  });
 }
 
-// QR Code
-async function generateQR() {
-    const subjectId = document.getElementById('qrSubjectId').value;
-    const expiry = document.getElementById('qrExpiry').value;
-    const btn = document.getElementById('qrBtn');
-    btn.innerHTML = '<span class="spinner"></span> Generating...'; btn.disabled = true;
-    try {
-        const r = await apiFetch('/teachers/qrcode/generate', {
-            method: 'POST',
-            body: JSON.stringify({ subjectId: +subjectId, expiryMinutes: +expiry })
-        });
-        const qr = await r.json();
-        const expiresAt = qr.expiresAt ? new Date(qr.expiresAt).toLocaleTimeString() : 'N/A';
-        document.getElementById('qrResult').innerHTML = `
-            <div class="qr-box">
-                <div style="font-size:48px;margin-bottom:8px;">📱</div>
-                <p style="font-weight:700;color:#4ade80;margin-bottom:4px;">QR Code Generated</p>
-                <p style="font-size:13px;color:#64748b;">Expires at ${expiresAt}</p>
-                <div class="qr-code">${qr.code || qr.qrCode || JSON.stringify(qr)}</div>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;">
-                <div style="background:rgba(255,255,255,0.04);border-radius:8px;padding:12px;border:1px solid rgba(255,255,255,0.07);">
-                    <div style="font-size:11px;color:#64748b;font-weight:600;text-transform:uppercase;">QR ID</div>
-                    <div style="font-size:15px;font-weight:700;color:#e2e8f0;margin-top:4px;">${qr.id || qr.qrId || '—'}</div>
-                </div>
-                <div style="background:rgba(255,255,255,0.04);border-radius:8px;padding:12px;border:1px solid rgba(255,255,255,0.07);">
-                    <div style="font-size:11px;color:#64748b;font-weight:600;text-transform:uppercase;">Subject</div>
-                    <div style="font-size:15px;font-weight:700;color:#e2e8f0;margin-top:4px;">${qr.subjectId || subjectId}</div>
-                </div>
-            </div>`;
-        toast('QR Code generated', 'success');
-    } catch(e) {
-        document.getElementById('qrResult').innerHTML = `<div style="background:rgba(239,68,68,0.1);color:#fca5a5;padding:12px 16px;border-radius:8px;border:1px solid rgba(239,68,68,0.2);">Error: ${e.message}</div>`;
-    } finally { btn.innerHTML = '📱 Generate QR Code'; btn.disabled = false; }
+async function submitBulkAttendance(){
+  const classVal=document.getElementById('attClass').value;
+  const semester=document.getElementById('attSemester').value;
+  const branch=document.getElementById('attBranch').value;
+  const subject=document.getElementById('attSubject').value;
+  const date=document.getElementById('attDate').value;
+  
+  if(!classVal){toast('Please select a class/program','error');return;}
+  if(!semester){toast('Please select a semester','error');return;}
+  if(!branch){toast('Please select a branch','error');return;}
+  if(!subject){toast('Please select a subject','error');return;}
+  if(!date){toast('Please select a date','error');return;}
+  
+  const checkboxes=document.querySelectorAll('#attendanceList input[type=checkbox]');
+  if(!checkboxes.length){toast('No students to mark','error');return;}
+  const btn=document.getElementById('submitAttBtn');
+  btn.innerHTML='<span class="spinner"></span> Saving...';btn.disabled=true;
+  let success=0,failed=0;
+  for(const cb of checkboxes){
+    const roll=cb.dataset.rollno;
+    const status=cb.checked?'PRESENT':'ABSENT';
+    try{
+      const r=await apiFetch('/attendance/mark',{method:'POST',body:JSON.stringify({rollNo:roll,date,status,subjectId:1,subjectName:subject,className:classVal,semester:semester,branch:branch})});
+      const d=await r.json();if(d.success)success++;else failed++;
+    }catch(e){failed++;}
+  }
+  btn.innerHTML='Submit Attendance';btn.disabled=false;
+  const result=document.getElementById('attResult');
+  const presentCount=document.querySelectorAll('#attendanceList input[type=checkbox]:checked').length;
+  const absentCount=checkboxes.length-presentCount;
+  if(failed===0){
+    result.innerHTML=`<div style="background:rgba(34,197,94,0.1);color:#4ade80;padding:12px 16px;border-radius:8px;font-size:14px;border:1px solid rgba(34,197,94,0.2);">
+      Attendance saved for <b>${classVal} - ${branch} - Semester ${semester} - ${subject}</b> &nbsp;|&nbsp; Present: <strong>${presentCount}</strong> &nbsp; Absent: <strong>${absentCount}</strong>
+    </div>`;
+    toast('Attendance marked for '+success+' students','success');
+    loadStats();
+  } else {
+    result.innerHTML=`<div style="background:rgba(251,146,60,0.1);color:#fdba74;padding:12px 16px;border-radius:8px;font-size:14px;border:1px solid rgba(251,146,60,0.2);">⚠ ${success} saved, ${failed} failed</div>`;
+  }
 }
 
-// Records
-async function loadRecords() {
-    const tbody = document.getElementById('recordsBody');
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="6">Loading...</td></tr>';
-    try {
-        const r = await apiFetch('/attendance/students');
-        const data = await r.json();
-        if (!data.length) { tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No records found</td></tr>'; return; }
-        tbody.innerHTML = data.map(s => {
-            const pct = s.attendancePercentage ?? s.attendance ?? 0;
-            return `<tr>
-                <td><span class="badge badge-info">${s.rollNo || '—'}</span></td>
-                <td><strong>${s.name || '—'}</strong></td>
-                <td>${s.totalClasses ?? '—'}</td>
-                <td>${s.classesAttended ?? '—'}</td>
-                <td><span class="badge ${pct >= 75 ? 'badge-success' : pct >= 60 ? 'badge-warning' : 'badge-danger'}">${pct.toFixed ? pct.toFixed(1) : pct}%</span></td>
-                <td><span class="badge ${pct >= 75 ? 'badge-success' : 'badge-danger'}">${pct >= 75 ? 'Good' : 'Low Attendance'}</span></td>
-            </tr>`;
-        }).join('');
-    } catch(e) { tbody.innerHTML = '<tr class="empty-row"><td colspan="6">Error loading records</td></tr>'; }
+async function loadRecords(){
+  const tb=document.getElementById('recordsBody');tb.innerHTML='<tr class="empty-row"><td colspan="6">Loading...</td></tr>';
+  try{
+    const r=await apiFetch('/attendance/students');const data=await r.json();
+    if(!data.length){tb.innerHTML='<tr class="empty-row"><td colspan="6">No records found</td></tr>';return;}
+    tb.innerHTML=data.map(s=>{const p=s.attendancePercentage??s.attendance??0;return`<tr>
+      <td><span class="badge badge-info">${s.rollNo||'—'}</span></td>
+      <td><strong>${s.name||'—'}</strong></td>
+      <td>${s.totalClasses??'—'}</td><td>${s.classesAttended??'—'}</td>
+      <td><span class="badge ${p>=75?'badge-success':p>=60?'badge-warning':'badge-danger'}">${p.toFixed?p.toFixed(1):p}%</span></td>
+      <td><span class="badge ${p>=75?'badge-success':'badge-danger'}">${p>=75?'Good':'Low Attendance'}</span></td>
+    </tr>`;}).join('');
+  }catch(e){tb.innerHTML='<tr class="empty-row"><td colspan="6">Error loading records</td></tr>';}
 }
 
-// Leave requests
-async function loadLeaves() {
-    const tbody = document.getElementById('leavesBody');
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="6">Loading...</td></tr>';
-    try {
-        const r = await apiFetch('/teachers/leave-requests');
-        const data = await r.json();
-        if (!data.length) { tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No leave requests</td></tr>'; return; }
-        tbody.innerHTML = data.map(l => `
-            <tr>
-                <td><strong>${l.rollNo || '—'}</strong></td>
-                <td>${l.reason || '—'}</td>
-                <td>${l.startDate || '—'}</td>
-                <td>${l.endDate || '—'}</td>
-                <td><span class="badge ${l.status === 'APPROVED' ? 'badge-success' : l.status === 'REJECTED' ? 'badge-danger' : 'badge-warning'}">${l.status || 'PENDING'}</span></td>
-                <td>
-                    ${l.status === 'PENDING' ? `
-                    <button class="btn btn-success btn-sm" onclick="approveLeave(${l.leaveId})">✓ Approve</button>
-                    <button class="btn btn-danger btn-sm" style="margin-left:6px" onclick="rejectLeave(${l.leaveId})">✗ Reject</button>` : '—'}
-                </td>
-            </tr>`).join('');
-    } catch(e) { tbody.innerHTML = '<tr class="empty-row"><td colspan="6">Error loading leave requests</td></tr>'; }
+async function exportCSV(){
+  const btn=document.getElementById('exportBtn');btn.innerHTML='<span class="spinner"></span> Generating...';btn.disabled=true;
+  try{
+    const r=await apiFetch('/attendance/students');const students=await r.json();
+    if(!students.length){toast('No data to export','error');return;}
+    const headers=['Roll No','Name','Email','Branch','Total Classes','Attended','Attendance %'];
+    const rows=students.map(s=>[s.rollNo||s.id,s.name,s.email,s.branch||'',s.totalClasses||0,s.classesAttended||0,(s.attendancePercentage??0).toFixed(1)]);
+    const csv=[headers,...rows].map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+    const blob=new Blob([csv],{type:'text/csv'});const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download='attendance_'+new Date().toISOString().split('T')[0]+'.csv';a.click();URL.revokeObjectURL(url);
+    document.getElementById('exportResult').innerHTML=`<div style="background:rgba(34,197,94,0.1);color:#4ade80;padding:12px 16px;border-radius:8px;font-size:14px;border:1px solid rgba(34,197,94,0.2);">Report downloaded (${students.length} students)</div>`;
+    toast('Report downloaded','success');
+  }catch(e){toast('Error: '+e.message,'error');}
+  finally{btn.innerHTML='📥 Download CSV Report';btn.disabled=false;}
 }
 
-async function approveLeave(id) {
-    try {
-        const r = await apiFetch(`/teachers/leave-requests/${id}/approve`, { method: 'POST', body: JSON.stringify({ remarks: 'Approved by teacher' }) });
-        if (r.ok) { toast('Leave approved', 'success'); loadLeaves(); }
-        else toast('Failed to approve', 'error');
-    } catch(e) { toast('Error: ' + e.message, 'error'); }
+async function loadProfile(){
+  try{
+    const r=await apiFetch('/auth/profile');const u=await r.json();
+    document.getElementById('profileContent').innerHTML=`
+      <div style="text-align:center;margin-bottom:20px;"><div style="font-size:52px;">T</div><h3 style="color:#e2e8f0;margin:8px 0;">${u.username}</h3><span class="badge badge-success">TEACHER</span></div>
+      ${[['Username',u.username],['Email',u.email],['Department',u.department||'—'],['Semester',u.semester||'—']]
+        .map(([l,v])=>`<div class="profile-item"><div class="label">${l}</div><div class="value">${v}</div></div>`).join('')}`;
+  }catch(e){document.getElementById('profileContent').innerHTML='<p style="color:#dc2626;">Error loading profile</p>';}
 }
 
-async function rejectLeave(id) {
-    try {
-        const r = await apiFetch(`/teachers/leave-requests/${id}/reject`, { method: 'POST', body: JSON.stringify({ remarks: 'Rejected by teacher' }) });
-        if (r.ok) { toast('Leave rejected', 'success'); loadLeaves(); }
-        else toast('Failed to reject', 'error');
-    } catch(e) { toast('Error: ' + e.message, 'error'); }
+function openEditProfileModal(){
+  apiFetch('/auth/profile').then(r=>r.json()).then(u=>{
+    document.getElementById('epUsername').value=u.username||'';
+    document.getElementById('epEmail').value=u.email||'';
+    openModal('editProfileModal');
+  });
 }
 
-// Export CSV
-async function exportCSV() {
-    const btn = document.getElementById('exportBtn');
-    btn.innerHTML = '<span class="spinner"></span> Generating...'; btn.disabled = true;
-    try {
-        const r = await apiFetch('/attendance/students');
-        const students = await r.json();
-        if (!students.length) { toast('No data to export', 'error'); return; }
-        const headers = ['Roll No', 'Name', 'Email', 'Branch', 'Total Classes', 'Attended', 'Attendance %'];
-        const rows = students.map(s => [
-            s.rollNo || s.id, s.name, s.email, s.branch || '',
-            s.totalClasses || 0, s.classesAttended || 0,
-            (s.attendancePercentage ?? s.attendance ?? 0).toFixed ? (s.attendancePercentage ?? 0).toFixed(1) : 0
-        ]);
-        const csv = [headers, ...rows].map(r => r.map(v => `"${v}"`).join(',')).join('\n');
-        const blob = new Blob([csv], { type: 'text/csv' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = `attendance_${new Date().toISOString().split('T')[0]}.csv`;
-        a.click(); URL.revokeObjectURL(url);
-        document.getElementById('exportResult').innerHTML = `<div style="background:rgba(34,197,94,0.1);color:#4ade80;padding:12px 16px;border-radius:8px;font-size:14px;border:1px solid rgba(34,197,94,0.2);">✓ Report downloaded (${students.length} students)</div>`;
-        toast('Report downloaded', 'success');
-    } catch(e) { toast('Error: ' + e.message, 'error'); }
-    finally { btn.innerHTML = '📥 Download CSV Report'; btn.disabled = false; }
+async function submitEditProfile(e){
+  e.preventDefault();
+  const btn=document.getElementById('editProfileBtn');btn.innerHTML='<span class="spinner"></span> Saving...';btn.disabled=true;
+  try{
+    const body={username:document.getElementById('epUsername').value,email:document.getElementById('epEmail').value};
+    const pw=document.getElementById('epPass').value;if(pw)body.password=pw;
+    const r=await apiFetch('/auth/profile',{method:'PUT',body:JSON.stringify(body)});
+    if(r.ok){toast('Profile updated','success');closeModal('editProfileModal');loadProfile();}
+    else toast('Failed to update profile','error');
+  }catch(err){toast('Error: '+err.message,'error');}
+  finally{btn.innerHTML='Save Profile';btn.disabled=false;}
 }
 
-// Profile
-async function loadProfile() {
-    try {
-        const r = await apiFetch('/auth/profile');
-        const u = await r.json();
-        document.getElementById('profileContent').innerHTML = `
-            <div class="profile-grid">
-                ${[['Username', u.username], ['Email', u.email], ['Role', u.role],
-                   ['Account Status', u.isApproved ? '✓ Approved' : '⏳ Pending'],
-                   ['Active', u.isActive ? '✓ Active' : '✗ Inactive']]
-                  .map(([label, val]) => `
-                    <div class="profile-item">
-                        <div class="label">${label}</div>
-                        <div class="value">${val}</div>
-                    </div>`).join('')}
-            </div>`;
-    } catch(e) { document.getElementById('profileContent').innerHTML = `<p style="color:#dc2626;">Error loading profile</p>`; }
-}
-
-// Toast
-function toast(msg, type = 'success') {
-    const el = document.getElementById('toast');
-    el.textContent = msg; el.className = `show ${type}`;
-    setTimeout(() => el.className = '', 3000);
-}
-
-// Logout
-document.getElementById('logoutBtn').addEventListener('click', () => {
-    localStorage.removeItem('authToken'); localStorage.removeItem('user');
-    window.location.href = 'login-teacher.html';
-});
-
-// Mobile sidebar toggle
-function toggleSidebar() {
-    const sidebar = document.querySelector('.sidebar');
-    const overlay = document.getElementById('sidebarOverlay');
-    const hamburger = document.getElementById('hamburger');
-    sidebar.classList.toggle('open');
-    overlay.classList.toggle('open');
-    hamburger.classList.toggle('open');
-}
-function closeSidebar() {
-    document.querySelector('.sidebar').classList.remove('open');
-    document.getElementById('sidebarOverlay').classList.remove('open');
-    document.getElementById('hamburger').classList.remove('open');
-}
-document.querySelectorAll('.nav-item').forEach(item => {
-    item.addEventListener('click', () => { if (window.innerWidth <= 640) closeSidebar(); });
-});
+document.getElementById('logoutBtn').addEventListener('click',()=>{localStorage.removeItem('authToken');localStorage.removeItem('user');window.location.href='login-teacher.html';});
+function toggleSidebar(){const s=document.querySelector('.sidebar'),o=document.getElementById('sidebarOverlay'),h=document.getElementById('hamburger');s.classList.toggle('open');o.classList.toggle('open');h.classList.toggle('open');}
+function closeSidebar(){document.querySelector('.sidebar').classList.remove('open');document.getElementById('sidebarOverlay').classList.remove('open');document.getElementById('hamburger').classList.remove('open');}
+document.querySelectorAll('.nav-item').forEach(item=>{item.addEventListener('click',()=>{if(window.innerWidth<=640)closeSidebar();});});
 </script>
 </body>
 </html>

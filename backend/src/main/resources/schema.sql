@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS students (
     user_id BIGINT UNIQUE NOT NULL,
     name VARCHAR(100) NOT NULL,
     branch VARCHAR(50),
+    course VARCHAR(50),
     batch VARCHAR(10),
     semester INT,
     email VARCHAR(100),
@@ -37,7 +38,7 @@ CREATE TABLE IF NOT EXISTS parents (
     parent_id BIGINT AUTO_INCREMENT PRIMARY KEY,
     user_id BIGINT UNIQUE NOT NULL,
     parent_name VARCHAR(100) NOT NULL,
-    student_roll_no VARCHAR(20) NOT NULL,
+    student_roll_no VARCHAR(20),
     address VARCHAR(100),
     occupation VARCHAR(100),
     relationship VARCHAR(20),
@@ -46,8 +47,7 @@ CREATE TABLE IF NOT EXISTS parents (
     email VARCHAR(100),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
-    FOREIGN KEY (student_roll_no) REFERENCES students(roll_no) ON DELETE CASCADE
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
 
 -- Teachers Table
@@ -60,6 +60,7 @@ CREATE TABLE IF NOT EXISTS teachers (
     phone VARCHAR(15),
     qualification VARCHAR(100),
     experience_years INT DEFAULT 0,
+    semester INT,
     is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -124,20 +125,6 @@ CREATE TABLE IF NOT EXISTS leave_requests (
     remarks TEXT,
     FOREIGN KEY (roll_no) REFERENCES students(roll_no) ON DELETE CASCADE,
     FOREIGN KEY (approved_by) REFERENCES teachers(teacher_id) ON DELETE SET NULL
-);
-
--- QR Codes Table
-CREATE TABLE IF NOT EXISTS qr_codes (
-    qr_id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    code VARCHAR(255) UNIQUE NOT NULL,
-    subject_id BIGINT NOT NULL,
-    teacher_id BIGINT NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    expires_at TIMESTAMP NOT NULL,
-    scan_count INT DEFAULT 0,
-    is_active BOOLEAN DEFAULT TRUE,
-    FOREIGN KEY (subject_id) REFERENCES subjects(subject_id) ON DELETE CASCADE,
-    FOREIGN KEY (teacher_id) REFERENCES teachers(teacher_id) ON DELETE CASCADE
 );
 
 -- Notifications Table

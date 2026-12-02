@@ -35,14 +35,11 @@ public class Teacher {
     @Column(length = 100)
     private String email;
 
-    @Column(length = 15)
-    private String phone;
-
-    @Column(length = 100)
-    private String qualification;
-
     @Column(name = "experience_years")
     private Integer experienceYears;
+
+    @Column(name = "semester")
+    private Integer semester;
 
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
